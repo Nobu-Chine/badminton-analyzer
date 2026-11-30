@@ -12,7 +12,7 @@ const canvas = document.getElementById('overlay');
 const overlay = createOverlay(canvas, video);
 const resultBox = document.getElementById('result');
 const meNearBox = document.getElementById('meNear');
-let shots = []; // シャトルの位置（動画のピクセル）
+let shots = []; // シャトルの位置 { pt: 動画のピクセル [x, y], time: タップした動画の時間 }
 
 const zoom = createZoom(document.getElementById('stage'), document.getElementById('zoomInner'), { onChange: () => redraw() });
 const corners = createCorners(canvas, video, {
@@ -20,7 +20,7 @@ const corners = createCorners(canvas, video, {
   onChange: redraw,
   onShuttle(pt) {
     video.pause();
-    shots.push(pt);
+    shots.push({ pt, time: video.currentTime });
     redraw();
   },
 });
@@ -34,9 +34,14 @@ function redraw() {
     ? '① コートのいちばん外側の線の四隅を、奥の左 → 奥の右 → 手前の右 → 手前の左 の順にタップ（' + corners.points().length + '/4）'
     : '① 四隅OK。黄色い線が実際のコートの線と重なっているか確かめる（ずれていたら黄色い点を指で動かす）';
   document.getElementById('shotStep').hidden = !hom;
+  // 「四隅を1つ戻す」は四隅を置いている間だけ。そろったあとは、押し間違えないよう下のボタンから外し、
+  // ①の横の「四隅をやり直す」（確認あり）だけにする
+  document.getElementById('undoCornerBtn').hidden = !corners.nextLabel() || corners.points().length === 0;
+  document.getElementById('redoCornersBtn').hidden = !!corners.nextLabel();
+  document.getElementById('undoShotBtn').disabled = shots.length === 0;
 
   // シャトルの位置をコートの位置（メートル、自分が y>0）に変換
-  const spots = hom ? shots.map((p) => toMySide(applyHomography(hom.H, p), meNearBox.value === 'near')) : [];
+  const spots = hom ? shots.map((s) => toMySide(applyHomography(hom.H, s.pt), meNearBox.value === 'near')) : [];
   drawMiniCourt(document.getElementById('mini'), spots);
   let message = '';
   if (spots.length > 0) {
@@ -44,7 +49,7 @@ function redraw() {
     message = judge(last).text + '（ネットから ' + Math.abs(last[1]).toFixed(1) + 'm）';
   }
   resultBox.textContent = message;
-  overlay.draw({ points: corners.points(), lines, shots, nextLabel: corners.nextLabel(), message,
+  overlay.draw({ points: corners.points(), lines, shots: shots.map((s) => s.pt), nextLabel: corners.nextLabel(), message,
     preview: corners.preview(), zoom: zoom.scale() });
 }
 
@@ -65,6 +70,14 @@ document.getElementById('backBtn').onclick = () => { video.pause(); video.curren
 document.getElementById('fwdBtn').onclick = () => { video.pause(); video.currentTime += 1 / 30; };
 document.getElementById('undoCornerBtn').onclick = () => corners.undo();
 document.getElementById('zoomResetBtn').onclick = () => zoom.reset();
-document.getElementById('undoShotBtn').onclick = () => { shots.pop(); redraw(); };
+// シャトルを1つ戻す：そのシャトルをタップした場面に戻って止める（そのまま付け直せるように）
+document.getElementById('undoShotBtn').onclick = () => {
+  const last = shots.pop();
+  if (last) { video.pause(); video.currentTime = last.time; }
+  redraw();
+};
+document.getElementById('redoCornersBtn').onclick = () => {
+  if (confirm('四隅を最初から置き直しますか？（シャトルの点は残ります）')) corners.reset();
+};
 meNearBox.addEventListener('change', redraw);
 redraw();
