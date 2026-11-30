@@ -1,0 +1,62 @@
+// 試作：動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換する。
+// 各部品をつなぐだけ。計算は court.js / homography.js、四隅のタップは corners.js、表示は overlay.js / miniCourt.js。
+import { applyHomography } from './homography.js';
+import { courtLines, toMySide, judge } from './court.js';
+import { createCorners } from './corners.js';
+import { createOverlay } from './overlay.js';
+import { drawMiniCourt } from './miniCourt.js';
+
+const video = document.getElementById('video');
+const canvas = document.getElementById('overlay');
+const overlay = createOverlay(canvas, video);
+const resultBox = document.getElementById('result');
+const meNearBox = document.getElementById('meNear');
+let shots = []; // シャトルの位置（動画のピクセル）
+
+const corners = createCorners(canvas, video, {
+  onChange: redraw,
+  onShuttle(pt) {
+    video.pause();
+    shots.push(pt);
+    redraw();
+  },
+});
+
+// 四隅・コートの線・シャトルの位置と、小さいコート図・判定を描き直す
+function redraw() {
+  const hom = corners.homography();
+  const lines = hom ? courtLines().map(([a, b]) => [applyHomography(hom.Hinv, a), applyHomography(hom.Hinv, b)]) : [];
+  overlay.draw({ points: corners.points(), lines, shots, nextLabel: corners.nextLabel() });
+
+  document.getElementById('cornerStep').textContent = corners.nextLabel()
+    ? '① コートのいちばん外側の線の四隅を、奥の左 → 奥の右 → 手前の右 → 手前の左 の順にタップ（' + corners.points().length + '/4）'
+    : '① 四隅OK。黄色い線が実際のコートの線と重なっているか確かめる（ずれていたら黄色い点を指で動かす）';
+  document.getElementById('shotStep').hidden = !hom;
+
+  // シャトルの位置をコートの位置（メートル、自分が y>0）に変換
+  const spots = hom ? shots.map((p) => toMySide(applyHomography(hom.H, p), meNearBox.value === 'near')) : [];
+  drawMiniCourt(document.getElementById('mini'), spots);
+  if (spots.length === 0) { resultBox.textContent = ''; return; }
+  const last = spots[spots.length - 1];
+  const j = judge(last);
+  resultBox.textContent = j.text + '（ネットから ' + Math.abs(last[1]).toFixed(1) + 'm）';
+}
+
+document.getElementById('file').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  video.src = URL.createObjectURL(f);
+  shots = [];
+  corners.reset();
+});
+video.addEventListener('loadedmetadata', redraw);
+video.addEventListener('seeked', redraw);
+document.getElementById('playBtn').onclick = () => (video.paused ? video.play() : video.pause());
+video.addEventListener('play', () => { document.getElementById('playBtn').textContent = '⏸ 停止'; });
+video.addEventListener('pause', () => { document.getElementById('playBtn').textContent = '▶ 再生'; });
+document.getElementById('backBtn').onclick = () => { video.pause(); video.currentTime = Math.max(0, video.currentTime - 1 / 30); };
+document.getElementById('fwdBtn').onclick = () => { video.pause(); video.currentTime += 1 / 30; };
+document.getElementById('undoCornerBtn').onclick = () => corners.undo();
+document.getElementById('undoShotBtn').onclick = () => { shots.pop(); redraw(); };
+meNearBox.addEventListener('change', redraw);
+redraw();

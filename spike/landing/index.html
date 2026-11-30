@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>試作：落ちた場所を動画の上でタップ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>試作：落ちた場所を動画の上でタップ</h1>
+  <p class="note">動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換します。今は「後ろから縦に撮った動画」用です。<a href="../../" target="_blank">本体を開く</a></p>
+</header>
+<main>
+  <label class="file-btn">動画を選ぶ<input type="file" id="file" accept="video/*"></label>
+  <label class="me">自分は：<select id="meNear"><option value="near">手前のコート</option><option value="far">奥のコート</option></select></label>
+
+  <p class="step" id="cornerStep"></p>
+  <p class="step" id="shotStep" hidden>② 止めた画面で、シャトルが床に落ちた所をタップ（コート図に点が出ます）</p>
+
+  <!-- 動画と、その上に重ねた透明の板（タップと線の表示用） -->
+  <div class="stage">
+    <video id="video" playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
+
+  <div class="controls">
+    <button id="backBtn">◀ 1コマ</button>
+    <button id="playBtn">▶ 再生</button>
+    <button id="fwdBtn">1コマ ▶</button>
+  </div>
+  <div class="controls small">
+    <button id="undoCornerBtn">四隅を1つ戻す</button>
+    <button id="undoShotBtn">シャトルを1つ戻す</button>
+  </div>
+
+  <div class="result-row">
+    <svg id="mini"></svg>
+    <p id="result"></p>
+  </div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

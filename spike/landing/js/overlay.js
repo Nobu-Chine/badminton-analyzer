@@ -1,0 +1,47 @@
+// 動画の上に重ねた canvas に、四隅の点・コートの線・タップしたシャトルの位置を描く（表示だけ）。
+export function createOverlay(canvas, video) {
+  const ctx = canvas.getContext('2d');
+
+  // points：四隅 [[x, y], ...] / lines：コートの線（動画のピクセル） / shots：シャトルの位置 [[x, y], ...]
+  // nextLabel：次にタップする角の名前
+  function draw({ points = [], lines = [], shots = [], nextLabel = null }) {
+    if (!video.videoWidth) return;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const r = Math.max(4, canvas.width / 180);
+
+    // コートの線：実際の線と重なっていれば、四隅が合っている
+    ctx.lineWidth = r / 2.5;
+    ctx.strokeStyle = 'rgba(255, 212, 0, .85)';
+    lines.forEach(([[x1, y1], [x2, y2]]) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); });
+
+    // 四隅の点（番号付き）
+    ctx.font = 'bold ' + r * 2.6 + 'px sans-serif';
+    points.forEach(([x, y], i) => {
+      ctx.fillStyle = '#ffd400';
+      ctx.beginPath(); ctx.arc(x, y, r * 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.fillText(String(i + 1), x + r * 1.7, y - r * 1.3);
+    });
+
+    // シャトルの位置（最後のものを大きく）
+    shots.forEach(([x, y], i) => {
+      const last = i === shots.length - 1;
+      ctx.fillStyle = last ? '#ff2bd6' : 'rgba(255, 43, 214, .5)';
+      ctx.beginPath(); ctx.arc(x, y, r * (last ? 1.6 : 1), 0, Math.PI * 2); ctx.fill();
+    });
+
+    // 次にタップする角の案内
+    if (nextLabel) {
+      const size = Math.max(16, canvas.width / 28);
+      ctx.fillStyle = 'rgba(0,0,0,.6)';
+      ctx.fillRect(0, 0, canvas.width, size * 1.8);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold ' + size + 'px sans-serif';
+      ctx.fillText('コートのいちばん外側の線の「' + nextLabel + '」の角をタップ', size * 0.5, size * 1.25);
+    }
+  }
+
+  return { draw };
+}
