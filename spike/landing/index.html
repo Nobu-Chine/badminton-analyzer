@@ -16,14 +16,7 @@
   <label class="me">自分は：<select id="meNear"><option value="near">手前のコート</option><option value="far">奥のコート</option></select></label>
 
   <p class="step"><span id="cornerStep"></span>
-    <button class="link-btn" id="hiddenCornerBtn" hidden>この角は見えない</button>
     <button class="link-btn" id="redoCornersBtn" hidden>四隅をやり直す</button></p>
-  <!-- 角が見えないとき、代わりに使う交わる点を選ぶ（picker.js）。赤い枠が見えない角 -->
-  <div class="picker-box" id="pickerBox" hidden>
-    <p>動画で見えている「線と線が交わる点」を1つ選んでください（赤い枠が見えない角）</p>
-    <svg id="picker"></svg>
-    <button class="link-btn" id="pickerCancelBtn">やめる</button>
-  </div>
   <p class="step" id="shotStep" hidden>② 止めた画面で、シャトルが床に落ちた所をタップ（コート図に点が出ます）</p>
 
   <!-- 動画と、その上に重ねた透明の板。2本指で広げると中身（zoomInner）を拡大する（zoom.js） -->
@@ -31,6 +24,15 @@
     <div class="zoom-inner" id="zoomInner">
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
+    </div>
+    <!-- 角が見えないとき、代わりに使う交わる点を選ぶ図（picker.js）。動画を見ながら選べるよう、動画の上に重ねる -->
+    <div class="picker-box" id="pickerBox" hidden>
+      <p>動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）</p>
+      <svg id="picker"></svg>
+      <div class="picker-actions">
+        <button class="link-btn" id="pickerSideBtn">◀ 左へ</button>
+        <button class="link-btn" id="pickerCancelBtn">やめる</button>
+      </div>
     </div>
   </div>
   <p class="tip">細かい所は、動画の枠の中を2本指で広げて拡大。指を置いたまま動かして合わせ、離した所に点が置かれます</p>
@@ -52,6 +54,7 @@
   </div>
   <div class="controls small">
     <button id="undoCornerBtn">四隅を1つ戻す</button>
+    <button id="hiddenCornerBtn" hidden>この角は見えない</button>
     <button id="zoomResetBtn">拡大を戻す</button>
     <button id="undoShotBtn">シャトルを1つ戻す</button>
   </div>

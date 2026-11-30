@@ -13,7 +13,6 @@ const canvas = document.getElementById('overlay');
 const overlay = createOverlay(canvas, video);
 const resultBox = document.getElementById('result');
 const meNearBox = document.getElementById('meNear');
-let wasReady = false; // 前に描いたときに四隅がそろっていたか（そろった瞬間を見分けるため）
 let shots = []; // シャトルの位置 { pt: 動画のピクセル [x, y], time: タップした動画の時間 }
 
 const zoom = createZoom(document.getElementById('stage'), document.getElementById('zoomInner'), { onChange: () => redraw() });
@@ -48,12 +47,6 @@ function redraw() {
   document.getElementById('undoCornerBtn').hidden = !corners.nextLabel() || corners.points().length === 0;
   document.getElementById('redoCornersBtn').hidden = !!corners.nextLabel();
   document.getElementById('undoShotBtn').disabled = shots.length === 0;
-  // 四隅がそろった瞬間に、拡大を元に戻す（シャトルを置くときはコート全体が見えた方がいいので）
-  const ready = !corners.nextLabel();
-  if (ready && !wasReady && zoom.scale() > 1) { wasReady = true; zoom.reset(); return; }
-  wasReady = ready;
-  // 「拡大を戻す」は四隅を置いている間だけ。決まったあとは、2本指で拡大したときだけ出す
-  document.getElementById('zoomResetBtn').hidden = ready && zoom.scale() === 1;
 
   // シャトルの位置をコートの位置（メートル、自分が y>0）に変換
   const spots = hom ? shots.map((s) => toMySide(applyHomography(hom.H, s.pt), meNearBox.value === 'near')) : [];
@@ -104,9 +97,14 @@ document.getElementById('hiddenCornerBtn').onclick = () => {
     onPick(p) { pickerBox.hidden = true; corners.useSubstitute(p); },
   });
   pickerBox.hidden = false;
-  pickerBox.scrollIntoView({ block: 'nearest' });
+  document.getElementById('stage').scrollIntoView({ block: 'start' }); // 動画と図を一緒に見られるように
 };
 document.getElementById('pickerCancelBtn').onclick = () => { pickerBox.hidden = true; };
+// 図が見たい所に重なったら、左右に動かす
+document.getElementById('pickerSideBtn').onclick = () => {
+  const left = pickerBox.classList.toggle('left');
+  document.getElementById('pickerSideBtn').textContent = left ? '右へ ▶' : '◀ 左へ';
+};
 document.getElementById('redoCornersBtn').onclick = () => {
   if (confirm('四隅を最初から置き直しますか？（シャトルの点は残ります）')) { pickerBox.hidden = true; corners.reset(); }
 };
