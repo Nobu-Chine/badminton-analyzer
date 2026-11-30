@@ -15,7 +15,15 @@
   <label class="file-btn">動画を選ぶ<input type="file" id="file" accept="video/*"></label>
   <label class="me">自分は：<select id="meNear"><option value="near">手前のコート</option><option value="far">奥のコート</option></select></label>
 
-  <p class="step"><span id="cornerStep"></span> <button class="link-btn" id="redoCornersBtn" hidden>四隅をやり直す</button></p>
+  <p class="step"><span id="cornerStep"></span>
+    <button class="link-btn" id="hiddenCornerBtn" hidden>この角は見えない</button>
+    <button class="link-btn" id="redoCornersBtn" hidden>四隅をやり直す</button></p>
+  <!-- 角が見えないとき、代わりに使う交わる点を選ぶ（picker.js）。赤い枠が見えない角 -->
+  <div class="picker-box" id="pickerBox" hidden>
+    <p>動画で見えている「線と線が交わる点」を1つ選んでください（赤い枠が見えない角）</p>
+    <svg id="picker"></svg>
+    <button class="link-btn" id="pickerCancelBtn">やめる</button>
+  </div>
   <p class="step" id="shotStep" hidden>② 止めた画面で、シャトルが床に落ちた所をタップ（コート図に点が出ます）</p>
 
   <!-- 動画と、その上に重ねた透明の板。2本指で広げると中身（zoomInner）を拡大する（zoom.js） -->

@@ -1,7 +1,8 @@
 // 試作：動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換する。
 // 各部品をつなぐだけ。計算は court.js / homography.js、四隅のタップは corners.js、表示は overlay.js / miniCourt.js。
 import { applyHomography } from './homography.js';
-import { courtLines, toMySide, judge } from './court.js';
+import { courtLines, toMySide, judge, pointName, CORNERS } from './court.js';
+import { drawPicker } from './picker.js';
 import { createCorners } from './corners.js';
 import { createOverlay } from './overlay.js';
 import { drawMiniCourt } from './miniCourt.js';
@@ -30,9 +31,16 @@ function redraw() {
   const hom = corners.homography();
   const lines = hom ? courtLines().map(([a, b]) => [applyHomography(hom.Hinv, a), applyHomography(hom.Hinv, b)]) : [];
 
-  document.getElementById('cornerStep').textContent = corners.nextLabel()
-    ? '① コートのいちばん外側の線の四隅を、奥の左 → 奥の右 → 手前の右 → 手前の左 の順にタップ（' + corners.points().length + '/4）'
-    : '① 四隅OK。黄色い線が実際のコートの線と重なっているか確かめる（ずれていたら黄色い点を指で動かす）';
+  const n = corners.points().length;
+  const sub = corners.substitute();
+  document.getElementById('cornerStep').textContent = corners.problem()
+    ? '① ' + corners.problem()
+    : sub ? '① 選んだ点「' + pointName(sub) + '」を、動画の上でタップ（' + n + '/4）'
+    : corners.nextLabel()
+      ? '① コートのいちばん外側の線の四隅を、奥の左 → 奥の右 → 手前の右 → 手前の左 の順にタップ（' + n + '/4）'
+      : '① 四隅OK。黄色い線が実際のコートの線と重なっているか確かめる（ずれていたら黄色い点を指で動かす）';
+  // 角が見えないとき：四隅を置いている途中で、代わりの点をまだ選んでいないときだけ
+  document.getElementById('hiddenCornerBtn').hidden = !corners.nextLabel() || !!sub;
   document.getElementById('shotStep').hidden = !hom;
   // 「四隅を1つ戻す」は四隅を置いている間だけ。そろったあとは、押し間違えないよう下のボタンから外し、
   // ①の横の「四隅をやり直す」（確認あり）だけにする
@@ -80,8 +88,20 @@ document.getElementById('undoShotBtn').onclick = () => {
   if (last) { video.pause(); video.currentTime = last.time; }
   redraw();
 };
+// この角は見えない → 代わりに使う交わる点を、小さいコート図から選ぶ
+const pickerBox = document.getElementById('pickerBox');
+document.getElementById('hiddenCornerBtn').onclick = () => {
+  drawPicker(document.getElementById('picker'), {
+    used: corners.usedCourt(),
+    target: CORNERS[corners.points().length],
+    onPick(p) { pickerBox.hidden = true; corners.useSubstitute(p); },
+  });
+  pickerBox.hidden = false;
+  pickerBox.scrollIntoView({ block: 'nearest' });
+};
+document.getElementById('pickerCancelBtn').onclick = () => { pickerBox.hidden = true; };
 document.getElementById('redoCornersBtn').onclick = () => {
-  if (confirm('四隅を最初から置き直しますか？（シャトルの点は残ります）')) corners.reset();
+  if (confirm('四隅を最初から置き直しますか？（シャトルの点は残ります）')) { pickerBox.hidden = true; corners.reset(); }
 };
 meNearBox.addEventListener('change', redraw);
 redraw();

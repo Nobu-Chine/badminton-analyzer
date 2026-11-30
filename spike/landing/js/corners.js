@@ -2,7 +2,8 @@
 // 指を置いたまま動かして合わせ、離した所に点を置く（細かい所は2本指で拡大してから）。
 // 置いた点は、あとから指でつかんで動かせる（黄色い線を見ながら微調整できる）。
 import { computeHomography } from './homography.js';
-import { CORNERS, CORNER_LABELS } from './court.js';
+import { CORNERS, CORNER_LABELS, quadArea } from './court.js';
+const MIN_AREA = 8; // 4点が作る四角形がこれより小さい（m²）と、正確に変換できない
 
 // canvas：動画の上に重ねた透明の板 / video：動画
 // onChange()：点が増えた・動いたとき / onShuttle([x, y])：四隅がそろったあと、何もない所で指を離したとき（シャトルの位置）
@@ -10,6 +11,8 @@ import { CORNERS, CORNER_LABELS } from './court.js';
 export function createCorners(canvas, video, { onChange, onShuttle, isPinching }) {
   const GRAB = 28; // 置いた点から画面上で何px以内を押したら「つかんだ」とみなすか
   let points = []; // 動画のピクセル [[x, y], ...]（最大4つ）
+  let courtPts = []; // それぞれの点がコートのどこか（ふつうは四隅。見えない角は代わりに選んだ交わる点）
+  let substitute = null; // 次に置く点の代わりに選んだ、コートの交わる点（なければ四隅）
   let drag = null; // 指を置いている間：{ index: つかんだ点の番号（新しい点なら -1）, pos, from }
 
   // 画面上の位置を、動画の元のピクセルに直す（拡大していても、板の見た目の大きさから計算するのでずれない）
@@ -53,7 +56,11 @@ export function createCorners(canvas, video, { onChange, onShuttle, isPinching }
     drag = null;
     if (isPinching()) { onChange(); return; }
     if (index < 0) {
-      if (points.length < 4) points.push(pos); // 四隅を置く
+      if (points.length < 4) { // 四隅（または代わりの点）を置く
+        points.push(pos);
+        courtPts.push(substitute || CORNERS[courtPts.length]);
+        substitute = null;
+      }
       else onShuttle(pos);                     // 四隅がそろったあとは、シャトルの位置
     }
     onChange();
@@ -63,16 +70,30 @@ export function createCorners(canvas, video, { onChange, onShuttle, isPinching }
   return {
     points: () => points,
     // 次に置いてもらう角の名前（そろっていれば null）
-    nextLabel: () => (points.length < 4 ? CORNER_LABELS[points.length] : null),
+    nextLabel: () => (points.length < 4 ? (substitute ? '選んだ点' : CORNER_LABELS[points.length] + 'の角') : null),
     // これから点を置く所（指を置いている間）。なければ null
     preview: () => (drag && drag.index < 0 ? drag.pos : null),
-    undo() { points.pop(); onChange(); },
-    reset() { points = []; drag = null; onChange(); },
+    undo() {
+      if (substitute) substitute = null; // 代わりの点を選んだだけなら、それを取り消す
+      else { points.pop(); courtPts.pop(); }
+      onChange();
+    },
+    reset() { points = []; courtPts = []; substitute = null; drag = null; onChange(); },
+    // 今の番の角が見えない → 代わりに使うコートの交わる点を選ぶ
+    useSubstitute(courtPoint) { substitute = courtPoint; onChange(); },
+    substitute: () => substitute,
+    // もう使った点と、まだ使っていない残りの角（代わりの点に選ばないように）
+    usedCourt: () => [...courtPts, ...CORNERS.slice(courtPts.length + 1)],
+    // 4点がそろっているのに変換できない理由（なければ null）
+    problem() {
+      if (points.length < 4) return null;
+      return quadArea(courtPts) < MIN_AREA ? '選んだ点が近すぎるか、一直線に並んでいます。なるべく離れた点を選んでください（四隅をやり直す）' : null;
+    },
     // 映像 → コート と コート → 映像 の変換の式。4点そろっていなければ null
     homography() {
-      if (points.length < 4) return null;
-      const H = computeHomography(points, CORNERS);
-      const Hinv = computeHomography(CORNERS, points);
+      if (points.length < 4 || quadArea(courtPts) < MIN_AREA) return null;
+      const H = computeHomography(points, courtPts);
+      const Hinv = computeHomography(courtPts, points);
       return H && Hinv ? { H, Hinv } : null;
     },
   };
