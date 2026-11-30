@@ -18,14 +18,8 @@ let shots = []; // シャトルの位置 { pt: 動画のピクセル [x, y], tim
 const zoom = createZoom(document.getElementById('stage'), document.getElementById('zoomInner'), { onChange: () => redraw() });
 // 点を選ぶ図を出している間は、動画の上を押しても点を置かない（図を押したつもりが、後ろの動画に置かれないように）
 const pickerBox = document.getElementById('pickerBox');
-let debugLines = [];
 const corners = createCorners(canvas, video, {
   isPinching: () => zoom.isPinching() || !pickerBox.hidden,
-  // 調べるための表示：直近の3つを ① の下に出す（原因が分かったら消す）
-  onDebug(text) {
-    debugLines = debugLines.concat(text).slice(-3);
-    document.getElementById('debugLine').textContent = debugLines.join(' ／ ') + '（図が開いている=' + !pickerBox.hidden + '）';
-  },
   onChange: redraw,
   onShuttle(pt) {
     video.pause();
@@ -78,7 +72,18 @@ document.getElementById('file').addEventListener('change', (e) => {
   zoom.reset();
   corners.reset();
 });
-video.addEventListener('loadedmetadata', redraw);
+// 縦長の動画でも全体が画面に収まるよう、動画の枠の幅を決める（下のボタンの段に隠れて、手前の角が押せなかったため）
+//   動画の上は2本指の拡大のため指でスクロールできないので、はみ出さないようにする
+function fitStage() {
+  if (!video.videoWidth) return;
+  const dockH = document.querySelector('.dock').getBoundingClientRect().height;
+  const avail = window.innerHeight - dockH - 16;
+  const stage = document.getElementById('stage');
+  stage.style.maxWidth = Math.max(160, Math.floor(avail * video.videoWidth / video.videoHeight)) + 'px';
+  redraw();
+}
+video.addEventListener('loadedmetadata', fitStage);
+window.addEventListener('resize', fitStage);
 video.addEventListener('seeked', redraw);
 document.getElementById('playBtn').onclick = () => (video.paused ? video.play() : video.pause());
 video.addEventListener('play', () => { document.getElementById('playBtn').textContent = '⏸ 停止'; });
@@ -138,11 +143,5 @@ document.getElementById('pickerSideBtn').onclick = () => {
 document.getElementById('redoCornersBtn').onclick = () => {
   if (confirm('四隅を最初から置き直しますか？（シャトルの点は残ります）')) { pickerBox.hidden = true; corners.reset(); }
 };
-// 調べるための表示：画面のどこを押しても、合図を受け取った部品と、指の真下にある部品を出す（原因が分かったら消す）
-const nameOf = (el) => (el ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') : 'なし');
-document.addEventListener('pointerdown', (e) => {
-  debugLines = debugLines.concat('押した部品=' + nameOf(e.target) + ' 真下=' + nameOf(document.elementFromPoint(e.clientX, e.clientY))).slice(-3);
-  document.getElementById('debugLine').textContent = debugLines.join(' ／ ') + '（図が開いている=' + !pickerBox.hidden + '）';
-}, true);
 meNearBox.addEventListener('change', redraw);
 redraw();
