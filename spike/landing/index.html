@@ -25,15 +25,6 @@
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
     </div>
-    <!-- 角が見えないとき、代わりに使う交わる点を選ぶ図（picker.js）。動画を見ながら選べるよう、動画の上に重ねる -->
-    <div class="picker-box" id="pickerBox" hidden>
-      <p>動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）</p>
-      <svg id="picker"></svg>
-      <div class="picker-actions">
-        <button class="link-btn" id="pickerSideBtn">◀ 左へ</button>
-        <button class="link-btn" id="pickerCancelBtn">やめる</button>
-      </div>
-    </div>
   </div>
   <p class="tip">細かい所は、動画の枠の中を2本指で広げて拡大。指を置いたまま動かして合わせ、離した所に点が置かれます</p>
 
@@ -43,6 +34,16 @@
     <p id="result"></p>
   </div>
 </main>
+<!-- 角が見えないとき、代わりに使う交わる点を選ぶ図（picker.js）。
+ 動画を見ながら選べるよう画面の右上に浮かべる。動画の枠（2本指の拡大で指の動きを全部受け取る）の外に置かないと、iPhone で押せない -->
+<div class="picker-box" id="pickerBox" hidden>
+  <p>動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）</p>
+  <svg id="picker"></svg>
+  <div class="picker-actions">
+    <button class="link-btn" id="pickerSideBtn">◀ 左へ</button>
+    <button class="link-btn" id="pickerCancelBtn">やめる</button>
+  </div>
+</div>
 <!-- よく使うボタンは画面の下に固定（スクロールしなくても押せるように） -->
 <div class="dock">
   <div class="controls play-row">

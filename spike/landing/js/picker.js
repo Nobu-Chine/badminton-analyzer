@@ -31,9 +31,10 @@ export function drawPicker(svg, { used, target, onPick }) {
   if (target) el('circle', { cx: target[0], cy: target[1], r: 0.45, fill: 'none', stroke: '#e53935', 'stroke-width': 0.1 });
 
   const same = (a, p) => Math.abs(a[0] - p[0]) < 1e-6 && Math.abs(a[1] - p[1]) < 1e-6;
-  const free = intersections().filter((p) => !used.some((u) => same(u, p)));
-  intersections().forEach((p) => {
-    const taken = !free.includes(p);
+  const all = intersections();
+  const free = all.filter((p) => !used.some((u) => same(u, p)));
+  all.forEach((p) => {
+    const taken = !free.includes(p); // 同じ配列の点どうしで比べる（使えない点は白っぽく）
     el('circle', { cx: p[0], cy: p[1], r: 0.2, fill: taken ? 'rgba(255,255,255,.35)' : '#ffd400', stroke: '#000', 'stroke-width': 0.03 });
   });
 
