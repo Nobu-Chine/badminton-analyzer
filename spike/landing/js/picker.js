@@ -1,10 +1,10 @@
 // 角が見えないときに、代わりに使う「線と線の交わる点」を小さいコート図から選んでもらう（表示と選ぶだけ）。
 // コート図は動画と同じ向き（後ろから撮った動画：上が奥、下が手前）。
 // iPhone では絵（SVG）の上を押しても合図が届かなかったので、線だけを絵で描き、
-// 押すのは普通の HTML の箱で受け取る（ほかのボタンと同じく押せる）。点も HTML の丸で並べる。
+// 押すのは図を入れたボタン（HTML）で受け取る（「やめる」などと同じく押せる）。点も HTML の丸で並べる。
 import { W, HALF, SHORT, SIDE, intersections } from './court.js';
 
-// box：図を入れる箱（div） / used：もう使った点（選べない） / target：本来置くはずだった角（目印に赤い枠）
+// box：図を入れるボタン（button） / used：もう使った点（選べない） / target：本来置くはずだった角（目印に赤い枠）
 // onPick(点)：交わる点が選ばれたとき / onTouched()：図が押されたとき（押した合図が届いているかの確認用）
 export function drawPicker(box, { used, target, onPick, onTouched }) {
   const NS = 'http://www.w3.org/2000/svg';
@@ -52,7 +52,7 @@ export function drawPicker(box, { used, target, onPick, onTouched }) {
   const free = all.filter((p) => !used.some((u) => same(u, p)));
   all.forEach((p) => dot(p, free.includes(p) ? 'pick-dot' : 'pick-dot taken'));
 
-  // 箱全体で押した所を受け取り、いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる）
+  // ボタン全体で押した所を受け取り、いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる）
   const choose = (e) => {
     if (onTouched) onTouched();
     const r = box.getBoundingClientRect();
