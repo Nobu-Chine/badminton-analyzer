@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>試作：落ちた場所を動画の上でタップ</title>
-<link rel="stylesheet" href="style.css?v=20261130b">
+<link rel="stylesheet" href="style.css?v=20261130c">
 </head>
 <body>
 <header>
   <h1>試作：落ちた場所を動画の上でタップ</h1>
-  <p class="note">動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換します。今は「後ろから縦に撮った動画」用です。<a href="../../" target="_blank">本体を開く</a></p>
+  <p class="note">動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換します。今は「後ろから縦に撮った動画」用です。<a href="../../" target="_blank">本体を開く</a>　<span class="ver">版 11/30-c</span></p>
 </header>
 <main>
   <label class="file-btn">動画を選ぶ<input type="file" id="file" accept="video/*"></label>
@@ -38,7 +38,7 @@
  動画を見ながら選べるよう画面の右上に浮かべる。動画の枠（2本指の拡大で指の動きを全部受け取る）の外に置かないと、iPhone で押せない -->
 <div class="picker-box" id="pickerBox" hidden>
   <p id="pickerNote">動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）</p>
-  <svg id="picker"></svg>
+  <div id="picker"></div>
   <div class="picker-actions">
     <button class="link-btn" id="pickerSideBtn">◀ 左へ</button>
     <button class="link-btn" id="pickerCancelBtn">やめる</button>
@@ -60,6 +60,6 @@
     <button id="undoShotBtn">シャトルを1つ戻す</button>
   </div>
 </div>
-<script type="module" src="js/main.js?v=20261130b"></script>
+<script type="module" src="js/main.js?v=20261130c"></script>
 </body>
 </html>

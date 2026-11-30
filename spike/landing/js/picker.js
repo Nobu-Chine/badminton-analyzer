@@ -1,14 +1,25 @@
 // 角が見えないときに、代わりに使う「線と線の交わる点」を小さいコート図から選んでもらう（表示と選ぶだけ）。
 // コート図は動画と同じ向き（後ろから撮った動画：上が奥、下が手前）。
+// iPhone では絵（SVG）の上を押しても合図が届かなかったので、線だけを絵で描き、
+// 押すのは普通の HTML の箱で受け取る（ほかのボタンと同じく押せる）。点も HTML の丸で並べる。
 import { W, HALF, SHORT, SIDE, intersections } from './court.js';
 
-// svg：コート図 / used：もう使った点（選べない） / target：本来置くはずだった角（目印に赤い枠）
+// box：図を入れる箱（div） / used：もう使った点（選べない） / target：本来置くはずだった角（目印に赤い枠）
 // onPick(点)：交わる点が選ばれたとき / onTouched()：図が押されたとき（押した合図が届いているかの確認用）
-export function drawPicker(svg, { used, target, onPick, onTouched }) {
+export function drawPicker(box, { used, target, onPick, onTouched }) {
   const NS = 'http://www.w3.org/2000/svg';
   const M = 0.8;
-  svg.setAttribute('viewBox', [-SIDE - M, -HALF - M, W + (SIDE + M) * 2, (HALF + M) * 2].join(' '));
-  svg.innerHTML = '';
+  const VB = [-SIDE - M, -HALF - M, W + (SIDE + M) * 2, (HALF + M) * 2];
+  // コート上の位置（m）→ 箱の中の位置（%）
+  const left = (x) => ((x - VB[0]) / VB[2]) * 100 + '%';
+  const top = (y) => ((y - VB[1]) / VB[3]) * 100 + '%';
+
+  box.innerHTML = '';
+  // 線は絵で描く（押すのは受け取らない）
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', VB.join(' '));
+  svg.style.pointerEvents = 'none';
+  box.appendChild(svg);
   const el = (tag, attrs) => {
     const e = document.createElementNS(NS, tag);
     Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
@@ -27,29 +38,28 @@ export function drawPicker(svg, { used, target, onPick, onTouched }) {
   const b = el('text', { x: W / 2, y: HALF + 0.6, 'font-size': 0.4, 'text-anchor': 'middle', fill: '#555' });
   b.textContent = '手前（カメラ側）';
 
-  // 見えない角に赤い枠
-  if (target) el('circle', { cx: target[0], cy: target[1], r: 0.45, fill: 'none', stroke: '#e53935', 'stroke-width': 0.1 });
-
+  // 点は HTML の丸で重ねる
+  const dot = (p, cls) => {
+    const d = document.createElement('span');
+    d.className = cls;
+    d.style.left = left(p[0]);
+    d.style.top = top(p[1]);
+    box.appendChild(d);
+  };
+  if (target) dot(target, 'pick-target'); // 見えない角に赤い枠
   const same = (a, p) => Math.abs(a[0] - p[0]) < 1e-6 && Math.abs(a[1] - p[1]) < 1e-6;
   const all = intersections();
   const free = all.filter((p) => !used.some((u) => same(u, p)));
-  all.forEach((p) => {
-    const taken = !free.includes(p); // 同じ配列の点どうしで比べる（使えない点は白っぽく）
-    el('circle', { cx: p[0], cy: p[1], r: 0.2, fill: taken ? 'rgba(255,255,255,.35)' : '#ffd400', stroke: '#000', 'stroke-width': 0.03 });
-  });
+  all.forEach((p) => dot(p, free.includes(p) ? 'pick-dot' : 'pick-dot taken'));
 
-  // 図全体で押した所を受け取り、いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる。spike/pose と同じ）
-  // 押した位置は、図の見た目の大きさと viewBox から自分で計算する（getScreenCTM は iPhone で浮かべた図だとずれることがあるため）
-  const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
+  // 箱全体で押した所を受け取り、いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる）
   const choose = (e) => {
     if (onTouched) onTouched();
-    const r = svg.getBoundingClientRect();
-    const x = vx + (e.clientX - r.left) / r.width * vw;
-    const y = vy + (e.clientY - r.top) / r.height * vh;
-    const best = free.map((p) => ({ p, d: Math.hypot(p[0] - x, p[1] - y) })).sort((a, b) => a.d - b.d)[0];
+    const r = box.getBoundingClientRect();
+    const x = VB[0] + (e.clientX - r.left) / r.width * VB[2];
+    const y = VB[1] + (e.clientY - r.top) / r.height * VB[3];
+    const best = free.map((p) => ({ p, d: Math.hypot(p[0] - x, p[1] - y) })).sort((a, c) => a.d - c.d)[0];
     if (best) onPick(best.p);
   };
-  // 念のため「押した」と「指を離した」の両方で受け取る（どちらかが届けば選べる。2回届いても同じ点になる）
-  svg.onclick = choose;
-  svg.onpointerup = choose;
+  box.onclick = choose;
 }
