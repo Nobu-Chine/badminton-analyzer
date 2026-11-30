@@ -16,8 +16,10 @@ const meNearBox = document.getElementById('meNear');
 let shots = []; // シャトルの位置 { pt: 動画のピクセル [x, y], time: タップした動画の時間 }
 
 const zoom = createZoom(document.getElementById('stage'), document.getElementById('zoomInner'), { onChange: () => redraw() });
+// 点を選ぶ図を出している間は、動画の上を押しても点を置かない（図を押したつもりが、後ろの動画に置かれないように）
+const pickerBox = document.getElementById('pickerBox');
 const corners = createCorners(canvas, video, {
-  isPinching: zoom.isPinching,
+  isPinching: () => zoom.isPinching() || !pickerBox.hidden,
   onChange: redraw,
   onShuttle(pt) {
     video.pause();
@@ -91,7 +93,6 @@ document.getElementById('undoShotBtn').onclick = () => {
   redraw();
 };
 // この角は見えない → 代わりに使う交わる点を、小さいコート図から選ぶ
-const pickerBox = document.getElementById('pickerBox');
 document.getElementById('hiddenCornerBtn').onclick = () => {
   drawPicker(document.getElementById('picker'), {
     used: corners.usedCourt(),

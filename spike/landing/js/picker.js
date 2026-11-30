@@ -37,16 +37,17 @@ export function drawPicker(svg, { used, target, onPick }) {
     el('circle', { cx: p[0], cy: p[1], r: 0.2, fill: taken ? 'rgba(255,255,255,.35)' : '#ffd400', stroke: '#000', 'stroke-width': 0.03 });
   });
 
-  // 小さな丸の「押した」は iPhone で届かないことがあるので、図全体で指を離した所を受け取り、
-  // いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる）
-  svg.onpointerup = (e) => {
-    e.stopPropagation();
+  // 図全体で押した所を受け取り、いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる）
+  // 前の試作（spike/pose の pointPicker.js）と同じ形。iPhone でも動いていた
+  const choose = (e) => {
     const pt = svg.createSVGPoint();
     pt.x = e.clientX;
     pt.y = e.clientY;
-    const [x, y] = (({ x: px, y: py }) => [px, py])(pt.matrixTransform(svg.getScreenCTM().inverse()));
+    const { x, y } = pt.matrixTransform(svg.getScreenCTM().inverse());
     const best = free.map((p) => ({ p, d: Math.hypot(p[0] - x, p[1] - y) })).sort((a, b) => a.d - b.d)[0];
     if (best && best.d < 0.6) onPick(best.p); // 遠すぎる所（点のない所）は無視
   };
-  svg.onpointerdown = (e) => e.stopPropagation();
+  // 念のため「押した」と「指を離した」の両方で受け取る（どちらかが届けば選べる。2回届いても同じ点になる）
+  svg.onclick = choose;
+  svg.onpointerup = choose;
 }
