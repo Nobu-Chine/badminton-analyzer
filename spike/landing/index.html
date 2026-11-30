@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>試作：落ちた場所を動画の上でタップ</title>
-<link rel="stylesheet" href="style.css?v=20261130d">
+<link rel="stylesheet" href="style.css?v=20261130e">
 </head>
 <body>
 <header>
   <h1>試作：落ちた場所を動画の上でタップ</h1>
-  <p class="note">動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換します。今は「後ろから縦に撮った動画」用です。<a href="../../" target="_blank">本体を開く</a>　<span class="ver">版 11/30-d</span></p>
+  <p class="note">動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換します。今は「後ろから縦に撮った動画」用です。<a href="../../" target="_blank">本体を開く</a>　<span class="ver">版 11/30-e</span></p>
 </header>
 <main>
   <label class="file-btn">動画を選ぶ<input type="file" id="file" accept="video/*"></label>
@@ -38,6 +38,8 @@
  動画を見ながら選べるよう画面の右上に浮かべる。動画の枠（2本指の拡大で指の動きを全部受け取る）の外に置かないと、iPhone で押せない -->
 <div class="picker-box" id="pickerBox" hidden>
   <p id="pickerNote">動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）</p>
+  <!-- 調べるための表示（iPhone で押せない原因を見分ける）。指で触ると、届いた合図と受け取った部品を出す -->
+  <p class="debug" id="pickerDebug">（ここに、触ったときの様子が出ます）</p>
   <!-- 図ごとボタンにする（iPhone はただの箱を押しても合図を出さないことがある。「やめる」などのボタンは押せていた） -->
   <button type="button" id="picker" aria-label="交わる点を選ぶ"></button>
   <div class="picker-actions">
@@ -61,6 +63,6 @@
     <button id="undoShotBtn">シャトルを1つ戻す</button>
   </div>
 </div>
-<script type="module" src="js/main.js?v=20261130d"></script>
+<script type="module" src="js/main.js?v=20261130e"></script>
 </body>
 </html>

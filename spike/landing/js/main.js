@@ -96,6 +96,8 @@ document.getElementById('undoShotBtn').onclick = () => {
 const pickerNote = document.getElementById('pickerNote');
 document.getElementById('hiddenCornerBtn').onclick = () => {
   pickerNote.textContent = '動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）';
+  debugLog = [];
+  pickerDebug.textContent = '（ここに、触ったときの様子が出ます）';
   drawPicker(document.getElementById('picker'), {
     used: corners.usedCourt(),
     target: CORNERS[corners.points().length],
@@ -106,6 +108,20 @@ document.getElementById('hiddenCornerBtn').onclick = () => {
   pickerBox.hidden = false;
   document.getElementById('stage').scrollIntoView({ block: 'start' }); // 動画と図を一緒に見られるように
 };
+// 調べるための表示：図を出している間、画面のどこを触っても、届いた合図と受け取った部品を出す
+//   （iPhone で図の点が押せない原因を見分けるため。原因が分かったら消す）
+const pickerDebug = document.getElementById('pickerDebug');
+let debugLog = [];
+const describe = (el) => (el ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '') : 'なし');
+['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click'].forEach((type) => {
+  document.addEventListener(type, (e) => {
+    if (pickerBox.hidden) return;
+    const t = e.touches && e.touches[0] ? e.touches[0] : (e.changedTouches && e.changedTouches[0]) || e;
+    const under = document.elementFromPoint(t.clientX, t.clientY);
+    debugLog = debugLog.concat(type + '→' + describe(e.target) + '（真下：' + describe(under) + '）').slice(-4);
+    pickerDebug.textContent = debugLog.join(' / ');
+  }, true);
+});
 document.getElementById('pickerCancelBtn').onclick = () => { pickerBox.hidden = true; };
 // 図が見たい所に重なったら、左右に動かす
 document.getElementById('pickerSideBtn').onclick = () => {
