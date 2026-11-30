@@ -3,7 +3,8 @@
 // stage：枠（はみ出しを隠す） / inner：中身（動画と板） / onChange()：拡大が変わったとき（描き直し用）
 export function createZoom(stage, inner, { onChange }) {
   const MAX = 6;
-  const pointers = new Map(); // 指の番号 → 枠の中の位置
+  const pointers = new Map(); // 指の番号 → { pos: 枠の中の位置, at: 最後に動いた時刻 }
+  const STALE_MS = 2000;      // これより長く動きのない指は、離したのに知らせが来なかったとみなす
   let scale = 1;
   let tx = 0;
   let ty = 0;
@@ -14,7 +15,7 @@ export function createZoom(stage, inner, { onChange }) {
     const r = stage.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   };
-  const two = () => [...pointers.values()].slice(0, 2);
+  const two = () => [...pointers.values()].slice(0, 2).map((v) => v.pos);
   const dist = ([a, b]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const mid = ([a, b]) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
@@ -30,7 +31,12 @@ export function createZoom(stage, inner, { onChange }) {
 
   // 板より先に指の数を数えたいので、枠で先に受け取る（capture）
   stage.addEventListener('pointerdown', (e) => {
-    pointers.set(e.pointerId, posOf(e));
+    // iPhone では「指を離した」が届かず、指が残ったままになることがある。そのままだと、ずっと拡大中とみなされて
+    // 点が置けなくなるので、しばらく動きのない指は捨てる。触れている指が0本なら、拡大中も解除する
+    const now = Date.now();
+    pointers.forEach((v, id) => { if (now - v.at > STALE_MS) pointers.delete(id); });
+    if (pointers.size === 0) { pinching = false; start = null; }
+    pointers.set(e.pointerId, { pos: posOf(e), at: now });
     if (pointers.size === 2) {
       pinching = true;
       const pts = two();
@@ -40,7 +46,7 @@ export function createZoom(stage, inner, { onChange }) {
 
   stage.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, posOf(e));
+    pointers.set(e.pointerId, { pos: posOf(e), at: Date.now() });
     if (pointers.size < 2 || !start) return;
     const pts = two();
     const m = mid(pts);
