@@ -1,7 +1,7 @@
 // 試作：動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換する。
 // 各部品をつなぐだけ。計算は court.js / homography.js、四隅のタップは corners.js、表示は overlay.js / miniCourt.js。
 import { applyHomography } from './homography.js';
-import { courtLines, toMySide, judge, pointName, CORNERS } from './court.js';
+import { courtLines, toMySide, judge, pointName, CORNERS, CORNER_LABELS } from './court.js';
 import { drawPicker } from './picker.js';
 import { createCorners } from './corners.js';
 import { createOverlay } from './overlay.js';
@@ -49,6 +49,8 @@ function redraw() {
       : '① 四隅OK。黄色い線が実際のコートの線と重なっているか確かめる（ずれていたら黄色い点を指で動かす）';
   // 角が見えないとき：四隅を置いている途中で、代わりの点をまだ選んでいないときだけ
   document.getElementById('hiddenCornerBtn').hidden = !corners.nextLabel() || !!sub;
+  // どの角の代わりなのかが分かるよう、ボタンに今の番の角の名前を入れる
+  if (n < 4) document.getElementById('hiddenCornerBtn').textContent = CORNER_LABELS[n] + 'の角が見えない';
   document.getElementById('shotStep').hidden = !hom;
   // 「四隅を1つ戻す」は点を1つでも置いたら出す。そろったあとに押したときは確認を出す（押し間違えて消さないように）
   document.getElementById('undoCornerBtn').hidden = corners.points().length === 0;
@@ -113,7 +115,7 @@ function showPicker() {
   });
   pickerNote.textContent = pickedPoint
     ? '選んだ点：' + pointName(pickedPoint) + '。合っていれば「この点で決定」（違っていたら押し直す）'
-    : '動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）';
+    : '「' + CORNER_LABELS[corners.points().length] + 'の角」の代わりに、動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）';
   pickerOkBtn.disabled = !pickedPoint;
 }
 document.getElementById('hiddenCornerBtn').onclick = () => {
