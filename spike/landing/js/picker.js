@@ -31,14 +31,22 @@ export function drawPicker(svg, { used, target, onPick }) {
   if (target) el('circle', { cx: target[0], cy: target[1], r: 0.45, fill: 'none', stroke: '#e53935', 'stroke-width': 0.1 });
 
   const same = (a, p) => Math.abs(a[0] - p[0]) < 1e-6 && Math.abs(a[1] - p[1]) < 1e-6;
+  const free = intersections().filter((p) => !used.some((u) => same(u, p)));
   intersections().forEach((p) => {
-    const taken = used.some((u) => same(u, p));
-    const dot = el('circle', { cx: p[0], cy: p[1], r: 0.2, fill: taken ? 'rgba(255,255,255,.35)' : '#ffd400', stroke: '#000', 'stroke-width': 0.03 });
-    if (taken) return;
-    dot.style.cursor = 'pointer';
-    // 指で押しやすいよう、見えない大きめの当たり判定を重ねる
-    const hit = el('circle', { cx: p[0], cy: p[1], r: 0.23, fill: 'transparent' }); // 隣の点（0.46m）と重ならない大きさ
-    hit.style.cursor = 'pointer';
-    hit.addEventListener('click', () => onPick(p));
+    const taken = !free.includes(p);
+    el('circle', { cx: p[0], cy: p[1], r: 0.2, fill: taken ? 'rgba(255,255,255,.35)' : '#ffd400', stroke: '#000', 'stroke-width': 0.03 });
   });
+
+  // 小さな丸の「押した」は iPhone で届かないことがあるので、図全体で指を離した所を受け取り、
+  // いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる）
+  svg.onpointerup = (e) => {
+    e.stopPropagation();
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const [x, y] = (({ x: px, y: py }) => [px, py])(pt.matrixTransform(svg.getScreenCTM().inverse()));
+    const best = free.map((p) => ({ p, d: Math.hypot(p[0] - x, p[1] - y) })).sort((a, b) => a.d - b.d)[0];
+    if (best && best.d < 0.6) onPick(best.p); // 遠すぎる所（点のない所）は無視
+  };
+  svg.onpointerdown = (e) => e.stopPropagation();
 }
