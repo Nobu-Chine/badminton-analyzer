@@ -68,6 +68,10 @@ video.addEventListener('play', () => { document.getElementById('playBtn').textCo
 video.addEventListener('pause', () => { document.getElementById('playBtn').textContent = '▶ 再生'; });
 document.getElementById('backBtn').onclick = () => { video.pause(); video.currentTime = Math.max(0, video.currentTime - 1 / 30); };
 document.getElementById('fwdBtn').onclick = () => { video.pause(); video.currentTime += 1 / 30; };
+// 3秒ずつ前後に動かす（止めずに、再生中ならそのまま続ける）
+const skip = (sec) => { video.currentTime = Math.min(video.duration || 0, Math.max(0, video.currentTime + sec)); };
+document.getElementById('back3Btn').onclick = () => skip(-3);
+document.getElementById('fwd3Btn').onclick = () => skip(3);
 document.getElementById('undoCornerBtn').onclick = () => corners.undo();
 document.getElementById('zoomResetBtn').onclick = () => zoom.reset();
 // シャトルを1つ戻す：そのシャトルをタップした場面に戻って止める（そのまま付け直せるように）
