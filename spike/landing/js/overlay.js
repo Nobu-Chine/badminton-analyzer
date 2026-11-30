@@ -4,7 +4,8 @@ export function createOverlay(canvas, video) {
 
   // points：四隅 [[x, y], ...] / lines：コートの線（動画のピクセル） / shots：シャトルの位置 [[x, y], ...]
   // nextLabel：次にタップする角の名前
-  function draw({ points = [], lines = [], shots = [], nextLabel = null }) {
+  // message：動画の下の端に出す一言（判定の結果など）
+  function draw({ points = [], lines = [], shots = [], nextLabel = null, message = '' }) {
     if (!video.videoWidth) return;
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -31,6 +32,16 @@ export function createOverlay(canvas, video) {
       ctx.fillStyle = last ? '#ff2bd6' : 'rgba(255, 43, 214, .5)';
       ctx.beginPath(); ctx.arc(x, y, r * (last ? 1.6 : 1), 0, Math.PI * 2); ctx.fill();
     });
+
+    // 判定の結果（画面の下の方まで見なくても分かるように、動画の下の端に重ねる）
+    if (message) {
+      const size = Math.max(16, canvas.width / 24);
+      ctx.fillStyle = 'rgba(0,0,0,.65)';
+      ctx.fillRect(0, canvas.height - size * 1.9, canvas.width, size * 1.9);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold ' + size + 'px sans-serif';
+      ctx.fillText(message, size * 0.5, canvas.height - size * 0.6);
+    }
 
     // 次にタップする角の案内
     if (nextLabel) {

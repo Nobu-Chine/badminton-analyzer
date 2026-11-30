@@ -26,7 +26,6 @@ const corners = createCorners(canvas, video, {
 function redraw() {
   const hom = corners.homography();
   const lines = hom ? courtLines().map(([a, b]) => [applyHomography(hom.Hinv, a), applyHomography(hom.Hinv, b)]) : [];
-  overlay.draw({ points: corners.points(), lines, shots, nextLabel: corners.nextLabel() });
 
   document.getElementById('cornerStep').textContent = corners.nextLabel()
     ? '① コートのいちばん外側の線の四隅を、奥の左 → 奥の右 → 手前の右 → 手前の左 の順にタップ（' + corners.points().length + '/4）'
@@ -36,10 +35,13 @@ function redraw() {
   // シャトルの位置をコートの位置（メートル、自分が y>0）に変換
   const spots = hom ? shots.map((p) => toMySide(applyHomography(hom.H, p), meNearBox.value === 'near')) : [];
   drawMiniCourt(document.getElementById('mini'), spots);
-  if (spots.length === 0) { resultBox.textContent = ''; return; }
-  const last = spots[spots.length - 1];
-  const j = judge(last);
-  resultBox.textContent = j.text + '（ネットから ' + Math.abs(last[1]).toFixed(1) + 'm）';
+  let message = '';
+  if (spots.length > 0) {
+    const last = spots[spots.length - 1];
+    message = judge(last).text + '（ネットから ' + Math.abs(last[1]).toFixed(1) + 'm）';
+  }
+  resultBox.textContent = message;
+  overlay.draw({ points: corners.points(), lines, shots, nextLabel: corners.nextLabel(), message });
 }
 
 document.getElementById('file').addEventListener('change', (e) => {
