@@ -3,8 +3,8 @@
 import { W, HALF, SHORT, SIDE, intersections } from './court.js';
 
 // svg：コート図 / used：もう使った点（選べない） / target：本来置くはずだった角（目印に赤い枠）
-// onPick(点)：交わる点が選ばれたとき
-export function drawPicker(svg, { used, target, onPick }) {
+// onPick(点)：交わる点が選ばれたとき / onTouched()：図が押されたとき（押した合図が届いているかの確認用）
+export function drawPicker(svg, { used, target, onPick, onTouched }) {
   const NS = 'http://www.w3.org/2000/svg';
   const M = 0.8;
   svg.setAttribute('viewBox', [-SIDE - M, -HALF - M, W + (SIDE + M) * 2, (HALF + M) * 2].join(' '));
@@ -38,15 +38,16 @@ export function drawPicker(svg, { used, target, onPick }) {
     el('circle', { cx: p[0], cy: p[1], r: 0.2, fill: taken ? 'rgba(255,255,255,.35)' : '#ffd400', stroke: '#000', 'stroke-width': 0.03 });
   });
 
-  // 図全体で押した所を受け取り、いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる）
-  // 前の試作（spike/pose の pointPicker.js）と同じ形。iPhone でも動いていた
+  // 図全体で押した所を受け取り、いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる。spike/pose と同じ）
+  // 押した位置は、図の見た目の大きさと viewBox から自分で計算する（getScreenCTM は iPhone で浮かべた図だとずれることがあるため）
+  const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
   const choose = (e) => {
-    const pt = svg.createSVGPoint();
-    pt.x = e.clientX;
-    pt.y = e.clientY;
-    const { x, y } = pt.matrixTransform(svg.getScreenCTM().inverse());
+    if (onTouched) onTouched();
+    const r = svg.getBoundingClientRect();
+    const x = vx + (e.clientX - r.left) / r.width * vw;
+    const y = vy + (e.clientY - r.top) / r.height * vh;
     const best = free.map((p) => ({ p, d: Math.hypot(p[0] - x, p[1] - y) })).sort((a, b) => a.d - b.d)[0];
-    if (best && best.d < 0.6) onPick(best.p); // 遠すぎる所（点のない所）は無視
+    if (best) onPick(best.p);
   };
   // 念のため「押した」と「指を離した」の両方で受け取る（どちらかが届けば選べる。2回届いても同じ点になる）
   svg.onclick = choose;

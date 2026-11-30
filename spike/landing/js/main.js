@@ -93,11 +93,15 @@ document.getElementById('undoShotBtn').onclick = () => {
   redraw();
 };
 // この角は見えない → 代わりに使う交わる点を、小さいコート図から選ぶ
+const pickerNote = document.getElementById('pickerNote');
 document.getElementById('hiddenCornerBtn').onclick = () => {
+  pickerNote.textContent = '動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）';
   drawPicker(document.getElementById('picker'), {
     used: corners.usedCourt(),
     target: CORNERS[corners.points().length],
     onPick(p) { pickerBox.hidden = true; corners.useSubstitute(p); },
+    // 原因を見分けるため、押したら一瞬「押しました」と出す（出なければ、押した合図が届いていない）
+    onTouched() { pickerNote.textContent = '押しました'; },
   });
   pickerBox.hidden = false;
   document.getElementById('stage').scrollIntoView({ block: 'start' }); // 動画と図を一緒に見られるように

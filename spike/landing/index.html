@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>試作：落ちた場所を動画の上でタップ</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261130b">
 </head>
 <body>
 <header>
@@ -37,7 +37,7 @@
 <!-- 角が見えないとき、代わりに使う交わる点を選ぶ図（picker.js）。
  動画を見ながら選べるよう画面の右上に浮かべる。動画の枠（2本指の拡大で指の動きを全部受け取る）の外に置かないと、iPhone で押せない -->
 <div class="picker-box" id="pickerBox" hidden>
-  <p>動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）</p>
+  <p id="pickerNote">動画で見えている「線が交わる点」を選ぶ（赤い枠＝見えない角）</p>
   <svg id="picker"></svg>
   <div class="picker-actions">
     <button class="link-btn" id="pickerSideBtn">◀ 左へ</button>
@@ -60,6 +60,6 @@
     <button id="undoShotBtn">シャトルを1つ戻す</button>
   </div>
 </div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=20261130b"></script>
 </body>
 </html>
