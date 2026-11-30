@@ -13,6 +13,7 @@ const canvas = document.getElementById('overlay');
 const overlay = createOverlay(canvas, video);
 const resultBox = document.getElementById('result');
 const meNearBox = document.getElementById('meNear');
+let wasReady = false; // 前に描いたときに四隅がそろっていたか（そろった瞬間を見分けるため）
 let shots = []; // シャトルの位置 { pt: 動画のピクセル [x, y], time: タップした動画の時間 }
 
 const zoom = createZoom(document.getElementById('stage'), document.getElementById('zoomInner'), { onChange: () => redraw() });
@@ -47,6 +48,12 @@ function redraw() {
   document.getElementById('undoCornerBtn').hidden = !corners.nextLabel() || corners.points().length === 0;
   document.getElementById('redoCornersBtn').hidden = !!corners.nextLabel();
   document.getElementById('undoShotBtn').disabled = shots.length === 0;
+  // 四隅がそろった瞬間に、拡大を元に戻す（シャトルを置くときはコート全体が見えた方がいいので）
+  const ready = !corners.nextLabel();
+  if (ready && !wasReady && zoom.scale() > 1) { wasReady = true; zoom.reset(); return; }
+  wasReady = ready;
+  // 「拡大を戻す」は四隅を置いている間だけ。決まったあとは、2本指で拡大したときだけ出す
+  document.getElementById('zoomResetBtn').hidden = ready && zoom.scale() === 1;
 
   // シャトルの位置をコートの位置（メートル、自分が y>0）に変換
   const spots = hom ? shots.map((s) => toMySide(applyHomography(hom.H, s.pt), meNearBox.value === 'near')) : [];
