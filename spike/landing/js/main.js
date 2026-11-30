@@ -42,9 +42,8 @@ function redraw() {
   // 角が見えないとき：四隅を置いている途中で、代わりの点をまだ選んでいないときだけ
   document.getElementById('hiddenCornerBtn').hidden = !corners.nextLabel() || !!sub;
   document.getElementById('shotStep').hidden = !hom;
-  // 「四隅を1つ戻す」は四隅を置いている間だけ。そろったあとは、押し間違えないよう下のボタンから外し、
-  // ①の横の「四隅をやり直す」（確認あり）だけにする
-  document.getElementById('undoCornerBtn').hidden = !corners.nextLabel() || corners.points().length === 0;
+  // 「四隅を1つ戻す」は点を1つでも置いたら出す。そろったあとに押したときは確認を出す（押し間違えて消さないように）
+  document.getElementById('undoCornerBtn').hidden = corners.points().length === 0;
   document.getElementById('redoCornersBtn').hidden = !!corners.nextLabel();
   document.getElementById('undoShotBtn').disabled = shots.length === 0;
 
@@ -80,7 +79,10 @@ document.getElementById('fwdBtn').onclick = () => { video.pause(); video.current
 const skip = (sec) => { video.currentTime = Math.min(video.duration || 0, Math.max(0, video.currentTime + sec)); };
 document.getElementById('back3Btn').onclick = () => skip(-3);
 document.getElementById('fwd3Btn').onclick = () => skip(3);
-document.getElementById('undoCornerBtn').onclick = () => corners.undo();
+document.getElementById('undoCornerBtn').onclick = () => {
+  if (!corners.nextLabel() && !confirm('4つ目の点を消して、置き直しますか？\n（少しずれただけなら、黄色い点を指でつかんで動かせます）')) return;
+  corners.undo();
+};
 document.getElementById('zoomResetBtn').onclick = () => zoom.reset();
 // シャトルを1つ戻す：そのシャトルをタップした場面に戻って止める（そのまま付け直せるように）
 document.getElementById('undoShotBtn').onclick = () => {
