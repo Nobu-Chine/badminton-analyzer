@@ -5,8 +5,8 @@
 import { W, HALF, SHORT, SIDE, intersections } from './court.js';
 
 // box：図を入れるボタン（button） / used：もう使った点（選べない） / target：本来置くはずだった角（目印に赤い枠）
-// onPick(点)：交わる点が選ばれたとき / onTouched()：図が押されたとき（押した合図が届いているかの確認用）
-export function drawPicker(box, { used, target, onPick, onTouched }) {
+// chosen：今選んでいる点（ピンクで目立たせる） / onPick(点)：交わる点が押されたとき
+export function drawPicker(box, { used, target, chosen, onPick }) {
   const NS = 'http://www.w3.org/2000/svg';
   const M = 0.8;
   const VB = [-SIDE - M, -HALF - M, W + (SIDE + M) * 2, (HALF + M) * 2];
@@ -51,10 +51,10 @@ export function drawPicker(box, { used, target, onPick, onTouched }) {
   const all = intersections();
   const free = all.filter((p) => !used.some((u) => same(u, p)));
   all.forEach((p) => dot(p, free.includes(p) ? 'pick-dot' : 'pick-dot taken'));
+  if (chosen) dot(chosen, 'pick-chosen'); // 今選んでいる点
 
   // ボタン全体で押した所を受け取り、いちばん近い交わる点を選ぶ（丸のぴったり上でなくても、近くを押せば選べる）
   const choose = (e) => {
-    if (onTouched) onTouched();
     const r = box.getBoundingClientRect();
     const x = VB[0] + (e.clientX - r.left) / r.width * VB[2];
     const y = VB[1] + (e.clientY - r.top) / r.height * VB[3];
