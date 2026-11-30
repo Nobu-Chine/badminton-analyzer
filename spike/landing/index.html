@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>試作：落ちた場所を動画の上でタップ</title>
-<link rel="stylesheet" href="style.css?v=20261130g">
+<link rel="stylesheet" href="style.css?v=20261130h">
 </head>
 <body>
 <header>
   <h1>試作：落ちた場所を動画の上でタップ</h1>
-  <p class="note">動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換します。今は「後ろから縦に撮った動画」用です。<a href="../../" target="_blank">本体を開く</a>　<span class="ver">版 11/30-g</span></p>
+  <p class="note">動画の上でシャトルが落ちた所をタップすると、コートのどこかに自動で変換します。今は「後ろから縦に撮った動画」用です。<a href="../../" target="_blank">本体を開く</a>　<span class="ver">版 11/30-h</span></p>
 </header>
 <main>
   <label class="file-btn">動画を選ぶ<input type="file" id="file" accept="video/*"></label>
@@ -17,6 +17,8 @@
 
   <p class="step"><span id="cornerStep"></span>
     <button class="link-btn" id="redoCornersBtn" hidden>四隅をやり直す</button></p>
+  <!-- 調べるための表示（iPhone で点が置けない原因を見分ける。原因が分かったら消す） -->
+  <p class="debug" id="debugLine">（動画を触ると、ここに様子が出ます）</p>
   <p class="step" id="shotStep" hidden>② 止めた画面で、シャトルが床に落ちた所をタップ（コート図に点が出ます）</p>
 
   <!-- 動画と、その上に重ねた透明の板。2本指で広げると中身（zoomInner）を拡大する（zoom.js） -->
@@ -62,6 +64,6 @@
     <button id="undoShotBtn">シャトルを1つ戻す</button>
   </div>
 </div>
-<script type="module" src="js/main.js?v=20261130g"></script>
+<script type="module" src="js/main.js?v=20261130h"></script>
 </body>
 </html>

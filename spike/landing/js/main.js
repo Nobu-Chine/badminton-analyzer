@@ -18,8 +18,14 @@ let shots = []; // シャトルの位置 { pt: 動画のピクセル [x, y], tim
 const zoom = createZoom(document.getElementById('stage'), document.getElementById('zoomInner'), { onChange: () => redraw() });
 // 点を選ぶ図を出している間は、動画の上を押しても点を置かない（図を押したつもりが、後ろの動画に置かれないように）
 const pickerBox = document.getElementById('pickerBox');
+let debugLines = [];
 const corners = createCorners(canvas, video, {
   isPinching: () => zoom.isPinching() || !pickerBox.hidden,
+  // 調べるための表示：直近の3つを ① の下に出す（原因が分かったら消す）
+  onDebug(text) {
+    debugLines = debugLines.concat(text).slice(-3);
+    document.getElementById('debugLine').textContent = debugLines.join(' ／ ') + '（図が開いている=' + !pickerBox.hidden + '）';
+  },
   onChange: redraw,
   onShuttle(pt) {
     video.pause();

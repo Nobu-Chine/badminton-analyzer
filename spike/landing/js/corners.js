@@ -8,7 +8,8 @@ const MIN_AREA = 8; // 4点が作る四角形がこれより小さい（m²）�
 // canvas：動画の上に重ねた透明の板 / video：動画
 // onChange()：点が増えた・動いたとき / onShuttle([x, y])：四隅がそろったあと、何もない所で指を離したとき（シャトルの位置）
 // isPinching()：2本指で拡大している間は true（その間は点を置かない）
-export function createCorners(canvas, video, { onChange, onShuttle, isPinching }) {
+// onDebug(文)：調べるための表示（iPhone で点が置けない原因を見分ける。原因が分かったら消す）
+export function createCorners(canvas, video, { onChange, onShuttle, isPinching, onDebug = () => {} }) {
   const GRAB = 28; // 置いた点から画面上で何px以内を押したら「つかんだ」とみなすか
   let points = []; // 動画のピクセル [[x, y], ...]（最大4つ）
   let courtPts = []; // それぞれの点がコートのどこか（ふつうは四隅。見えない角は代わりに選んだ交わる点）
@@ -36,6 +37,7 @@ export function createCorners(canvas, video, { onChange, onShuttle, isPinching }
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    onDebug('触れた：拡大中=' + isPinching() + ' 動画幅=' + video.videoWidth + ' つかんだ点=' + grabbed(e) + ' 点の数=' + points.length);
     if (!video.videoWidth) return;
     if (isPinching()) { cancel(); return; }
     const index = grabbed(e);
@@ -51,6 +53,7 @@ export function createCorners(canvas, video, { onChange, onShuttle, isPinching }
     onChange();
   });
   canvas.addEventListener('pointerup', () => {
+    onDebug('離した：つかみ中=' + (drag ? drag.index : 'なし') + ' 拡大中=' + isPinching() + ' 点の数=' + points.length);
     if (!drag) return;
     const { index, pos } = drag;
     drag = null;
@@ -65,7 +68,7 @@ export function createCorners(canvas, video, { onChange, onShuttle, isPinching }
     }
     onChange();
   });
-  canvas.addEventListener('pointercancel', cancel);
+  canvas.addEventListener('pointercancel', () => { onDebug('取り消された（pointercancel）'); cancel(); });
 
   return {
     points: () => points,
