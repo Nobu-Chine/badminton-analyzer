@@ -18,12 +18,23 @@
   <p class="step" id="cornerStep"></p>
   <p class="step" id="shotStep" hidden>② 止めた画面で、シャトルが床に落ちた所をタップ（コート図に点が出ます）</p>
 
-  <!-- 動画と、その上に重ねた透明の板（タップと線の表示用） -->
-  <div class="stage">
-    <video id="video" playsinline muted></video>
-    <canvas id="overlay"></canvas>
+  <!-- 動画と、その上に重ねた透明の板。2本指で広げると中身（zoomInner）を拡大する（zoom.js） -->
+  <div class="stage" id="stage">
+    <div class="zoom-inner" id="zoomInner">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+    </div>
   </div>
+  <p class="tip">細かい所は、動画の枠の中を2本指で広げて拡大。指を置いたまま動かして合わせ、離した所に点が置かれます</p>
 
+
+  <div class="result-row">
+    <svg id="mini"></svg>
+    <p id="result"></p>
+  </div>
+</main>
+<!-- よく使うボタンは画面の下に固定（スクロールしなくても押せるように） -->
+<div class="dock">
   <div class="controls">
     <button id="backBtn">◀ 1コマ</button>
     <button id="playBtn">▶ 再生</button>
@@ -31,14 +42,10 @@
   </div>
   <div class="controls small">
     <button id="undoCornerBtn">四隅を1つ戻す</button>
+    <button id="zoomResetBtn">拡大を戻す</button>
     <button id="undoShotBtn">シャトルを1つ戻す</button>
   </div>
-
-  <div class="result-row">
-    <svg id="mini"></svg>
-    <p id="result"></p>
-  </div>
-</main>
+</div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

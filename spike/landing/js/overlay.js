@@ -5,12 +5,13 @@ export function createOverlay(canvas, video) {
   // points：四隅 [[x, y], ...] / lines：コートの線（動画のピクセル） / shots：シャトルの位置 [[x, y], ...]
   // nextLabel：次にタップする角の名前
   // message：動画の下の端に出す一言（判定の結果など）
-  function draw({ points = [], lines = [], shots = [], nextLabel = null, message = '' }) {
+  // preview：これから点を置く所 [x, y]（指を置いている間）/ zoom：拡大率（拡大しても点や線が太くならないよう細く描く）
+  function draw({ points = [], lines = [], shots = [], nextLabel = null, message = '', preview = null, zoom = 1 }) {
     if (!video.videoWidth) return;
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const r = Math.max(4, canvas.width / 180);
+    const r = Math.max(4, canvas.width / 180) / zoom;
 
     // コートの線：実際の線と重なっていれば、四隅が合っている
     ctx.lineWidth = r / 2.5;
@@ -32,6 +33,17 @@ export function createOverlay(canvas, video) {
       ctx.fillStyle = last ? '#ff2bd6' : 'rgba(255, 43, 214, .5)';
       ctx.beginPath(); ctx.arc(x, y, r * (last ? 1.6 : 1), 0, Math.PI * 2); ctx.fill();
     });
+
+    // これから点を置く所に十字（指を離すとここに置かれる）
+    if (preview) {
+      const [px, py] = preview;
+      ctx.strokeStyle = '#ff2bd6';
+      ctx.lineWidth = r / 2;
+      ctx.beginPath();
+      ctx.moveTo(px - r * 4, py); ctx.lineTo(px + r * 4, py);
+      ctx.moveTo(px, py - r * 4); ctx.lineTo(px, py + r * 4);
+      ctx.stroke();
+    }
 
     // 判定の結果（画面の下の方まで見なくても分かるように、動画の下の端に重ねる）
     if (message) {

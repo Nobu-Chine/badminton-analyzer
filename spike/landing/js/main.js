@@ -5,6 +5,7 @@ import { courtLines, toMySide, judge } from './court.js';
 import { createCorners } from './corners.js';
 import { createOverlay } from './overlay.js';
 import { drawMiniCourt } from './miniCourt.js';
+import { createZoom } from './zoom.js';
 
 const video = document.getElementById('video');
 const canvas = document.getElementById('overlay');
@@ -13,7 +14,9 @@ const resultBox = document.getElementById('result');
 const meNearBox = document.getElementById('meNear');
 let shots = []; // シャトルの位置（動画のピクセル）
 
+const zoom = createZoom(document.getElementById('stage'), document.getElementById('zoomInner'), { onChange: () => redraw() });
 const corners = createCorners(canvas, video, {
+  isPinching: zoom.isPinching,
   onChange: redraw,
   onShuttle(pt) {
     video.pause();
@@ -41,7 +44,8 @@ function redraw() {
     message = judge(last).text + '（ネットから ' + Math.abs(last[1]).toFixed(1) + 'm）';
   }
   resultBox.textContent = message;
-  overlay.draw({ points: corners.points(), lines, shots, nextLabel: corners.nextLabel(), message });
+  overlay.draw({ points: corners.points(), lines, shots, nextLabel: corners.nextLabel(), message,
+    preview: corners.preview(), zoom: zoom.scale() });
 }
 
 document.getElementById('file').addEventListener('change', (e) => {
@@ -49,6 +53,7 @@ document.getElementById('file').addEventListener('change', (e) => {
   if (!f) return;
   video.src = URL.createObjectURL(f);
   shots = [];
+  zoom.reset();
   corners.reset();
 });
 video.addEventListener('loadedmetadata', redraw);
@@ -59,6 +64,7 @@ video.addEventListener('pause', () => { document.getElementById('playBtn').textC
 document.getElementById('backBtn').onclick = () => { video.pause(); video.currentTime = Math.max(0, video.currentTime - 1 / 30); };
 document.getElementById('fwdBtn').onclick = () => { video.pause(); video.currentTime += 1 / 30; };
 document.getElementById('undoCornerBtn').onclick = () => corners.undo();
+document.getElementById('zoomResetBtn').onclick = () => zoom.reset();
 document.getElementById('undoShotBtn').onclick = () => { shots.pop(); redraw(); };
 meNearBox.addEventListener('change', redraw);
 redraw();
