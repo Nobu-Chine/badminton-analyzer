@@ -138,5 +138,11 @@ document.getElementById('pickerSideBtn').onclick = () => {
 document.getElementById('redoCornersBtn').onclick = () => {
   if (confirm('四隅を最初から置き直しますか？（シャトルの点は残ります）')) { pickerBox.hidden = true; corners.reset(); }
 };
+// 調べるための表示：画面のどこを押しても、合図を受け取った部品と、指の真下にある部品を出す（原因が分かったら消す）
+const nameOf = (el) => (el ? el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') : 'なし');
+document.addEventListener('pointerdown', (e) => {
+  debugLines = debugLines.concat('押した部品=' + nameOf(e.target) + ' 真下=' + nameOf(document.elementFromPoint(e.clientX, e.clientY))).slice(-3);
+  document.getElementById('debugLine').textContent = debugLines.join(' ／ ') + '（図が開いている=' + !pickerBox.hidden + '）';
+}, true);
 meNearBox.addEventListener('change', redraw);
 redraw();
