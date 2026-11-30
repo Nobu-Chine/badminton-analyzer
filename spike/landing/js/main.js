@@ -30,6 +30,7 @@ const corners = createCorners(canvas, video, {
 
 // 四隅・コートの線・シャトルの位置と、小さいコート図・判定を描き直す
 function redraw() {
+  fitStage();
   const hom = corners.homography();
   const lines = hom ? courtLines().map(([a, b]) => [applyHomography(hom.Hinv, a), applyHomography(hom.Hinv, b)]) : [];
 
@@ -71,19 +72,22 @@ document.getElementById('file').addEventListener('change', (e) => {
   shots = [];
   zoom.reset();
   corners.reset();
+  // 動画が出たら、動画の枠がいちばん上に来るまで動かす（動画全体が下のボタンより上に見えるように）
+  video.addEventListener('loadeddata', () => document.getElementById('stage').scrollIntoView({ block: 'start' }), { once: true });
 });
 // 縦長の動画でも全体が画面に収まるよう、動画の枠の幅を決める（下のボタンの段に隠れて、手前の角が押せなかったため）
 //   動画の上は2本指の拡大のため指でスクロールできないので、はみ出さないようにする
+//   iPhone は再生するまで「大きさが分かった」合図を出さないことがあるので、描き直すたびに毎回合わせる
 function fitStage() {
   if (!video.videoWidth) return;
   const dockH = document.querySelector('.dock').getBoundingClientRect().height;
   const avail = window.innerHeight - dockH - 16;
+  const w = Math.max(160, Math.floor(avail * video.videoWidth / video.videoHeight)) + 'px';
   const stage = document.getElementById('stage');
-  stage.style.maxWidth = Math.max(160, Math.floor(avail * video.videoWidth / video.videoHeight)) + 'px';
-  redraw();
+  if (stage.style.maxWidth !== w) stage.style.maxWidth = w;
 }
-video.addEventListener('loadedmetadata', fitStage);
-window.addEventListener('resize', fitStage);
+['loadedmetadata', 'loadeddata', 'canplay', 'play', 'resize'].forEach((t) => video.addEventListener(t, redraw));
+window.addEventListener('resize', redraw);
 video.addEventListener('seeked', redraw);
 document.getElementById('playBtn').onclick = () => (video.paused ? video.play() : video.pause());
 video.addEventListener('play', () => { document.getElementById('playBtn').textContent = '⏸ 停止'; });
