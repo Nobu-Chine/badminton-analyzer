@@ -110,6 +110,11 @@ const Player = (() => {
     // 動画が画面の上に来るまでスクロールする（スマホで一覧や集計から再生したとき、動画が見えるように）
     //   なめらかに動かす指定は、環境によって動かないことがあったので、すぐ移動する
     reveal: () => video.scrollIntoView({ block: 'start' }),
+    // 動画の上の端が画面に見えているか（見えていなければ、再生したときに動画まで戻る）
+    isInView() {
+      const r = video.getBoundingClientRect();
+      return r.top >= 0 && r.top < window.innerHeight * 0.5;
+    },
     currentTime: () => video.currentTime,
     sourceUrl: () => (hasVideo() ? video.src : null), // 今の動画のURL（別の場所で同じ動画を読むため）
     duration: () => video.duration || 0,
