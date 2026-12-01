@@ -67,8 +67,12 @@ const Player = (() => {
   // isBlocked：true を返す間はスペースキーを無効にする（入力画面を開いているときなど）
   function init({ isBlocked }) {
     playBtn.onclick = togglePlay;
-    document.getElementById('backBtn').onclick = () => skip(-5);
-    document.getElementById('fwdBtn').onclick = () => skip(5);
+    // 秒数は settings.js の skipSeconds。ボタンの文字も合わせる
+    const sec = Settings.skipSeconds;
+    document.getElementById('backBtn').textContent = '◀ ' + sec + '秒';
+    document.getElementById('fwdBtn').textContent = sec + '秒 ▶';
+    document.getElementById('backBtn').onclick = () => skip(-sec);
+    document.getElementById('fwdBtn').onclick = () => skip(sec);
 
     // ボタンの表示と時間表示を動画の状態に合わせる
     video.addEventListener('play', () => { playBtn.textContent = '⏸ 停止'; });
