@@ -21,7 +21,11 @@ main {
 }
 /* PC：動画の横にコート図 */
 @media (min-width: 900px) {
-  main { grid-template-columns: 2fr 1fr; }
+  main { grid-template-columns: 2fr 1fr; align-items: start; }
+  /* PC：縦長の動画でもスクロールせずに全体が見えるよう、動画の高さを画面に収める（左右は黒い帯） */
+  video { max-height: calc(100vh - 32px); object-fit: contain; }
+  /* 再生ボタンとコート図の列は、スクロールしても画面に残す（動画を見ながら押せるように） */
+  .court-card { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
 }
 /* カードが中身（長い動画名など）に合わせて画面より広がらないように */
 .card { min-width: 0; }
