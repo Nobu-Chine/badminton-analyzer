@@ -331,9 +331,16 @@ document.getElementById('fullscreenBtn').onclick = () => { if (Player.hasVideo()
 //   2回目からは自動にしない（止めて1コマ送りで確かめてから再生し直すたびに全画面になると邪魔なため）
 let firstPlayDone = false;
 document.getElementById('playBtn').addEventListener('click', () => {
-  if (firstPlayDone || !Settings.autoFullscreenOnFirstPlay || !Player.hasVideo() || Player.isPaused()) return;
-  firstPlayDone = true;
-  if (!FocusMode.isOn()) FocusMode.enter();
+  if (!Player.hasVideo() || Player.isPaused()) return; // 止めたときは何もしない
+  if (!firstPlayDone && Settings.autoFullscreenOnFirstPlay) {
+    firstPlayDone = true;
+    if (!FocusMode.isOn()) FocusMode.enter();
+    return;
+  }
+  // 再生を始めたら、動画が見える所に戻る（5秒送りや1コマ送り、「ここで記録」の押し間違いのあとでも）
+  //   全画面から「ここで記録」で抜けてきた途中なら全画面に戻る。そうでなければ、動画が画面の外のときだけ動画まで戻る
+  if (backToFocus) { backToFocus = false; FocusMode.enter(); return; }
+  if (!FocusMode.isOn() && !Player.isInView()) Player.reveal();
 });
 
 Court.init((x, y) => {
