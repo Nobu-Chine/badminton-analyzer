@@ -261,6 +261,17 @@ const Matches = (() => {
       return save();
     },
 
+    // 記録の準備（動画の上でコートの四隅をタップした結果）：{ img: 映像の4点, court: コートの4点, w, h }。なければ null
+    calibOf(key) {
+      const v = videoOf(key);
+      return v && v.calib ? v.calib : null;
+    },
+    setCalib(key, calib) {
+      const v = videoOf(key);
+      if (v) v.calib = calib;
+      return save();
+    },
+
     // その動画のコートチェンジの一覧（時間順）
     sideChanges(key) {
       const v = videoOf(key);
