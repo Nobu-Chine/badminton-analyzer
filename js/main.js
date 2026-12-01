@@ -52,11 +52,14 @@ function syncGuide() {
   StepGuide.render({
     videoKey: key,
     // 検出中の画面を出している間は、案内を重ねない（閉じたら続きを出す）
-    hidden: isSample || FrameScan.isRunning() || ScanView.isOpen(),
+    // 記録の準備の画面を出している間も重ねない
+    hidden: isSample || FrameScan.isRunning() || ScanView.isOpen() || PrepView.isOpen(),
     rallyCount: key ? Matches.rallyStarts(key).length : 0,
     sideCount: key ? Matches.sideChanges(key).length : 0,
     recordCount: key ? Matches.records().filter((r) => r.videoKey === key).length : 0,
-    setup: Object.assign({ rallyCount: key ? Matches.rallyStarts(key).length : 0 }, CourtView.describe()),
+    calibrated: !!(key && Matches.calibOf(key)),
+    setup: Object.assign({ rallyCount: key ? Matches.rallyStarts(key).length : 0, calibrated: !!(key && Matches.calibOf(key)) },
+      CourtView.describe()),
   });
 }
 
@@ -374,13 +377,15 @@ PrepView.init({
     saved(Matches.setCalib(Clips.currentKey(), result));
     syncPrep();
   },
+  onClose: syncGuide, // 閉じたら、手順の案内の続きを出す
 });
-document.getElementById('prepBtn').onclick = () => {
+function openPrep() {
   if (!Player.hasVideo() || CourtView.get().orientation === 'horizontal') return;
   Player.pause();
   if (FocusMode.isOn()) FocusMode.exit();
   PrepView.open(Player.sourceUrl(), Player.currentTime());
-};
+}
+document.getElementById('prepBtn').onclick = openPrep;
 
 // 動画を選んで最初に「▶ 再生」を押したときだけ、自動で全画面にする（settings.js の autoFullscreenOnFirstPlay）
 //   2回目からは自動にしない（止めて1コマ送りで確かめてから再生し直すたびに全画面になると邪魔なため）
@@ -476,6 +481,7 @@ StepGuide.init((button) => {
     CourtView.setOrientation(button.orientation);
     setMeSide(button.side);
   }
+  if (button.action === 'prepMethod') openPrep(); // 記録のしかた：動画の上 → 記録の準備の画面を開く
   if (button.action === 'refresh') syncGuide();
 });
 

@@ -1,12 +1,12 @@
 // 手順の案内：「次にやること」を1つだけ、画面の手前（重ねた小さな画面）に出し、済んだら自動で次へ進む。
 // 文と並びは stepGuideData.js。ボタンを押したときの操作は受け取った関数に任せる。
 //   初めての動画：動画を選んだあとのステップから順に聞く
-//   前に使った動画：「準備ができています（ラリー24本・縦・自分が下）」を出し、このまま進むか、やり直すかを選ぶ
+//   前に使った動画：「準備ができています（向き・自分の場所・記録のしかた）」を出し、このまま進むか、やり直すかを選ぶ
 // どこまで進んだかは、動画ごとにこの端末へ保存する。
 const StepGuide = (() => {
   const KEY = 'badminton-step-guide';
   const box = document.getElementById('stepGuide');
-  // 動画の key → { active: 案内の途中か, rally: 'auto'|'manual'|'skip', orientation, side: true, done: true }
+  // 動画の key → { active: 案内の途中か, rally: 'auto'|'manual'|'skip', orientation, side: true, method: 'video'|'court', done: true }
   let progress = Store.load(KEY, {});
   let closedWithoutVideo = false; // 動画を選ぶ前に閉じたら、このページを開いている間は出さない
   const answered = new Set(); // このページで「準備ができています」に答えた動画
@@ -32,7 +32,7 @@ const StepGuide = (() => {
   }
 
   // 今の状態から、出すステップの id を決める（出さないときは null）
-  //   s：{ videoKey, hidden, rallyCount, sideCount, recordCount, setup }
+  //   s：{ videoKey, hidden, rallyCount, sideCount, recordCount, calibrated, setup }
   function stepFor(s) {
     if (!s.videoKey) return closedWithoutVideo ? null : 'video';
     if (s.hidden) return null;
@@ -49,13 +49,17 @@ const StepGuide = (() => {
     if (Settings.showRallyTools && (!rally || (rally === 'auto' && s.rallyCount === 0))) return 'rally';
     const now = progressOf(s.videoKey);
     if (!now.side) return now.orientation ? 'side' : 'orientation';
+    // 記録のしかた（縦のときだけ）。動画の上を選んだのに準備が済んでいない（やめた）ときは、もう一度選んでもらう
+    if (now.orientation === 'vertical' && (!now.method || (now.method === 'video' && !s.calibrated))) return 'method';
     return 'record';
   }
 
   // 出すステップだけで数えた「何番目か」と「全部でいくつか」（ラリーのステップを隠しても 1,2,3 になる）
-  function numbering(data) {
+  //   横のときは「記録のしかた」を出さないので数えない
+  function numbering(data, p) {
     const groups = [...new Set(StepGuideData.steps
       .filter((x) => x.number && (!x.rallyTools || Settings.showRallyTools))
+      .filter((x) => !x.verticalOnly || p.orientation !== 'horizontal')
       .map((x) => x.number))].sort((a, b) => a - b);
     return { index: groups.indexOf(data.number) + 1, total: groups.length };
   }
@@ -78,10 +82,10 @@ const StepGuide = (() => {
     const data = StepGuideData.steps.find((x) => x.id === step);
     const p = progressOf(s.videoKey);
 
-    const n = numbering(data);
+    const n = numbering(data, p);
     add(box, 'div', 'step-head', data.number ? 'ステップ ' + n.index + '／' + n.total + '　' + data.title : data.title);
     if (data.lead) add(box, 'p', 'step-lead', data.lead);
-    add(box, 'p', 'step-text', data.text);
+    add(box, 'p', 'step-text', data.textBy ? data.textBy[p.method === 'video' && s.calibrated ? 'video' : 'court'] : data.text);
     // 前に使った動画：今の準備の中身を見せる
     if (step === 'ready') add(box, 'p', 'step-summary', StepGuideData.summary(s.setup, Settings.showRallyTools));
 
@@ -94,6 +98,7 @@ const StepGuide = (() => {
     });
 
     if (data.tip) add(box, 'p', 'step-tip', data.tip);
+    if (step === 'record' && p.orientation === 'horizontal') add(box, 'p', 'step-tip', StepGuideData.horizontalTip);
     // 「自分で区切る」を選んで、まだ印がないときは一言添える
     if (p.active && step !== 'rally' && p.rally === 'manual' && s.rallyCount === 0) {
       add(box, 'p', 'step-tip', StepGuideData.manualRallyTip);
@@ -121,7 +126,12 @@ const StepGuide = (() => {
 
   // 1つ前のステップに戻す（そのステップで選んだことを取り消して、もう一度聞く）
   function goBack(step, videoKey) {
-    if (step === 'record') mark(videoKey, { side: false });
+    if (step === 'record') {
+      // 縦なら「記録のしかた」へ、横なら「自分の場所」へ戻る
+      if (progressOf(videoKey).orientation === 'vertical') mark(videoKey, { method: null });
+      else mark(videoKey, { side: false });
+    }
+    if (step === 'method') mark(videoKey, { side: false });
     if (step === 'side') mark(videoKey, { orientation: null });
     if (step === 'orientation') {
       if (Settings.showRallyTools) mark(videoKey, { rally: null }); // ラリーのステップへ
@@ -145,6 +155,8 @@ const StepGuide = (() => {
     if (a === 'skipRally') mark(videoKey, { rally: 'skip' });
     if (a === 'orientation') mark(videoKey, { orientation: button.orientation });
     if (a === 'side') mark(videoKey, { side: true });
+    if (a === 'prepMethod') mark(videoKey, { method: 'video' });
+    if (a === 'courtMethod') mark(videoKey, { method: 'court' });
     if (a === 'finish' || a === 'keep') finish(videoKey);
     if (a === 'redo') mark(videoKey, { active: true }, true); // ステップ2から聞き直す
     if (a === 'chooseVideo' || a === 'sample') {
@@ -165,7 +177,7 @@ const StepGuide = (() => {
   function render(s) {
     const step = stepFor(s);
     const key = step === null ? ''
-      : [step, s.videoKey, s.rallyCount === 0, progressOf(s.videoKey).rally, step === 'ready' ? JSON.stringify(s.setup) : ''].join('|');
+      : [step, s.videoKey, s.rallyCount === 0, progressOf(s.videoKey).rally, s.calibrated, step === 'ready' ? JSON.stringify(s.setup) : ''].join('|');
     if (key === shownKey) return;
     shownKey = key;
     current = s;

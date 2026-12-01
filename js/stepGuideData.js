@@ -1,5 +1,6 @@
 // 手順の案内（stepGuide.js）の文と並び。ステップを増やす・文を変えるときは、このファイルだけ直す。
-// id は stepGuide.js が「済んだかどうか」を見分けるのに使う（video / ready / rally / orientation / side / record）。
+// id は stepGuide.js が「済んだかどうか」を見分けるのに使う（video / ready / rally / orientation / side / method / record）。
+// verticalOnly: true のステップは、コートの向きが「縦」のときだけ出す（横から撮った動画は記録の準備にまだ対応していないため）。
 // number は並び順。同じ number は同じステップの続きとして出す（「ステップ 2／3」が2回）。
 //   画面に出す番号と全体の数は、出すステップだけで数え直す（ラリーのステップを隠しても 1,2,3 になる）
 // rallyTools: true のステップは、settings.js の showRallyTools が true のときだけ出す。
@@ -70,10 +71,26 @@ const StepGuideData = {
       tip: 'コートチェンジしたら、その場面でコート図の上の「自分」を押して入れ替えます',
     },
     {
-      id: 'record',
+      id: 'method',
       number: 4,
+      verticalOnly: true,
+      title: '記録のしかた',
+      text: 'シャトルが落ちた所を、どこでタップして記録しますか？',
+      buttons: [
+        { label: '動画の上でタップする（最初に四隅を準備・1分ほど）', action: 'prepMethod', main: true },
+        { label: 'コート図でタップする（準備なし）', action: 'courtMethod' },
+      ],
+      tip: '動画の上でタップすると、コート図に置き換えて考えなくていいので楽です。準備は動画ごとに最初の1回だけです',
+    },
+    {
+      id: 'record',
+      number: 5,
       title: '記録する',
-      text: '「▶ 再生」を押して、シャトルが落ちたらコート図のその場所をタップします（自動で止まります）',
+      // 記録のしかたで、案内の文を変える
+      textBy: {
+        video: '「▶ 再生」→ シャトルが落ちたら「ここで記録 ↓」→ 動画の上で落ちた所をタップします',
+        court: '「▶ 再生」を押して、シャトルが落ちたらコート図のその場所をタップします（自動で止まります）',
+      },
       buttons: [{ label: 'はじめる', action: 'finish', main: true }],
     },
   ],
@@ -81,10 +98,14 @@ const StepGuideData = {
   manualRallyTip: 'ラリーの始まりで「＋ ラリー開始」を押すと、ラリーごとに飛べます',
   closeLabel: '案内を閉じる',
   backLabel: '← 前に戻る',
+  // 横から撮った動画のとき、「記録する」の案内に添える一言
+  horizontalTip: '横から撮った動画は、まだ動画の上での記録に対応していないので、コート図でタップして記録します',
   keepVideoLabel: '今の動画のまま進む →',
   // 前に使った動画の、今の準備の中身
   //   setup：{ rallyCount, orientation: '縦'|'横', side: '上'|'下'|'左'|'右' } / showRally：ラリーのことも書くか
+  //   setup.calibrated：記録の準備（四隅）をしたか
   summary: (setup, showRally) => (showRally
     ? 'ラリー：' + (setup.rallyCount > 0 ? setup.rallyCount + '本見つけ済み' : 'まだ見つけていない') + '　／　' : '') +
-    '向き：' + setup.orientation + '・自分が' + setup.side,
+    '向き：' + setup.orientation + '・自分が' + setup.side +
+    '　／　記録のしかた：' + (setup.calibrated ? '動画の上でタップ（準備ずみ）' : 'コート図でタップ'),
 };
