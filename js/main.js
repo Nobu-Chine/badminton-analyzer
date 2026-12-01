@@ -483,7 +483,11 @@ StepGuide.init((button) => {
   }
   if (button.action === 'prepMethod') openPrep(); // 記録のしかた：動画の上 → 記録の準備の画面を開く
   if (button.action === 'refresh') syncGuide();
+  document.getElementById('showGuideBtn').hidden = !StepGuide.isOff();
 });
+// 「次から案内を出さない」を選んだあとでも、ここからまた出せる
+document.getElementById('showGuideBtn').hidden = !StepGuide.isOff();
+document.getElementById('showGuideBtn').onclick = () => StepGuide.turnOn();
 
 // 「サンプルで試す」：サンプルの試合に記録とラリーの印がまだなければ入れる（中身は sampleData.js）
 Sample.init({
