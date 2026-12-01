@@ -5,6 +5,8 @@
 // どこまで進んだかは、動画ごとにこの端末へ保存する。
 const StepGuide = (() => {
   const KEY = 'badminton-step-guide';
+  const OFF_KEY = 'badminton-step-guide-off'; // 「次から案内を出さない」を選んだか（この端末に保存）
+  let off = !!Store.load(OFF_KEY, false);
   const box = document.getElementById('stepGuide');
   // 動画の key → { active: 案内の途中か, rally: 'auto'|'manual'|'skip', orientation, side: true, method: 'video'|'court', done: true }
   let progress = Store.load(KEY, {});
@@ -34,6 +36,7 @@ const StepGuide = (() => {
   // 今の状態から、出すステップの id を決める（出さないときは null）
   //   s：{ videoKey, hidden, rallyCount, sideCount, recordCount, calibrated, setup }
   function stepFor(s) {
+    if (off) return null; // 「次から案内を出さない」を選んでいる
     if (!s.videoKey) return closedWithoutVideo ? null : 'video';
     if (s.hidden) return null;
     if (pickAgain.has(s.videoKey)) return 'video';
@@ -115,6 +118,8 @@ const StepGuide = (() => {
       const keep = add(foot, 'button', 'link-btn', StepGuideData.keepVideoLabel);
       keep.onclick = () => { pickAgain.delete(s.videoKey); onAction({ action: 'refresh' }); };
     }
+    const never = add(foot, 'button', 'link-btn', StepGuideData.neverLabel);
+    never.onclick = () => setOff(true);
     const close = add(foot, 'button', 'link-btn', StepGuideData.closeLabel);
     close.onclick = closeGuide;
   }
@@ -138,6 +143,16 @@ const StepGuide = (() => {
       else pickAgain.add(videoKey); // ステップ1（動画を選ぶ）へ
     }
     if (step === 'rally') pickAgain.add(videoKey);
+    onAction({ action: 'refresh' });
+  }
+
+  // 案内を出す／出さないを切り替える（出さないときは、今出している案内も閉じる）
+  function setOff(value) {
+    off = value;
+    Store.save(OFF_KEY, off);
+    if (off && current && current.videoKey) finish(current.videoKey);
+    if (!off) { closedWithoutVideo = false; answered.clear(); } // また出すときは、今の動画の案内から出し直す
+    shownKey = null; // 必ず描き直す（閉じる・出し直す）
     onAction({ action: 'refresh' });
   }
 
@@ -189,5 +204,5 @@ const StepGuide = (() => {
     if (!box.open) box.showModal();
   }
 
-  return { init, render };
+  return { init, render, isOff: () => off, turnOn: () => setOff(false) };
 })();

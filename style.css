@@ -64,7 +64,7 @@ main {
 .scan-bar[hidden], .step-buttons button[hidden] { display: none; }
 .step-summary { margin: 0 0 12px; padding: 8px 10px; background: #f1f7f3; border-radius: 8px; font-size: 14px; color: #1f6f4a; }
 /* 下の段：左に「← 前に戻る」、右に「案内を閉じる」 */
-.step-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.step-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 10px; }
 .step-foot .link-btn { font-size: 13px; padding: 4px 0; }
 .step-foot .link-btn:only-child { margin-left: auto; }
 #fileName { margin-left: 8px; font-size: 13px; color: #666; }
@@ -370,3 +370,7 @@ body.prep-open { overflow: hidden; }
   background: rgba(31,111,74,.95); color: #fff; font-size: 14px; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .tap-banner[hidden] { display: none; }
 .tap-banner button { flex: none; padding: 6px 12px; border: none; border-radius: 14px; background: #fff; color: #1f6f4a; font-size: 13px; font-weight: bold; }
+
+/* 「次から案内を出さない」を選んだあとに出す「使い方の案内を出す」 */
+.show-guide { display: block; margin-top: 6px; font-size: 13px; }
+.show-guide[hidden] { display: none; }
