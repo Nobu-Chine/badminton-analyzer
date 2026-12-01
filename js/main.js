@@ -46,14 +46,14 @@ function syncPrep() {
 // 手順の案内を、今の動画で済んだことに合わせる（サンプルには専用の使い方があるので出さない）
 function syncGuide() {
   const key = Player.hasVideo() ? Clips.currentKey() : null;
+  // サンプルも同じ案内で進む。各ステップに「サンプルのときの答え」とお題を添える（sampleData.js）
   const isSample = !!key && key.startsWith(SampleData.fileName + '|');
-  // サンプルから自分の動画に切り替えたら、サンプルの使い方はしまう（案内が2つ並ばないように）
-  if (key && !isSample) Sample.hideGuide();
   StepGuide.render({
     videoKey: key,
     // 検出中の画面を出している間は、案内を重ねない（閉じたら続きを出す）
     // 記録の準備の画面を出している間も重ねない
-    hidden: isSample || FrameScan.isRunning() || ScanView.isOpen() || PrepView.isOpen(),
+    hidden: FrameScan.isRunning() || ScanView.isOpen() || PrepView.isOpen(),
+    sample: isSample ? { hints: SampleData.hints, mission: SampleData.mission } : null,
     rallyCount: key ? Matches.rallyStarts(key).length : 0,
     sideCount: key ? Matches.sideChanges(key).length : 0,
     recordCount: key ? Matches.records().filter((r) => r.videoKey === key).length : 0,
@@ -496,9 +496,10 @@ Sample.init({
     if (!key) return;
     let ok = true;
     // 前に試した記録や印が残っていれば、消して最初から始めるか聞く（サンプルの動画の分だけ消す）
-    const tried = Matches.records().some((r) => r.videoKey === key) || Matches.rallyStarts(key).length > 0;
+    const tried = Matches.records().some((r) => r.videoKey === key) || Matches.rallyStarts(key).length > 0 || !!Matches.calibOf(key);
     if (tried && confirm('前に試した記録が残っています。消して最初から始めますか？')) {
       ok = Matches.clearVideoData(key);
+      StepGuide.forget(key); // 手順の案内も最初から
     }
     if (Matches.records().length === 0) {
       SampleData.records.forEach((r) => {
@@ -509,11 +510,6 @@ Sample.init({
     SampleData.rallies.forEach((t) => { ok = Matches.addRallyStart(key, t); });
     saved(ok);
     refresh();
-    // コート図の向きを、サンプルの動画に合わせる（縦・自分が上 など）
-    if (SampleData.view) {
-      CourtView.setOrientation(SampleData.view.orientation);
-      setMeSide(SampleData.view.meSide);
-    }
   },
 });
 

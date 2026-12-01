@@ -374,3 +374,6 @@ body.prep-open { overflow: hidden; }
 /* 「次から案内を出さない」を選んだあとに出す「使い方の案内を出す」 */
 .show-guide { display: block; margin-top: 6px; font-size: 13px; }
 .show-guide[hidden] { display: none; }
+
+/* 手順の案内：サンプルのときに添える答え（stepGuide.js） */
+.step-sample { margin: 0 0 10px; padding: 6px 10px; border-left: 4px solid #ffd84d; background: #fffbe6; font-size: 13px; line-height: 1.5; color: #5a4300; }

@@ -34,7 +34,8 @@ const StepGuide = (() => {
   }
 
   // 今の状態から、出すステップの id を決める（出さないときは null）
-  //   s：{ videoKey, hidden, rallyCount, sideCount, recordCount, calibrated, setup }
+  //   s：{ videoKey, hidden, rallyCount, sideCount, recordCount, calibrated, setup, sample }
+  //   sample：サンプルのとき { hints: ステップごとの一言, mission: お題 }（なければ null）
   function stepFor(s) {
     if (off) return null; // 「次から案内を出さない」を選んでいる
     if (!s.videoKey) return closedWithoutVideo ? null : 'video';
@@ -89,6 +90,9 @@ const StepGuide = (() => {
     add(box, 'div', 'step-head', data.number ? 'ステップ ' + n.index + '／' + n.total + '　' + data.title : data.title);
     if (data.lead) add(box, 'p', 'step-lead', data.lead);
     add(box, 'p', 'step-text', data.textBy ? data.textBy[p.method === 'video' && s.calibrated ? 'video' : 'court'] : data.text);
+    // サンプルのとき：そのステップの答えを目立たせて添え（ボタンより先に読めるよう上に）、「記録する」ではお題を出す
+    if (s.sample && s.sample.hints[step]) add(box, 'p', 'step-sample', s.sample.hints[step]);
+    if (s.sample && step === 'record') add(box, 'p', 'guide-mission', s.sample.mission);
     // 前に使った動画：今の準備の中身を見せる
     if (step === 'ready') add(box, 'p', 'step-summary', StepGuideData.summary(s.setup, Settings.showRallyTools));
 
@@ -204,5 +208,13 @@ const StepGuide = (() => {
     if (!box.open) box.showModal();
   }
 
-  return { init, render, isOff: () => off, turnOn: () => setOff(false) };
+  // その動画の進み具合を消す（サンプルを最初からやり直すとき）
+  function forget(videoKey) {
+    delete progress[videoKey];
+    Store.save(KEY, progress);
+    answered.delete(videoKey);
+    shownKey = null;
+  }
+
+  return { init, render, forget, isOff: () => off, turnOn: () => setOff(false) };
 })();
