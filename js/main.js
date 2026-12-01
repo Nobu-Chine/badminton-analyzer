@@ -40,7 +40,7 @@ function syncPrep() {
   btn.disabled = horizontal;
   document.getElementById('prepNote').textContent = horizontal
     ? '横から撮った動画（コートの向き「横」）には、まだ対応していません。後ろから撮った動画（向き「縦」）で使えます'
-    : done ? 'この動画は準備ずみです' : '最初に1回。後ろから撮った動画（コートの向き「縦」）で使えます';
+    : done ? '準備ずみ：「ここで記録 ↓」のあと、動画の上で落ちた所をタップして記録できます' : '最初に1回。後ろから撮った動画（コートの向き「縦」）で使えます';
 }
 
 // 手順の案内を、今の動画で済んだことに合わせる（サンプルには専用の使い方があるので出さない）
@@ -140,6 +140,7 @@ Clips.init({
     const draftKey = RecordDialog.draftVideoKey();
     if (draftKey && draftKey !== Clips.currentKey()) RecordDialog.discard();
     refreshVideoList();
+    VideoTap.stop(); // 別の動画に切り替えたら、落ちた所のタップを待つのはやめる
     if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); return; }
     // この試合の動画がまだ選ばれていないときは、選び直しを案内する
     const n = Clips.total();
@@ -330,12 +331,36 @@ Player.onTimeChange(() => { syncSide(); syncMemo(); syncRally(); });
 // 「ここで記録 ↓」：シャトルが落ちた瞬間に押すと、止めてコート図まで移動する（あとはコートをタップするだけ）
 //   保存すると、今までどおり動画の所に戻って続きを再生する
 //   全画面で押したときは、全画面を抜けてコート図へ行き、保存したら全画面に戻る
+//   記録の準備をした動画（コートの向き「縦」）では、コート図へは行かず、その場で動画の上の落ちた所をタップしてもらう（全画面のままでもいい）
 document.getElementById('recordHereBtn').onclick = () => {
   if (!Player.hasVideo()) { alert('先に動画を選んでください'); return; }
   Player.pause();
+  const key = Clips.currentKey();
+  const calib = Matches.calibOf(key);
+  if (calib && CourtView.get().orientation === 'vertical') {
+    if (!FocusMode.isOn()) Player.reveal();
+    VideoTap.start((imgPt) => recordAt(courtFromVideo(calib, key, imgPt)));
+    return;
+  }
   if (FocusMode.isOn()) { FocusMode.exit(); backToFocus = true; }
   Court.reveal();
 };
+
+// 動画の上の位置（動画の元のピクセル）→ コート図の位置（メートル、自分が y>0）
+//   準備はカメラから見た向き（手前が y>0）。その時間に自分が上（奥）にいるなら、向きをひっくり返す
+function courtFromVideo(calib, key, imgPt) {
+  const H = Homography.compute(calib.img, calib.court);
+  const [x, y] = Homography.apply(H, imgPt);
+  const side = Matches.sideAt(key, Player.currentTime(), CourtView.get().meSide); // 縦：right＝下（手前）、left＝上（奥）
+  return side === 'right' ? [x, y] : [Settings.court.width - x, -y];
+}
+
+// その位置で記録画面を開く（コート図をタップしたときと同じ）
+function recordAt([x, y]) {
+  if (!Player.isPaused()) Player.pause();
+  RecordDialog.open(Player.currentTime(), x, y, { videoKey: Clips.currentKey() });
+}
+VideoTap.init({ onCancel: () => {} });
 
 // 全画面モード：動画と操作ボタンだけを画面いっぱいに出す（focusMode.js）
 //   backToFocus：記録を保存したら全画面に戻るか。「✕ 全画面をやめる」や記録の「やめる」で取り消す（行ったり来たりが止まらないように）
@@ -361,6 +386,7 @@ document.getElementById('prepBtn').onclick = () => {
 //   2回目からは自動にしない（止めて1コマ送りで確かめてから再生し直すたびに全画面になると邪魔なため）
 let firstPlayDone = false;
 document.getElementById('playBtn').addEventListener('click', () => {
+  if (VideoTap.isActive()) VideoTap.stop(); // 落ちた所のタップを待っている間に再生したら、待つのをやめる
   if (!Player.hasVideo() || Player.isPaused()) return; // 止めたときは何もしない
   if (!firstPlayDone && Settings.autoFullscreenOnFirstPlay) {
     firstPlayDone = true;
