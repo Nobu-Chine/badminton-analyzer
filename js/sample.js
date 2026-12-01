@@ -3,20 +3,6 @@
 const Sample = (() => {
   const btn = document.getElementById('sampleBtn');
 
-  // サンプルの使い方を出して開く（文は sampleData.js）
-  function showGuide() {
-    const g = SampleData.guide;
-    document.getElementById('guideTitle').textContent = g.title;
-    document.getElementById('guideNote').textContent = g.note;
-    document.getElementById('guideMission').textContent = g.mission;
-    const list = document.getElementById('guideSteps');
-    list.innerHTML = '';
-    g.steps.forEach((text) => list.appendChild(Object.assign(document.createElement('li'), { textContent: text })));
-    const box = document.getElementById('guide');
-    box.hidden = false;
-    box.open = true;
-  }
-
   // onLoaded()：サンプル動画を「動画を選ぶ」に渡したあと（記録やラリーの印を入れる）
   function init({ onLoaded }) {
     btn.onclick = async () => {
@@ -34,8 +20,7 @@ const Sample = (() => {
         list.items.add(file);
         input.files = list.files;
         input.dispatchEvent(new Event('change'));
-        onLoaded();
-        showGuide(); // 何をすればいいか分かるように
+        onLoaded(); // そのあとは、自分の動画と同じ手順の案内が出る
       } catch (err) {
         alert('サンプル動画を読み込めませんでした。通信の状態を確かめて、もう一度押してください');
       } finally {
@@ -45,10 +30,5 @@ const Sample = (() => {
     };
   }
 
-  // サンプルの使い方をしまう（自分の動画に切り替えたとき）
-  function hideGuide() {
-    document.getElementById('guide').hidden = true;
-  }
-
-  return { init, hideGuide };
+  return { init };
 })();

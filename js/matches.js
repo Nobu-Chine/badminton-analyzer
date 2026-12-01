@@ -204,7 +204,7 @@ const Matches = (() => {
       if (!m) return save();
       m.records = m.records.filter((r) => r.videoKey !== key);
       const v = m.videos.find((x) => x.key === key);
-      if (v) { v.rallies = []; v.sides = []; }
+      if (v) { v.rallies = []; v.sides = []; v.calib = null; }
       return save();
     },
 
