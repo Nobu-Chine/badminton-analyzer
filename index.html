@@ -37,6 +37,12 @@
       <summary id="videoListSummary"></summary>
       <ul id="videoListItems"></ul>
     </details>
+    <!-- 記録の準備（prepView.js）：動画の上でコートの四隅をタップしておくと、動画の上で記録できる。動画ごとに最初の1回
+         縦長の動画の下に置くと、スマホでは画面の外に隠れるので、動画の上に置く -->
+    <div class="prep-row" id="prepRow" hidden>
+      <button id="prepBtn">動画の上で記録する準備をする</button>
+      <p class="prep-note" id="prepNote"></p>
+    </div>
     <div class="placeholder" id="placeholder">動画ファイルを選ぶとここで再生されます<br>（動画はサーバーに送られません）</div>
     <!-- iPhone などの標準の操作（10秒送りのアイコンが重なって出る）は使わず、アプリの操作だけにする。
          動画をタップすると再生・停止。全画面もアプリの操作ボタンのまま（focusMode.js） -->
@@ -46,11 +52,6 @@
     <div class="video-bar" id="videoBar" hidden>
       <input type="range" id="videoSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置">
       <button id="fullscreenBtn">⛶ 全画面</button>
-    </div>
-    <!-- 記録の準備（prepView.js）：動画の上でコートの四隅をタップしておくと、動画の上で記録できる。動画ごとに最初の1回 -->
-    <div class="prep-row" id="prepRow" hidden>
-      <button id="prepBtn">動画の上で記録する準備をする</button>
-      <p class="prep-note" id="prepNote"></p>
     </div>
     <!-- 今流れている場面の記録にメモがあれば出す（sceneMemo.js） -->
     <div class="scene-memo" id="sceneMemo" hidden></div>
