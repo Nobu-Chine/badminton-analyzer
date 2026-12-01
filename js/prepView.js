@@ -82,8 +82,11 @@ const PrepView = (() => {
   function closePicker() { pickerBox.hidden = true; redraw(); }
 
   // onDoneFn(結果)：［この準備で記録を始める］を押したとき。結果は { img: 映像の4点, court: コートの4点, w, h }
-  function init({ onDone: done }) {
+  // onClose()：閉じたとき（決めたとき・やめたときのどちらも）
+  let onClose = () => {};
+  function init({ onDone: done, onClose: closed }) {
     onDone = done;
+    if (closed) onClose = closed;
     ['loadedmetadata', 'loadeddata', 'canplay', 'seeked', 'resize'].forEach((t) => video.addEventListener(t, redraw));
     window.addEventListener('resize', redraw);
     $('prepCancelBtn').onclick = close;
@@ -105,8 +108,8 @@ const PrepView = (() => {
     $('prepDoneBtn').onclick = () => {
       if (!calib.homography()) return;
       const result = Object.assign(calib.result(), { w: video.videoWidth, h: video.videoHeight });
-      close();
       onDone(result);
+      close();
     };
   }
 
@@ -129,6 +132,7 @@ const PrepView = (() => {
     video.pause();
     video.removeAttribute('src');
     video.load();
+    onClose();
   }
 
   return { init, open, isOpen: () => !layer.hidden };
