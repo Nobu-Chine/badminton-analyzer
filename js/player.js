@@ -83,7 +83,8 @@ const Player = (() => {
     video.addEventListener('loadedmetadata', () => { video.playbackRate = video.defaultPlaybackRate; });
 
     // 標準の操作の代わり：動画をタップで再生・停止、再生位置のバー（全画面は focusMode.js）
-    video.addEventListener('click', togglePlay);
+    // 動画を押すと再生・止める。ただし「ここで記録」のあとの帯が出ている間だけは、落ちた所のタップとして受け取る（videoTap.js）
+    video.addEventListener('click', (e) => { if (!VideoTap.take(video, e)) togglePlay(); });
     video.addEventListener('timeupdate', showSeek);
     video.addEventListener('loadedmetadata', showSeek);
     seek.addEventListener('input', () => { seeking = true; video.currentTime = Number(seek.value); });

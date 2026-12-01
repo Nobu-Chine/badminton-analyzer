@@ -176,6 +176,12 @@
 <!-- 手順の案内（stepGuide.js）：次にやることを1つだけ、画面の手前に出す。文は stepGuideData.js -->
 <dialog class="step-guide" id="stepGuide"></dialog>
 
+<!-- 動画の上で記録（videoTap.js）：「ここで記録」のあと、落ちた所をタップする間だけ出る帯 -->
+<div class="tap-banner" id="tapBanner" hidden>
+  <span>動画の上で、シャトルが落ちた所をタップ</span>
+  <button id="tapCancelBtn">やめる</button>
+</div>
+
 <!-- 記録の準備の画面（prepView.js）。画面いっぱいに出す -->
 <div class="prep" id="prep" hidden>
   <div class="prep-head" id="prepHead">
@@ -288,6 +294,7 @@
 <script src="js/storage.js"></script>
 <script src="js/matches.js"></script>
 <script src="js/clips.js"></script>
+<script src="js/videoTap.js"></script>
 <script src="js/player.js"></script>
 <script src="js/focusMode.js"></script>
 <script src="js/playbackTools.js"></script>
