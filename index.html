@@ -37,6 +37,12 @@
       <summary id="videoListSummary"></summary>
       <ul id="videoListItems"></ul>
     </details>
+    <!-- 記録の準備（prepView.js）：動画の上でコートの四隅をタップしておくと、動画の上で記録できる。動画ごとに最初の1回
+         縦長の動画の下に置くと、スマホでは画面の外に隠れるので、動画の上に置く -->
+    <div class="prep-row" id="prepRow" hidden>
+      <button id="prepBtn">動画の上で記録する準備をする</button>
+      <p class="prep-note" id="prepNote"></p>
+    </div>
     <div class="placeholder" id="placeholder">動画ファイルを選ぶとここで再生されます<br>（動画はサーバーに送られません）</div>
     <!-- iPhone などの標準の操作（10秒送りのアイコンが重なって出る）は使わず、アプリの操作だけにする。
          動画をタップすると再生・停止。全画面もアプリの操作ボタンのまま（focusMode.js） -->
@@ -171,6 +177,47 @@
 <!-- 手順の案内（stepGuide.js）：次にやることを1つだけ、画面の手前に出す。文は stepGuideData.js -->
 <dialog class="step-guide" id="stepGuide"></dialog>
 
+<!-- 記録の準備の画面（prepView.js）。画面いっぱいに出す -->
+<div class="prep" id="prep" hidden>
+  <div class="prep-head" id="prepHead">
+    <p class="prep-step" id="prepStep"></p>
+    <button class="link-btn" id="prepCancelBtn">準備をやめる</button>
+  </div>
+  <!-- 2本指で広げると中身（prepInner）を拡大する（calibZoom.js） -->
+  <div class="prep-stage" id="prepStage">
+    <div class="prep-inner" id="prepInner">
+      <video id="prepVideo" playsinline muted></video>
+      <canvas id="prepCanvas"></canvas>
+    </div>
+  </div>
+  <div class="prep-dock" id="prepDock">
+    <div class="controls prep-play">
+      <button id="prepBack3Btn">◀ 3秒</button>
+      <button id="prepBackBtn">◀ 1コマ</button>
+      <button id="prepFwdBtn">1コマ ▶</button>
+      <button id="prepFwd3Btn">3秒 ▶</button>
+    </div>
+    <div class="controls prep-tools">
+      <button id="prepUndoBtn">1つ戻す</button>
+      <button id="prepHiddenBtn" hidden>角が見えない</button>
+      <button id="prepZoomResetBtn">拡大を戻す</button>
+    </div>
+    <button class="prep-done" id="prepDoneBtn" disabled>この準備で記録を始める</button>
+  </div>
+</div>
+<!-- 角が見えないとき、置いた点がコートのどの交わる点かを選ぶ図（calibPicker.js）。
+     動画の枠（2本指の拡大で指の動きを全部受け取る）の外に置かないと、iPhone で押せない -->
+<div class="picker-box" id="prepPickerBox" hidden>
+  <p id="prepPickerNote"></p>
+  <!-- 図ごとボタンにする（iPhone はただの箱を押しても合図を出さないことがある） -->
+  <button type="button" id="prepPicker" aria-label="交わる点を選ぶ"></button>
+  <div class="picker-actions">
+    <button class="link-btn" id="prepPickerSideBtn">◀ 左へ</button>
+    <button class="pick-ok" id="prepPickerOkBtn" disabled>この点に決める</button>
+    <button class="link-btn" id="prepPickerCancelBtn">やめる</button>
+  </div>
+</div>
+
 <!-- ラリーの検出中の画面（scanView.js）。終わるまで手前に出す -->
 <dialog class="step-guide" id="scanDialog">
   <div class="step-head" id="scanTitle"></div>
@@ -267,6 +314,13 @@
 <script src="js/sample.js"></script>
 <script src="js/stepGuideData.js"></script>
 <script src="js/stepGuide.js"></script>
+<script src="js/homography.js"></script>
+<script src="js/courtPoints.js"></script>
+<script src="js/calibration.js"></script>
+<script src="js/calibZoom.js"></script>
+<script src="js/calibPicker.js"></script>
+<script src="js/calibOverlay.js"></script>
+<script src="js/prepView.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

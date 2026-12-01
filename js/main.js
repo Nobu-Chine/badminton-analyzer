@@ -25,6 +25,22 @@ function refresh() {
   syncMemo();
   syncRally();
   syncGuide();
+  syncPrep();
+}
+
+// 記録の準備のボタン：動画があるときだけ出す。コートの向きが「横」のときは、まだ使えないことを出して押せなくする
+function syncPrep() {
+  const key = Clips.currentKey();
+  document.getElementById('prepRow').hidden = !Player.hasVideo() || !key;
+  if (!key) return;
+  const horizontal = CourtView.get().orientation === 'horizontal';
+  const done = !!Matches.calibOf(key);
+  const btn = document.getElementById('prepBtn');
+  btn.textContent = done ? '記録の準備をやり直す' : '動画の上で記録する準備をする';
+  btn.disabled = horizontal;
+  document.getElementById('prepNote').textContent = horizontal
+    ? '横から撮った動画（コートの向き「横」）には、まだ対応していません。後ろから撮った動画（向き「縦」）で使えます'
+    : done ? 'この動画は準備ずみです' : '最初に1回。後ろから撮った動画（コートの向き「縦」）で使えます';
 }
 
 // 手順の案内を、今の動画で済んだことに合わせる（サンプルには専用の使い方があるので出さない）
@@ -124,7 +140,7 @@ Clips.init({
     const draftKey = RecordDialog.draftVideoKey();
     if (draftKey && draftKey !== Clips.currentKey()) RecordDialog.discard();
     refreshVideoList();
-    if (file) { Player.load(file); firstPlayDone = false; syncGuide(); return; }
+    if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); return; }
     // この試合の動画がまだ選ばれていないときは、選び直しを案内する
     const n = Clips.total();
     Player.clear(n > 0 ? 'この試合の動画（' + n + '本）を選ぶと再生できます<br>（まとめて選べます。順番はばらばらで大丈夫）' : '');
@@ -216,7 +232,7 @@ MatchPicker.init((id) => {
 
 // コート図の向き（縦／横、自分をどちら側に置くか）
 const courtView = CourtView.init({
-  onOrientation: (view) => Court.setView(view),
+  onOrientation: (view) => { Court.setView(view); syncPrep(); },
   onSidePressed: setMeSide,
   onRemoveChange(index) {
     saved(Matches.removeSideChange(Clips.currentKey(), index));
@@ -326,6 +342,20 @@ document.getElementById('recordHereBtn').onclick = () => {
 let backToFocus = false;
 FocusMode.init({ onExit: () => { backToFocus = false; } });
 document.getElementById('fullscreenBtn').onclick = () => { if (Player.hasVideo()) FocusMode.enter(); };
+
+// 記録の準備：動画の上でコートの四隅をタップする画面を開く（prepView.js）。結果は動画ごとに覚える
+PrepView.init({
+  onDone(result) {
+    saved(Matches.setCalib(Clips.currentKey(), result));
+    syncPrep();
+  },
+});
+document.getElementById('prepBtn').onclick = () => {
+  if (!Player.hasVideo() || CourtView.get().orientation === 'horizontal') return;
+  Player.pause();
+  if (FocusMode.isOn()) FocusMode.exit();
+  PrepView.open(Player.sourceUrl(), Player.currentTime());
+};
 
 // 動画を選んで最初に「▶ 再生」を押したときだけ、自動で全画面にする（settings.js の autoFullscreenOnFirstPlay）
 //   2回目からは自動にしない（止めて1コマ送りで確かめてから再生し直すたびに全画面になると邪魔なため）
