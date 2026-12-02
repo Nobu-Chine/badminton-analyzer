@@ -181,6 +181,8 @@
 <!-- 記録の準備の画面（prepView.js）。画面いっぱいに出す -->
 <div class="prep" id="prep" hidden>
   <div class="prep-head" id="prepHead">
+    <!-- 今の番の角を見せる小さなコート図（prepHelp.js） -->
+    <div class="help-map prep-map" id="prepMap"></div>
     <p class="prep-step" id="prepStep"></p>
     <button class="link-btn" id="prepCancelBtn">準備をやめる</button>
   </div>
@@ -206,6 +208,8 @@
     <button class="prep-done" id="prepDoneBtn" disabled>この準備で記録を始める</button>
   </div>
 </div>
+<!-- 記録の準備の説明（prepHelp.js）：開いたときと、角が見えないときだけ出す -->
+<dialog class="step-guide prep-help" id="prepHelp"></dialog>
 <!-- 角が見えないとき、置いた点がコートのどの交わる点かを選ぶ図（calibPicker.js）。
      動画の枠（2本指の拡大で指の動きを全部受け取る）の外に置かないと、iPhone で押せない -->
 <div class="picker-box" id="prepPickerBox" hidden>
@@ -322,6 +326,8 @@
 <script src="js/calibZoom.js"></script>
 <script src="js/calibPicker.js"></script>
 <script src="js/calibOverlay.js"></script>
+<script src="js/prepHelpData.js"></script>
+<script src="js/prepHelp.js"></script>
 <script src="js/prepView.js"></script>
 <script src="js/main.js"></script>
 </body>

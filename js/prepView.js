@@ -46,8 +46,12 @@ const PrepView = (() => {
       : calib.wantSub()
         ? '代わりに、見えている「線が交わる点」を1つタップ（' + n + '/4）'
         : calib.nextLabel()
-          ? '「' + CORNER_LABELS[n] + '」の角をタップ（いちばん外側＝ダブルスの線の角。シングルスの試合でも同じ）（' + n + '/4）'
+          ? '「' + CORNER_LABELS[n] + '」の角（いちばん外側の線）をタップ（' + n + '/4）'
           : '黄色い線がコートの線と重なれば準備完了（ずれていたら点を指で動かす）';
+    // 今の番の角を、小さなコート図で見せる（角が見えないときは、交わる点を黄色で、見えない角に赤い×）
+    PrepHelp.drawMap($('prepMap'), {
+      target: n < 4 ? n : null, numbers: !calib.wantSub(), intersections: calib.wantSub(), cross: calib.wantSub(),
+    });
     // 角が見えないとき：四隅を置いている途中で、図が開いていないときだけ。どの角の代わりかを名前で出す
     const hiddenBtn = $('prepHiddenBtn');
     hiddenBtn.hidden = !calib.nextLabel() || calib.wantSub() || !pickerBox.hidden;
@@ -91,7 +95,8 @@ const PrepView = (() => {
     window.addEventListener('resize', redraw);
     $('prepCancelBtn').onclick = close;
     $('prepUndoBtn').onclick = () => { if (!pickerBox.hidden) pickerBox.hidden = true; calib.undo(); };
-    $('prepHiddenBtn').onclick = () => calib.markHidden();
+    // 角が見えない：最初は説明を出してから（次から出さないなら、すぐ）交わる点を置く番にする
+    $('prepHiddenBtn').onclick = () => PrepHelp.show('hidden', calib.count(), () => calib.markHidden());
     $('prepZoomResetBtn').onclick = () => zoom.reset();
     const step = (sec) => { video.pause(); video.currentTime = Math.min(video.duration || 0, Math.max(0, video.currentTime + sec)); };
     $('prepBack3Btn').onclick = () => step(-3);
@@ -123,6 +128,7 @@ const PrepView = (() => {
     video.src = url;
     video.addEventListener('loadedmetadata', () => { video.currentTime = time || 0; }, { once: true });
     redraw();
+    PrepHelp.show('start', 0, redraw); // 最初に1回、置き方の説明（次から出さないなら出さない）
   }
 
   function close() {
