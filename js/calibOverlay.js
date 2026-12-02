@@ -63,7 +63,7 @@ function create(canvas, video) {
       ctx.fillRect(0, 0, canvas.width, size * 1.8);
       ctx.fillStyle = '#fff';
       ctx.font = 'bold ' + size + 'px sans-serif';
-      ctx.fillText('「' + nextLabel + '」をタップ（指を離した所に置かれます）', size * 0.5, size * 1.25);
+      ctx.fillText('「' + nextLabel + '」をタップ', size * 0.5, size * 1.25);
     }
   }
 

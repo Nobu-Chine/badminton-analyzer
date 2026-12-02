@@ -12,7 +12,7 @@ const StepGuideData = {
       number: 1,
       title: '動画を選ぶ',
       text: '試合の動画を選んでください',
-      tip: '1試合を何本かに分けて撮ったときは、まとめて選べます（あとから「＋ 同じ試合の続きの動画を足す」で足すこともできます）',
+      tip: '何本かに分けて撮った試合は、まとめて選べます',
       buttons: [
         { label: '動画を選ぶ', action: 'chooseVideo', main: true },
         { label: 'サンプルで試す', action: 'sample' },
@@ -68,7 +68,7 @@ const StepGuideData = {
           { label: '右', action: 'side', side: 'right' },
         ],
       },
-      tip: 'コートチェンジしたら、その場面でコート図の上の「自分」を押して入れ替えます',
+      tip: 'コートチェンジしたら「自分」を押し直します',
     },
     {
       id: 'method',
@@ -77,10 +77,10 @@ const StepGuideData = {
       title: '記録のしかた',
       text: 'シャトルが落ちた所を、どこでタップして記録しますか？',
       buttons: [
-        { label: '動画の上でタップする（最初に四隅を準備・1分ほど）', action: 'prepMethod', main: true },
-        { label: 'コート図でタップする（準備なし）', action: 'courtMethod' },
+        { label: '動画の上でタップする（最初にコートの四隅を合わせる）', action: 'prepMethod', main: true },
+        { label: 'コート図でタップする', action: 'courtMethod' },
       ],
-      tip: '動画の上でタップすると、コート図に置き換えて考えなくていいので楽です。準備は動画ごとに最初の1回だけです',
+      tip: '四隅は、いちばん外側（ダブルス）の線の角です。動画ごとに最初の1回だけ',
     },
     {
       id: 'record',
@@ -88,8 +88,8 @@ const StepGuideData = {
       title: '記録する',
       // 記録のしかたで、案内の文を変える
       textBy: {
-        video: '「▶ 再生」→ シャトルが落ちたら「ここで記録 ↓」→ 動画の上で落ちた所をタップします',
-        court: '「▶ 再生」を押して、シャトルが落ちたらコート図のその場所をタップします（自動で止まります）',
+        video: '再生 → 落ちたら「ここで記録 ↓」→ 落ちた所をタップ',
+        court: '再生して、落ちたらコート図をタップ',
       },
       buttons: [{ label: 'はじめる', action: 'finish', main: true }],
     },
@@ -101,7 +101,7 @@ const StepGuideData = {
   neverLabel: '次から案内を出さない',
   backLabel: '← 前に戻る',
   // 横から撮った動画のとき、「記録する」の案内に添える一言
-  horizontalTip: '横から撮った動画は、まだ動画の上での記録に対応していないので、コート図でタップして記録します',
+  horizontalTip: '横から撮った動画は、コート図でタップして記録します',
   keepVideoLabel: '今の動画のまま進む →',
   // 前に使った動画の、今の準備の中身
   //   setup：{ rallyCount, orientation: '縦'|'横', side: '上'|'下'|'左'|'右' } / showRally：ラリーのことも書くか
