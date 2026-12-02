@@ -474,7 +474,7 @@ RecordList.init({
 // 手順の案内のボタン（文と並びは stepGuideData.js）
 StepGuide.init((button) => {
   if (button.action === 'chooseVideo') document.getElementById('fileInput').click();
-  if (button.action === 'sample') document.getElementById('sampleBtn').click();
+  if (button.action === 'sample') Sample.load();
   if (button.action === 'autoRally') cutScan();
   if (button.action === 'orientation') CourtView.setOrientation(button.orientation);
   if (button.action === 'side') {
@@ -491,6 +491,13 @@ document.getElementById('showGuideBtn').onclick = () => StepGuide.turnOn();
 
 // 「サンプルで試す」：サンプルの試合に記録とラリーの印がまだなければ入れる（中身は sampleData.js）
 Sample.init({
+  // 押したらすぐ、案内の画面に読み込み中の様子を出す（約8MBあり、すぐには終わらないため）
+  onStart: () => { if (!StepGuide.isOff()) StepGuide.showNotice(StepGuideData.sampleLoading.text(0), 0); },
+  onProgress: (p) => { if (!StepGuide.isOff()) StepGuide.showNotice(StepGuideData.sampleLoading.text(p), p); },
+  onError: () => {
+    if (StepGuide.isOff()) alert(StepGuideData.sampleLoading.error);
+    else StepGuide.showNotice(StepGuideData.sampleLoading.error, null, true);
+  },
   onLoaded() {
     const key = Clips.currentKey();
     if (!key) return;
