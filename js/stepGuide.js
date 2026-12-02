@@ -178,12 +178,13 @@ const StepGuide = (() => {
     if (a === 'courtMethod') mark(videoKey, { method: 'court' });
     if (a === 'finish' || a === 'keep') finish(videoKey);
     if (a === 'redo') mark(videoKey, { active: true }, true); // ステップ2から聞き直す
-    if (a === 'chooseVideo' || a === 'sample') {
+    if (a === 'chooseVideo') {
       closedWithoutVideo = true; // 選ぶ画面を開くので、いったんしまう
       pickAgain.delete(videoKey); // 選び直さなかったときは、今の動画の続きのステップに戻る
     }
+    if (a === 'sample') pickAgain.delete(videoKey); // サンプルは、読み込み中の様子を案内の中に出す（閉じない）
     onAction(button);
-    onAction({ action: 'refresh' });
+    if (a !== 'sample') onAction({ action: 'refresh' }); // サンプルは読み込み中の知らせを出したままにする（描き直すと消えるため）
   }
 
   // handler(button)：ボタンの操作をする。button.action は stepGuideData.js の action（'refresh' は描き直しだけ）
@@ -216,5 +217,24 @@ const StepGuide = (() => {
     shownKey = null;
   }
 
-  return { init, render, forget, isOff: () => off, turnOn: () => setOff(false) };
+  // 読み込み中などの一時的な知らせを、案内の画面に出す（次に描き直すときに、いつもの案内に戻る）
+  //   text：知らせ / progress：0〜1（なければバーを出さない） / isError：失敗したときは閉じるボタンも出す
+  function showNotice(text, progress = null, isError = false) {
+    box.innerHTML = '';
+    add(box, 'div', 'step-head', StepGuideData.sampleLoading.title);
+    add(box, 'p', 'step-text', text);
+    if (progress !== null) {
+      const bar = add(box, 'progress', 'scan-bar');
+      bar.max = 1;
+      bar.value = progress;
+    }
+    if (isError) {
+      const close = add(box, 'button', 'link-btn', StepGuideData.closeLabel);
+      close.onclick = () => { closedWithoutVideo = true; shownKey = null; box.close(); };
+    }
+    shownKey = null; // 次の描き直しで、いつもの案内に戻す
+    if (!box.open) box.showModal();
+  }
+
+  return { init, render, forget, showNotice, isOff: () => off, turnOn: () => setOff(false) };
 })();
