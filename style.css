@@ -67,7 +67,9 @@ main {
 .step-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 10px; }
 .step-foot .link-btn { font-size: 13px; padding: 4px 0; }
 .step-foot .link-btn:only-child { margin-left: auto; }
-#fileName { margin-left: 8px; font-size: 13px; color: #666; }
+/* 今の動画の名前：ボタンの横に入れると折り返して崩れるので、下に1行で（長い名前は … で切る） */
+#fileName { display: block; margin-top: 6px; font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#fileName:empty { display: none; }
 .match-row { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; color: #555; }
 .add-video { display: inline-block; margin-top: 8px; font-size: 13px; color: #1f6f4a; cursor: pointer; }
 .add-video input { display: none; }
