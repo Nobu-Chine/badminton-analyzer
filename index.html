@@ -27,7 +27,7 @@
     <span id="fileName"></span>
     <!-- 試合の切り替え。動画を選ぶと、その動画の試合に自動で切り替わる -->
     <label class="match-row">試合：<select id="matchSelect"></select></label>
-    <label class="add-video" id="addVideoLabel">＋ 同じ試合の続きの動画を足す（何本かに分けて撮ったとき）<input type="file" id="addVideoInput" accept="video/*" multiple></label>
+    <label class="add-video" id="addVideoLabel">＋ 続きの動画を足す<input type="file" id="addVideoInput" accept="video/*" multiple></label>
     <!-- この試合の動画の一覧（「削除」で試合から外せる） -->
     <details class="video-list" id="videoList" hidden>
       <summary id="videoListSummary"></summary>
@@ -114,13 +114,12 @@
         <span>自分</span>
         <button data-me-side="left"></button>
         <button data-me-side="right"></button>
-        <small>コートチェンジの場面で押す</small>
       </div>
       <!-- この動画のコートチェンジ（何時から自分がどちら側か）。courtView.js が描く -->
       <div class="side-changes" id="sideChanges" hidden></div>
     </div>
     <!-- タップする前に読むので、コート図のすぐ上に置く -->
-    <p class="tap-hint" id="tapHint">シャトルが落ちた位置をタップして記録（再生中なら自動で止まります）</p>
+    <p class="tap-hint" id="tapHint">落ちた所をタップして記録</p>
     <!-- コートの線は court.js が描く -->
     <svg id="court" xmlns="http://www.w3.org/2000/svg"></svg>
     <p class="hint"><span style="color:#2a7de1">●</span> 得点　<span style="color:#d9443b">●</span> 失点</p>
@@ -175,7 +174,7 @@
 
 <!-- 動画の上で記録（videoTap.js）：「ここで記録」のあと、落ちた所をタップする間だけ出る帯 -->
 <div class="tap-banner" id="tapBanner" hidden>
-  <span>動画の上で、シャトルが落ちた所をタップ</span>
+  <span>落ちた所をタップ</span>
   <button id="tapCancelBtn">やめる</button>
 </div>
 

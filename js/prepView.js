@@ -44,10 +44,10 @@ const PrepView = (() => {
     $('prepStep').textContent = problem
       ? problem
       : calib.wantSub()
-        ? '「' + CORNER_LABELS[n] + 'の角」の代わりに、動画で見えている「線が交わる点」を1つタップ（あとで、コートのどの点かを選びます）（' + n + '/4）'
+        ? '代わりに、見えている「線が交わる点」を1つタップ（' + n + '/4）'
         : calib.nextLabel()
-          ? 'コートのいちばん外側の線の四隅を、奥の左 → 奥の右 → 手前の右 → 手前の左 の順にタップ（' + n + '/4）'
-          : '黄色い線が実際のコートの線と重なっているか確かめる（ずれていたら黄色い点を指で動かす）';
+          ? '「' + CORNER_LABELS[n] + '」の角をタップ（いちばん外側＝ダブルスの線の角。シングルスの試合でも同じ）（' + n + '/4）'
+          : '黄色い線がコートの線と重なれば準備完了（ずれていたら点を指で動かす）';
     // 角が見えないとき：四隅を置いている途中で、図が開いていないときだけ。どの角の代わりかを名前で出す
     const hiddenBtn = $('prepHiddenBtn');
     hiddenBtn.hidden = !calib.nextLabel() || calib.wantSub() || !pickerBox.hidden;
@@ -68,8 +68,8 @@ const PrepView = (() => {
       onPick(p) { pickedPoint = p; showPicker(); },
     });
     pickerNote.textContent = pickedPoint
-      ? '選んだ点：' + pointName(pickedPoint) + '。合っていれば［この点に決める］（違っていたら押し直す）'
-      : '今置いた点（' + (labelIndex + 1) + '番）は、コートのどの交わる点？（赤い枠＝見えない「' + CORNER_LABELS[labelIndex] + 'の角」）';
+      ? '選んだ点：' + pointName(pickedPoint)
+      : '今置いた点は、コートのどこ？（赤い枠＝見えない角）';
     pickerOkBtn.disabled = !pickedPoint;
   }
   function openPicker(i) {
