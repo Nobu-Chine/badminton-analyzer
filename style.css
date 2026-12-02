@@ -377,3 +377,21 @@ body.prep-open { overflow: hidden; }
 
 /* 手順の案内：サンプルのときに添える答え（stepGuide.js） */
 .step-sample { margin: 0 0 10px; padding: 6px 10px; border-left: 4px solid #ffd84d; background: #fffbe6; font-size: 13px; line-height: 1.5; color: #5a4300; }
+
+/* 記録の準備の説明（prepHelp.js）：小さなコート図と、ポップアップ */
+.help-map { position: relative; width: 100%; max-width: 150px; margin: 6px auto; }
+.help-map svg { display: block; width: 100%; }
+.prep-map { flex: none; width: 46px; margin: 0; }
+.help-num, .help-dot, .help-target, .help-cross { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.help-num { width: 18px; height: 18px; border-radius: 50%; background: #ffd400; border: 1px solid #000; font-size: 11px; font-weight: bold;
+  line-height: 16px; text-align: center; color: #000; }
+.prep-map .help-num { width: 11px; height: 11px; font-size: 7px; line-height: 9px; }
+.help-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffd400; border: 1px solid #000; }
+.prep-map .help-dot { width: 5px; height: 5px; }
+.help-target { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #e53935; }
+.prep-map .help-target { width: 14px; height: 14px; border-width: 2px; }
+.help-cross { font-size: 26px; font-weight: bold; line-height: 1; color: #e53935; text-shadow: 0 0 2px #fff; }
+.prep-map .help-cross { font-size: 13px; }
+.help-line { margin: 4px 0; font-size: 14px; line-height: 1.5; }
+.help-go { display: block; width: 100%; margin-top: 10px; padding: 12px; border: none; border-radius: 10px; background: #1f6f4a; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+.help-never { display: block; margin: 8px auto 0; font-size: 13px; }
