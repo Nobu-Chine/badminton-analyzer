@@ -143,6 +143,7 @@ Clips.init({
     const draftKey = RecordDialog.draftVideoKey();
     if (draftKey && draftKey !== Clips.currentKey()) RecordDialog.discard();
     refreshVideoList();
+    LandingMark.hide();
     VideoTap.stop(); // 別の動画に切り替えたら、落ちた所のタップを待つのはやめる
     if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); return; }
     // この試合の動画がまだ選ばれていないときは、選び直しを案内する
@@ -342,7 +343,11 @@ document.getElementById('recordHereBtn').onclick = () => {
   const calib = Matches.calibOf(key);
   if (calib && CourtView.get().orientation === 'vertical') {
     if (!FocusMode.isOn()) Player.reveal();
-    VideoTap.start((imgPt) => recordAt(courtFromVideo(calib, key, imgPt)));
+    // タップした所に赤い点を出し、少し見せてから記録画面を開く（どこを押したか分かるように）
+    VideoTap.start((imgPt) => {
+      LandingMark.show(imgPt);
+      setTimeout(() => recordAt(courtFromVideo(calib, key, imgPt)), Settings.landingMarkDelayMs);
+    });
     return;
   }
   if (FocusMode.isOn()) { FocusMode.exit(); backToFocus = true; }
@@ -392,6 +397,7 @@ document.getElementById('prepBtn').onclick = openPrep;
 let firstPlayDone = false;
 document.getElementById('playBtn').addEventListener('click', () => {
   if (VideoTap.isActive()) VideoTap.stop(); // 落ちた所のタップを待っている間に再生したら、待つのをやめる
+  LandingMark.hide(); // 再生したら、落ちた所の赤い点は消す
   if (!Player.hasVideo() || Player.isPaused()) return; // 止めたときは何もしない
   if (!firstPlayDone && Settings.autoFullscreenOnFirstPlay) {
     firstPlayDone = true;
@@ -415,6 +421,7 @@ RecordDialog.init({
   missingItems: Rules.missingItems,
   inactiveKeys: Rules.inactiveKeys,
   onSave(record) {
+    LandingMark.hide();
     // 直した記録（id がある）は上書きするだけ。再生はしない
     if (record.id) {
       saved(Matches.updateRecord(record));
@@ -434,12 +441,13 @@ RecordDialog.init({
     else Player.play();
   },
   // 記録の「やめる」：全画面には戻らない（ここで抜けられるように）
-  onCancel: () => { backToFocus = false; },
+  onCancel: () => { backToFocus = false; LandingMark.hide(); },
   // 「動画を見直す」：入力は残したまま、動画が見える所まで動かす
   //   直している記録なら、その場面を流して確認できるようにする
   onReview(draft) {
     if (draft.id) { Playlist.stop(); playRecord(draft); }
     Player.reveal();
+    LandingMark.place();
   },
 });
 

@@ -1,5 +1,8 @@
 // 記録の準備の画面で、動画の上に重ねた canvas に、四隅の点・コートの線を描く（表示だけ。試作 spike/landing の overlay.js から）。
 const CalibOverlay = (() => {
+// 落ちた所・指を置いた所の印の色（赤：動画の上でいちばん目立つ色）
+const MARK = '#ff1a1a';
+const MARK_FADE = 'rgba(255, 26, 26, .55)';
 function create(canvas, video) {
   const ctx = canvas.getContext('2d');
 
@@ -31,18 +34,19 @@ function create(canvas, video) {
     // シャトルの位置（最後のものを大きく）
     shots.forEach(([x, y], i) => {
       const last = i === shots.length - 1;
-      ctx.fillStyle = last ? '#ff2bd6' : 'rgba(255, 43, 214, .5)';
-      ctx.beginPath(); ctx.arc(x, y, r * (last ? 1.6 : 1), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = last ? MARK : MARK_FADE;
+      ctx.beginPath(); ctx.arc(x, y, r * (last ? 2.4 : 1.5), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = r / 3; ctx.stroke(); // 白いふちで、床の色に埋もれないように
     });
 
     // これから点を置く所に十字（指を離すとここに置かれる）
     if (preview) {
       const [px, py] = preview;
-      ctx.strokeStyle = '#ff2bd6';
-      ctx.lineWidth = r / 2;
+      ctx.strokeStyle = MARK;
+      ctx.lineWidth = r * 0.8;
       ctx.beginPath();
-      ctx.moveTo(px - r * 4, py); ctx.lineTo(px + r * 4, py);
-      ctx.moveTo(px, py - r * 4); ctx.lineTo(px, py + r * 4);
+      ctx.moveTo(px - r * 6, py); ctx.lineTo(px + r * 6, py);
+      ctx.moveTo(px, py - r * 6); ctx.lineTo(px, py + r * 6);
       ctx.stroke();
     }
 

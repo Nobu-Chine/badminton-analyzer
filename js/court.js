@@ -113,8 +113,8 @@ const Court = (() => {
     dots.innerHTML = '';
     records.forEach((r) => {
       el('circle', {
-        cx: r.x, cy: r.y, r: 0.15,
-        fill: COLORS[scoreOf(r)], stroke: '#fff', 'stroke-width': 0.03,
+        cx: r.x, cy: r.y, r: 0.22,
+        fill: COLORS[scoreOf(r)], stroke: '#fff', 'stroke-width': 0.04,
       }, dots);
     });
   }

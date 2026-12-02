@@ -28,6 +28,8 @@ const Settings = {
 
   // 「◀ ○秒」「○秒 ▶」で動く秒数（player.js）
   skipSeconds: 3,
+  // 動画の上で落ちた所をタップしたあと、赤い点を見せてから記録画面を開くまでの時間（ミリ秒）
+  landingMarkDelayMs: 400,
 
   // 細かく確認するための再生操作（playbackTools.js）
   playbackRates: [1, 0.5, 0.25], // 速度の選択肢（1 が普通の速さ）
