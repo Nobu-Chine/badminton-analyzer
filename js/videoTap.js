@@ -17,6 +17,14 @@ const VideoTap = (() => {
     return x < 0 || y < 0 || x > video.videoWidth || y > video.videoHeight ? null : [x, y];
   }
 
+  // 動画の元のピクセル → 画面の位置（toImage の逆）。動画が見えていないときは null
+  function toScreen(video, [x, y]) {
+    const r = video.getBoundingClientRect();
+    if (!video.videoWidth || !r.width) return null;
+    const s = Math.min(r.width / video.videoWidth, r.height / video.videoHeight);
+    return [r.left + (r.width - video.videoWidth * s) / 2 + x * s, r.top + (r.height - video.videoHeight * s) / 2 + y * s];
+  }
+
   // onTap([x, y])：動画の上が押されたとき（動画の元のピクセル）
   function start(onTap) {
     handler = onTap;
@@ -43,5 +51,5 @@ const VideoTap = (() => {
     document.getElementById('tapCancelBtn').onclick = () => { stop(); onCancel(); };
   }
 
-  return { init, start, stop, take, isActive: () => !!handler };
+  return { init, start, stop, take, toScreen, isActive: () => !!handler };
 })();
