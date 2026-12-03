@@ -96,10 +96,23 @@ function playRecord(record) {
 }
 
 // 集計は「この試合」か「全試合」を選べる
+function statsRecords() {
+  return StatsView.scope() === 'all' ? Matches.allRecords() : Matches.records();
+}
+
 function refreshStats() {
-  const records = StatsView.scope() === 'all' ? Matches.allRecords() : Matches.records();
-  const summary = Stats.summarize(records, { scoreOf: Rules.score, zoneOf: Rules.zone });
+  const summary = Stats.summarize(statsRecords(), { scoreOf: Rules.score, zoneOf: Rules.zone });
   StatsView.render(summary, Weakness.find(summary));
+}
+
+// 集計（いま選んでいる「この試合／全試合」）とメモを、AIに聞く文章にしてコピーする
+function copyAiPrompt() {
+  const records = statsRecords();
+  const summary = Stats.summarize(records, { scoreOf: Rules.score, zoneOf: Rules.zone });
+  const matchCount = Matches.list().filter((m) => m.count > 0).length;
+  const scopeLabel = StatsView.scope() === 'all' ? '全試合（' + matchCount + '試合）' : '1試合';
+  const text = AiPrompt.build(summary, records, { scopeLabel, scoreOf: Rules.score });
+  Clipboard.copy(text).then((ok) => StatsView.showCopyResult(ok));
 }
 
 // この試合の動画の一覧（再生中・選択中・未選択の表示があるので、動画が切り替わったときも描き直す）
@@ -189,6 +202,7 @@ StatsView.init({
     refresh();
     if (!playFiltered()) RecordFilter.reveal();
   },
+  onAsk: copyAiPrompt,
 });
 
 RecordFilter.init({
