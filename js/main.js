@@ -26,6 +26,12 @@ function refresh() {
   syncRally();
   syncGuide();
   syncPrep();
+  syncFinish();
+}
+
+// 「記録をおわる」：今の試合に記録が1件以上あるときだけ出す
+function syncFinish() {
+  document.getElementById('finishRow').hidden = Matches.records().length === 0;
 }
 
 // 記録の準備のボタン：動画があるときだけ出す。コートの向きが「横」のときは、まだ使えないことを出して押せなくする
@@ -143,6 +149,7 @@ Clips.init({
     const draftKey = RecordDialog.draftVideoKey();
     if (draftKey && draftKey !== Clips.currentKey()) RecordDialog.discard();
     refreshVideoList();
+    FinishView.hideDone();
     LandingMark.hide();
     VideoTap.stop(); // 別の動画に切り替えたら、落ちた所のタップを待つのはやめる
     if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); return; }
@@ -431,6 +438,7 @@ RecordDialog.init({
     // どの動画の記録か（コートをタップしたときの動画。open で入れてある）
     record.videoKey = record.videoKey || Clips.currentKey();
     saved(Matches.addRecord(record));
+    FinishView.hideDone(); // 記録を続けたら「保存しました」は消す
     refresh();
     // 記録したら、動画に戻って次を見る。次のラリーの印があればそこへ飛び、なければ続きを再生する
     //   ラリーの印を隠しているときは、見えない印へ飛ばない（続きを再生する）
@@ -496,6 +504,30 @@ StepGuide.init((button) => {
 // 「次から案内を出さない」を選んだあとでも、ここからまた出せる
 document.getElementById('showGuideBtn').hidden = !StepGuide.isOff();
 document.getElementById('showGuideBtn').onclick = () => StepGuide.turnOn();
+
+// 記録をおわる：試合名を付けて保存し、集計を見せる（記録そのものは1点ごとに保存ずみ）
+document.getElementById('finishBtn').onclick = () => {
+  const info = Matches.currentInfo();
+  if (!info) return;
+  Player.pause();
+  if (FocusMode.isOn()) FocusMode.exit();
+  const records = Matches.records();
+  FinishView.open(info, {
+    total: records.length,
+    points: records.filter((r) => Rules.score(r) === '得点').length,
+    losses: records.filter((r) => Rules.score(r) === '失点').length,
+  });
+};
+FinishView.init({
+  onSave(name) {
+    saved(Matches.rename(name));
+    Playlist.stop();
+    Tabs.select('stats');
+    refresh();
+    FinishView.showDone(name);
+    document.querySelector('.list-card').scrollIntoView({ block: 'start' });
+  },
+});
 
 // 「サンプルで試す」：サンプルの試合に記録とラリーの印がまだなければ入れる（中身は sampleData.js）
 Sample.init({
