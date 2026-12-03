@@ -193,6 +193,36 @@ const Matches = (() => {
       return { name: m.name, autoName: !!m.autoName, created: Number.isFinite(t) && t > 0 ? t : null };
     },
 
+    // 動画の見た目（小さな画像と長さ）を覚える。前の試合の一覧で、どの動画かを見て分かるように
+    //   look：{ thumb: 画像の文字列, duration: 秒 }。その動画が入っている試合に保存する
+    setVideoLook(key, look) {
+      const m = matchOfVideo(key);
+      const v = m && m.videos.find((x) => x.key === key);
+      if (!v) return true;
+      v.thumb = look.thumb;
+      v.duration = look.duration;
+      return save();
+    },
+    hasVideoLook(key) {
+      const m = matchOfVideo(key);
+      const v = m && m.videos.find((x) => x.key === key);
+      return !!(v && v.thumb);
+    },
+
+    // 前の試合の一覧用：[{ id, name, count, created, videos: [{ key, thumb, duration }] }]（新しい試合から）
+    history() {
+      return data.matches
+        .map((m) => {
+          const t = Number(m.id);
+          return {
+            id: m.id, name: m.name, count: m.records.length,
+            created: Number.isFinite(t) && t > 0 ? t : null,
+            videos: m.videos.map((v) => ({ key: v.key, thumb: v.thumb || null, duration: v.duration || null })),
+          };
+        })
+        .sort((a, b) => (b.created || 0) - (a.created || 0));
+    },
+
     // 今の試合に名前を付ける（自分で付けた名前は、動画を足しても付け直さない）
     rename(name) {
       const m = current();

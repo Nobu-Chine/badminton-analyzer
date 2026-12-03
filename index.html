@@ -40,6 +40,8 @@
       <p class="prep-note" id="prepNote"></p>
     </div>
     <div class="placeholder" id="placeholder">動画ファイルを選ぶとここで再生されます<br>（動画はサーバーに送られません）</div>
+    <!-- 前の試合を開く（pastMatches.js）：動画をまだ選んでいないときだけ。続きに選ぶ動画と、前に記録した試合の一覧 -->
+    <div class="past-matches" id="pastMatches" hidden></div>
     <!-- iPhone などの標準の操作（10秒送りのアイコンが重なって出る）は使わず、アプリの操作だけにする。
          動画をタップすると再生・停止。全画面もアプリの操作ボタンのまま（focusMode.js） -->
     <video id="video" playsinline></video>
@@ -345,6 +347,8 @@
 <script src="js/stepGuideData.js"></script>
 <script src="js/stepGuide.js"></script>
 <script src="js/finishView.js"></script>
+<script src="js/thumbnail.js"></script>
+<script src="js/pastMatches.js"></script>
 <script src="js/homography.js"></script>
 <script src="js/courtPoints.js"></script>
 <script src="js/calibration.js"></script>
