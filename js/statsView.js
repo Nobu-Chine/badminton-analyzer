@@ -85,7 +85,7 @@ const StatsView = (() => {
   function renderAsk() {
     const wrap = el('div', 'ai-ask');
     wrap.appendChild(el('div', 'ai-ask-title', 'AIに相談する'));
-    wrap.appendChild(el('p', 'ai-ask-note', 'ChatGPT や Claude などに貼り付けると、弱点と練習メニューを教えてもらえます（送るのは集計とメモだけで、動画は入りません）'));
+    wrap.appendChild(el('p', 'ai-ask-note', 'ChatGPT や Claude などに貼り付けると、弱点と、全体練習の中で気をつけることを教えてもらえます（送るのは集計とメモだけで、動画は入りません）'));
     const btn = el('button', 'ai-ask-btn', 'AIに聞く文章をコピーする');
     btn.type = 'button';
     // iPhone はボタンを押した流れの中でないとコピーできないので、押されたらすぐ呼ぶ

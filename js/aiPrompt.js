@@ -44,6 +44,8 @@ const AiPrompt = (() => {
       ...statsLines(summary),
       ...(memos.length ? ['', ...memos] : []),
       '',
+      ...AiPromptData.practice,
+      '',
       ...AiPromptData.request,
     ].join('\n');
   }
