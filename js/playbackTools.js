@@ -70,8 +70,9 @@ const PlaybackTools = (() => {
       if (!Player.isPaused()) note.textContent = '';
     });
 
-    document.getElementById('framePrevBtn').onclick = () => step(-1);
-    document.getElementById('frameNextBtn').onclick = () => step(1);
+    // 押し続けると1コマずつ続けて動く（holdRepeat.js）
+    HoldRepeat.attach(document.getElementById('framePrevBtn'), () => step(-1));
+    HoldRepeat.attach(document.getElementById('frameNextBtn'), () => step(1));
   }
 
   return { init };

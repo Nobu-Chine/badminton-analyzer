@@ -100,8 +100,9 @@ const PrepView = (() => {
     $('prepZoomResetBtn').onclick = () => zoom.reset();
     const step = (sec) => { video.pause(); video.currentTime = Math.min(video.duration || 0, Math.max(0, video.currentTime + sec)); };
     $('prepBack3Btn').onclick = () => step(-3);
-    $('prepBackBtn').onclick = () => step(-1 / 30);
-    $('prepFwdBtn').onclick = () => step(1 / 30);
+    // 押し続けると1コマずつ続けて動く（holdRepeat.js）
+    HoldRepeat.attach($('prepBackBtn'), () => step(-Settings.frameSeconds));
+    HoldRepeat.attach($('prepFwdBtn'), () => step(Settings.frameSeconds));
     $('prepFwd3Btn').onclick = () => step(3);
     pickerOkBtn.onclick = () => { if (pickedPoint) { calib.setLastCourt(pickedPoint); closePicker(); } };
     // やめる：置いた代わりの点も消す（コートのどこか分からない点は使えないため）
