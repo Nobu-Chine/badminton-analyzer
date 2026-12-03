@@ -51,6 +51,11 @@
     </div>
     <!-- 今流れている場面の記録にメモがあれば出す（sceneMemo.js） -->
     <div class="scene-memo" id="sceneMemo" hidden></div>
+    <!-- 記録をおわる（finishView.js）：試合名を付けて保存し、集計を見せる。記録が1件以上あるときだけ出す -->
+    <div class="finish-row" id="finishRow" hidden>
+      <button id="finishBtn">記録をおわる（試合名を付けて保存）</button>
+      <p class="finish-note">記録は1点ごとに自動で保存されています</p>
+    </div>
   </section>
 
   <!-- コート図エリア（シングルス・両面。縦なら上が相手コート・下が自分コート、横なら動画と同じ向き） -->
@@ -127,6 +132,8 @@
 
   <!-- 記録一覧と集計（タブで切り替え） -->
   <section class="card list-card">
+    <!-- 記録をおわったあとの知らせ（finishView.js） -->
+    <p class="finish-done" id="finishDone" role="status" hidden></p>
     <div class="tabs">
       <button class="tab-btn active" data-tab="list">記録一覧</button>
       <button class="tab-btn" data-tab="stats">集計</button>
@@ -222,6 +229,21 @@
     <button class="link-btn" id="prepPickerCancelBtn">やめる</button>
   </div>
 </div>
+
+<!-- 記録をおわる：試合名を付けて保存する（finishView.js） -->
+<dialog class="step-guide" id="finishDialog">
+  <div class="step-head">記録をおわる</div>
+  <p class="step-text" id="finishCount"></p>
+  <label class="finish-label" for="finishName">試合名</label>
+  <input type="text" class="finish-name" id="finishName" maxlength="40" enterkeyhint="done">
+  <p class="step-tip">例：12/3 〇〇中 練習試合。あとで「試合：」の選択肢に出ます</p>
+  <div class="step-buttons finish-buttons">
+    <button class="main" id="finishSaveBtn">保存しておわる</button>
+  </div>
+  <div class="step-foot">
+    <button class="link-btn" id="finishBackBtn">記録にもどる</button>
+  </div>
+</dialog>
 
 <!-- ラリーの検出中の画面（scanView.js）。終わるまで手前に出す -->
 <dialog class="step-guide" id="scanDialog">
@@ -322,6 +344,7 @@
 <script src="js/sample.js"></script>
 <script src="js/stepGuideData.js"></script>
 <script src="js/stepGuide.js"></script>
+<script src="js/finishView.js"></script>
 <script src="js/homography.js"></script>
 <script src="js/courtPoints.js"></script>
 <script src="js/calibration.js"></script>

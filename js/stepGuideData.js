@@ -92,6 +92,7 @@ const StepGuideData = {
         court: '再生して、落ちたらコート図をタップ',
       },
       buttons: [{ label: 'はじめる', action: 'finish', main: true }],
+      tip: 'おわったら、動画の下の［記録をおわる］で試合名を付けて保存します',
     },
   ],
   // 「自分で印を付ける」を選んだとき、あとのステップに一緒に出す一言

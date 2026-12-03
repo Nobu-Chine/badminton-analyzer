@@ -264,6 +264,18 @@ button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
 /* 動画の下：今流れている場面のメモ */
 .scene-memo { margin-top: 6px; padding: 6px 10px; background: #fff8e1; border-radius: 8px; font-size: 13px; color: #5c4a14; }
 .scene-memo[hidden] { display: none; }
+/* 記録をおわる（finishView.js） */
+.finish-row { margin-top: 12px; }
+.finish-row[hidden] { display: none; }
+.finish-row button { width: 100%; padding: 10px 12px; border: 1px solid #1f6f4a; border-radius: 10px; background: #fff;
+  color: #1f6f4a; font-size: 14px; font-weight: bold; cursor: pointer; }
+.finish-note { margin: 4px 0 0; font-size: 12px; color: #666; }
+.finish-label { display: block; margin: 4px 0 4px; font-size: 13px; font-weight: bold; color: #333; }
+.finish-name { width: 100%; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: 16px; }
+.finish-buttons { margin-top: 12px; }
+.finish-done { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #e6f4ec; border: 1px solid #9cc9b0;
+  color: #1f6f4a; font-size: 14px; font-weight: bold; }
+.finish-done[hidden] { display: none; }
 /* 「直す」「削除」はどの場所でも同じ見た目にする（✕ は「閉じる・やめる」だけに使う） */
 .edit-btn, .del-btn { flex-shrink: 0; padding: 6px 10px; border-radius: 8px; background: #fff;
   font-size: 13px; cursor: pointer; white-space: nowrap; }

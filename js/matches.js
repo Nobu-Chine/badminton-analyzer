@@ -184,6 +184,22 @@ const Matches = (() => {
       return data.currentId;
     },
 
+    // 今の試合の名前など：{ name, autoName: 自動で付けた名前か, created: 作った日時（ミリ秒。分からなければ null） }
+    //   試合の id は作った時刻（Date.now）なので、そこから作った日を出す
+    currentInfo() {
+      const m = current();
+      if (!m) return null;
+      const t = Number(m.id);
+      return { name: m.name, autoName: !!m.autoName, created: Number.isFinite(t) && t > 0 ? t : null };
+    },
+
+    // 今の試合に名前を付ける（自分で付けた名前は、動画を足しても付け直さない）
+    rename(name) {
+      const m = current();
+      if (m && name) { m.name = name; m.autoName = false; }
+      return save();
+    },
+
     // 今の試合の動画（撮影順）：[{ key, name }]
     videos() {
       const m = current();
