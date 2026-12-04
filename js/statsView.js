@@ -4,6 +4,8 @@ const StatsView = (() => {
   const scope = document.getElementById('statsScope');
 
   let onPick = null;
+  let onAskCopy = null;
+  let askStatus = null; // 「AIに聞く文章」のコピーの結果を出す所
   let lastPicked = ''; // 最後に押した棒・文の見分け（描き直したあとも同じ場所を探せるように）
 
   // 押したものを覚えてから、受け取った関数に渡す
@@ -14,8 +16,10 @@ const StatsView = (() => {
 
   // onScopeChange('match' | 'all')：「この試合／全試合」が切り替わったとき
   // onSelect(choice)：棒が押されたとき。choice は { section, key, label, description }
-  function init({ onScopeChange, onSelect }) {
+  // onAskCopy()：「AIに聞く文章をコピーする」が押されたとき（コピーは呼び出し側。結果は showCopyResult で返す）
+  function init({ onScopeChange, onSelect, onAsk }) {
     onPick = onSelect;
+    onAskCopy = onAsk;
     scope.addEventListener('change', () => onScopeChange(scope.value));
   }
 
@@ -77,14 +81,40 @@ const StatsView = (() => {
     return wrap;
   }
 
+  // AIに相談：集計とメモを文章にしてコピーし、ふだん使っているAIに貼り付けてもらう
+  function renderAsk() {
+    const wrap = el('div', 'ai-ask');
+    wrap.appendChild(el('div', 'ai-ask-title', 'AIに相談する'));
+    wrap.appendChild(el('p', 'ai-ask-note', 'ChatGPT や Claude などに貼り付けると、弱点と、全体練習の中で気をつけることを教えてもらえます（送るのは集計とメモだけで、動画は入りません）'));
+    const btn = el('button', 'ai-ask-btn', 'AIに聞く文章をコピーする');
+    btn.type = 'button';
+    // iPhone はボタンを押した流れの中でないとコピーできないので、押されたらすぐ呼ぶ
+    btn.onclick = () => onAskCopy();
+    wrap.appendChild(btn);
+    askStatus = el('p', 'ai-ask-status');
+    askStatus.setAttribute('role', 'status');
+    wrap.appendChild(askStatus);
+    return wrap;
+  }
+
+  function showCopyResult(ok) {
+    if (!askStatus) return;
+    askStatus.className = 'ai-ask-status ' + (ok ? 'ok' : 'ng');
+    askStatus.textContent = ok
+      ? 'コピーしました。使っているAIのアプリを開いて貼り付けてください'
+      : 'コピーできませんでした。もう一度押してください';
+  }
+
   // summary：Stats.summarize の結果 / weakness：Weakness.find の結果
   function render(summary, weakness) {
     box.innerHTML = '';
+    askStatus = null;
     if (summary.total === 0) {
       box.appendChild(el('p', 'empty', 'まだ記録はありません'));
       return;
     }
     box.appendChild(renderWeakness(weakness));
+    box.appendChild(renderAsk());
 
     // 合計（得点・失点）
     const tiles = el('div', 'stats-tiles');
@@ -118,5 +148,5 @@ const StatsView = (() => {
     (hit || box).scrollIntoView({ block: hit ? 'center' : 'start' });
   }
 
-  return { init, render, revealPicked, scope: () => scope.value };
+  return { init, render, revealPicked, showCopyResult, scope: () => scope.value };
 })();

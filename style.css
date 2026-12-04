@@ -235,6 +235,16 @@ body.focus-mode .focus-exit { display: block; position: fixed; top: calc(8px + e
 .weakness-line { display: block; width: 100%; margin-top: 4px; padding: 6px 0; border: none; background: none; text-align: left;
   font: inherit; font-size: 15px; font-weight: bold; line-height: 1.5; color: #333; cursor: pointer; }
 .weakness-line::after { content: ' ▶'; color: #b3342b; font-size: 12px; }
+/* AIに相談する（集計とメモをコピーして、使っているAIに貼り付けてもらう） */
+.ai-ask { margin-bottom: 12px; padding: 10px 12px; background: #f2f8f4; border: 1px solid #c9d8cf; border-radius: 10px; }
+.ai-ask-title { font-size: 13px; font-weight: bold; color: #1f6f4a; margin-bottom: 4px; }
+.ai-ask-note { margin: 0 0 8px; font-size: 12px; color: #555; }
+.ai-ask-btn { width: 100%; padding: 10px 12px; border: 1px solid #1f6f4a; border-radius: 8px; background: #fff;
+  color: #1f6f4a; font-size: 15px; font-weight: bold; cursor: pointer; }
+.ai-ask-status { margin: 6px 0 0; font-size: 13px; }
+.ai-ask-status:empty { display: none; }
+.ai-ask-status.ok { color: #1f6f4a; }
+.ai-ask-status.ng { color: #b3342b; }
 .stats-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .stats-tile { background: #f4f5f7; border-radius: 10px; padding: 10px 12px; }
 .stats-tile-label { font-size: 13px; color: #555; }
