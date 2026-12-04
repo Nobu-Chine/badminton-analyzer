@@ -41,7 +41,7 @@ const PastMatches = (() => {
   }
 
   // onOpen(id)：一覧の試合を押したとき / onChoose()：［動画を選ぶ］を押したとき / onStats()：［集計を見る］を押したとき
-  // onRename(id, name)：［名前を変える］を押したとき
+  // onRename(id, name)：［名前を変える］を押したとき / onDelete(id, name)：［削除］を押したとき
   function init(h) {
     handlers = h;
   }
@@ -101,11 +101,18 @@ const PastMatches = (() => {
       btn.appendChild(el('span', 'pm-state', m.id === currentId ? '表示中' : '開く ▶'));
       btn.onclick = () => handlers.onOpen(m.id);
       li.appendChild(btn);
-      // 名前は動画を開かなくても変えられる
+      // 名前は動画を開かなくても変えられる。［削除］は押し間違えないよう、［名前を変える］の下に離して置く
+      const side = el('div', 'pm-side');
       const rename = el('button', 'pm-rename', '名前を変える');
       rename.type = 'button';
       rename.onclick = () => handlers.onRename(m.id, m.name);
-      li.appendChild(rename);
+      side.appendChild(rename);
+      const del = el('button', 'del-btn pm-del', '削除');
+      del.type = 'button';
+      del.setAttribute('aria-label', '「' + m.name + '」を削除');
+      del.onclick = () => handlers.onDelete(m.id, m.name);
+      side.appendChild(del);
+      li.appendChild(side);
       list.appendChild(li);
     });
     box.appendChild(list);

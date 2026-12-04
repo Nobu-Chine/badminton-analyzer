@@ -302,7 +302,16 @@ button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
 /* 試合1つ分：押すと開くボタンと、［名前を変える］を横に並べる */
 .pm-item { display: flex; align-items: stretch; gap: 6px; }
 .pm-item .pm-match { flex: 1; min-width: 0; }
-.pm-rename { flex-shrink: 0; width: 4.8em; padding: 4px 6px; border: 1px solid #ccc; border-radius: 10px; background: #fff;
+/* ［名前を変える］と［削除］を縦に並べ、間をあける（削除を押し間違えないように） */
+.pm-side { flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; width: 4.8em; }
+.pm-side .pm-del { padding: 4px 6px; font-size: 12px; }
+/* 試合を削除したあとの［元に戻す］（undoBar.js） */
+.undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px;
+  padding: 10px 12px; border-radius: 10px; background: #333; color: #fff; font-size: 14px; }
+.undo-bar[hidden] { display: none; }
+.undo-bar button { flex-shrink: 0; padding: 6px 12px; border: 1px solid #fff; border-radius: 8px; background: transparent;
+  color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
+.pm-rename { flex: 1; padding: 4px 6px; border: 1px solid #ccc; border-radius: 10px; background: #fff;
   color: #1f6f4a; font-size: 12px; line-height: 1.3; cursor: pointer; }
 /* 記録をおわる画面の「一覧の画像」 */
 .finish-cover { display: flex; align-items: center; gap: 10px; }
