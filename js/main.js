@@ -558,9 +558,18 @@ PastMatches.init({
     refresh();
   },
   onChoose: () => document.getElementById('fileInput').click(),
+  onRename: (id, name) => RenameView.open(id, name),
   onStats() {
     Tabs.select('stats');
     document.querySelector('.list-card').scrollIntoView({ block: 'start' });
+  },
+});
+
+// 試合の名前を変える（前の試合の一覧から。動画を開かなくてもいい）
+RenameView.init({
+  onSave(id, name) {
+    saved(Matches.rename(name, id));
+    refresh();
   },
 });
 
@@ -586,9 +595,21 @@ document.getElementById('finishBtn').onclick = () => {
     total: records.length,
     points: records.filter((r) => Rules.score(r) === '得点').length,
     losses: records.filter((r) => Rules.score(r) === '失点').length,
-  });
+  }, coverOfCurrent());
 };
+// 今の試合の、一覧に出している画像（自分で選んだ画像、なければ動画の画像）
+function coverOfCurrent() {
+  const m = Matches.history().find((x) => x.id === Matches.currentId());
+  if (!m) return null;
+  return m.cover || (m.videos.find((v) => v.thumb) || {}).thumb || null;
+}
 FinishView.init({
+  // 今の場面を一覧の画像にする
+  onCover() {
+    const thumb = Thumbnail.capture(mainVideo);
+    if (thumb) saved(Matches.setCover(thumb));
+    return thumb;
+  },
   onSave(name) {
     saved(Matches.rename(name));
     Playlist.stop();

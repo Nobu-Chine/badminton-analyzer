@@ -6,17 +6,26 @@ const FinishView = (() => {
   const dlg = $('finishDialog');
   const input = $('finishName');
   const done = $('finishDone');
+  const coverImg = $('finishCoverImg');
+  const coverNote = $('finishCoverNote');
   let onSave = null;
 
-  // 試合名を決めていないときの名前（作った日から）：「12/3 の試合」
-  function defaultName(created) {
-    const d = created ? new Date(created) : new Date();
-    return (d.getMonth() + 1) + '/' + d.getDate() + ' の試合';
+  // 一覧の画像を出す（なければ「画像なし」）
+  function showCover(thumb) {
+    coverImg.hidden = !thumb;
+    if (thumb) coverImg.src = thumb;
+    $('finishNoCover').hidden = !!thumb;
   }
 
-  // onSaveFn(name)：［保存しておわる］を押したとき
-  function init({ onSave: save }) {
+  // onSave(name)：［保存しておわる］を押したとき
+  // onCover()：［今の場面を一覧の画像にする］を押したとき。決めた画像を返す（取れなければ null）
+  function init({ onSave: save, onCover }) {
     onSave = save;
+    $('finishCoverBtn').onclick = () => {
+      const thumb = onCover();
+      if (thumb) showCover(thumb);
+      coverNote.textContent = thumb ? '一覧の画像にしました' : '画像を取れませんでした。動画を少し再生してから、もう一度押してください';
+    };
     $('finishSaveBtn').onclick = () => {
       const name = input.value.trim() || input.placeholder;
       dlg.close();
@@ -27,11 +36,13 @@ const FinishView = (() => {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('finishSaveBtn').click(); } });
   }
 
-  // info：Matches.currentInfo() / counts：{ total, points, losses }
-  function open(info, counts) {
-    const fallback = defaultName(info.created);
-    input.placeholder = fallback;
-    input.value = info.autoName ? fallback : info.name;
+  // info：Matches.currentInfo() / counts：{ total, points, losses } / cover：今の一覧の画像（なければ null）
+  function open(info, counts, cover) {
+    // 自分で名前を付けていなければ、自動の名前（「12/3 の試合」）を初めから入れておく
+    input.placeholder = info.name;
+    input.value = info.name;
+    showCover(cover);
+    coverNote.textContent = '動画を止めている場面が画像になります';
     $('finishCount').textContent = 'この試合の記録：' + counts.total + '点（得点 ' + counts.points + '・失点 ' + counts.losses + '）';
     dlg.showModal();
   }
