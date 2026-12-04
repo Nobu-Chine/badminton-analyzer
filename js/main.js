@@ -523,6 +523,14 @@ StepGuide.init((button) => {
 document.getElementById('showGuideBtn').hidden = !StepGuide.isOff();
 document.getElementById('showGuideBtn').onclick = () => StepGuide.turnOn();
 
+// しばらくほかのアプリを使ってから戻ってきたら、起動したときと同じ状態（試合を選んでいない）からやり直す
+//   入力途中の記録や、ラリーを探している最中は、消えないようにやり直さない
+ResumeReset.init({
+  minutes: Settings.resumeResetMinutes,
+  canReset: () => !RecordDialog.hasDraft() && !FrameScan.isRunning() && !PrepView.isOpen(),
+  onReset: () => location.reload(),
+});
+
 // 前の試合を開く（pastMatches.js）
 PastMatches.init({
   // 一覧の試合を押したら、その試合に切り替える（動画がなくても集計と記録一覧は見られる）
