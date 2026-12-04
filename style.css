@@ -242,6 +242,7 @@ body.focus-mode .focus-exit { display: block; position: fixed; top: calc(8px + e
 .stats-tile-label.point::before { color: #2a7de1; }
 .stats-tile-label.miss::before { color: #d9443b; }
 .stats-tile-value { font-size: 28px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.stats-netin { margin: -4px 0 12px; font-size: 13px; color: #555; text-align: center; }
 .stats-section { border-top: 1px solid #eee; padding: 10px 0 4px; }
 .stats-section h3 { margin: 0 0 8px; font-size: 14px; }
 .stats-group { margin-bottom: 10px; }
@@ -253,7 +254,8 @@ button.stats-row { width: 100%; border: none; background: none; padding: 5px 2px
 button.stats-row:hover, button.stats-row:active { background: #e3efe8; }
 /* スマホで押した瞬間に色が変わるようにする（押せたことがわかるように） */
 button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
-.stats-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 長い名前（「ネットインで仕方なかった」など）も切らずに、折り返して全部見せる */
+.stats-name { line-height: 1.3; overflow-wrap: anywhere; }
 .stats-track { height: 10px; }
 .stats-bar { display: block; height: 100%; min-width: 4px; border-radius: 0 4px 4px 0; }
 .stats-bar.point { background: #2a7de1; }
@@ -333,6 +335,11 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   background: #fff; font-size: 14px; cursor: pointer;
 }
 .choices button.selected { background: #1f6f4a; border-color: #1f6f4a; color: #fff; }
+/* 説明つきの選択肢（失点の原因など）：1行に1つ、横いっぱい。スマホで読みやすく押しやすく */
+.choices button.with-note { flex-basis: 100%; min-height: 52px; padding: 8px 12px; text-align: left;
+  font-size: 15px; font-weight: bold; }
+.choices button.with-note small { display: block; margin-top: 2px; font-size: 12px; font-weight: normal; color: #666; line-height: 1.4; }
+.choices button.with-note.selected small { color: #e6f4ec; }
 /* 項目が多くても保存ボタンが常に見えるよう、入力画面の下に固定する */
 .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;
   position: sticky; bottom: -14px; background: #fff; padding: 8px 0 14px; }

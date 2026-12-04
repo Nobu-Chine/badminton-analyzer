@@ -435,6 +435,8 @@ Court.init((x, y) => {
 RecordDialog.init({
   missingItems: Rules.missingItems,
   inactiveKeys: Rules.inactiveKeys,
+  choicesFor: Rules.choicesFor,
+  invalidKeys: Rules.invalidKeys,
   onSave(record) {
     LandingMark.hide();
     // 直した記録（id がある）は上書きするだけ。再生はしない
@@ -469,7 +471,7 @@ RecordDialog.init({
 
 RecordList.init({
   scoreOf: Rules.score,
-  setupByOf: Rules.setupBy,
+  setupByOf: Rules.sweetBallBy,
   zoneOf: Rules.zone,
   videoNumberOf: (record) => Matches.videoNumber(record),
   isPlayable: (record) => (record.videoKey ? Clips.has(record.videoKey) : Player.hasVideo()),
