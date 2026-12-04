@@ -237,5 +237,8 @@ const StepGuide = (() => {
     if (!box.open) box.showModal();
   }
 
-  return { init, render, forget, showNotice, isOff: () => off, turnOn: () => setOff(false) };
+  // 動画を選ぶ前の案内（ステップ1）を、このページを開いている間は出さない（［試合の一覧にもどる］を押したとき）
+  function skipVideoStep() { closedWithoutVideo = true; }
+
+  return { init, render, forget, showNotice, skipVideoStep, isOff: () => off, turnOn: () => setOff(false) };
 })();

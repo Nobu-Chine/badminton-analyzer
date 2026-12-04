@@ -33,6 +33,8 @@ function refresh() {
 // 前の試合を開く：動画をまだ選んでいないときに、続きに選ぶ動画と、前に記録した試合の一覧を出す
 function syncPast() {
   PastMatches.render({ history: Matches.history(), currentId: Matches.currentId(), hasVideo: Player.hasVideo() });
+  // 試合を開いているときだけ［試合の一覧にもどる］を出す
+  document.getElementById('backToListBtn').hidden = !Matches.currentId();
 }
 
 // 「記録をおわる」：今の試合に記録が1件以上あるときだけ出す
@@ -256,6 +258,21 @@ MatchPicker.init((id) => {
   syncClips();
   refresh();
 });
+
+// 試合の一覧にもどる：動画を閉じて、どの試合も選んでいない状態（起動したときと同じ）にする
+//   スマホでは、ほかのアプリから戻ってもページが読み込み直されず、前の試合が開いたままのことがあるため
+document.getElementById('backToListBtn').onclick = () => {
+  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、試合の一覧にもどりますか？')) return;
+  RecordDialog.discard();
+  Playlist.stop();
+  if (FocusMode.isOn()) FocusMode.exit();
+  saved(Matches.select(null));
+  StepGuide.skipVideoStep(); // 結果を見たくてもどったので、「動画を選ぶ」の案内はかぶせない
+  syncClips(); // 今の試合の動画がなくなるので、動画も閉じる
+  FinishView.hideDone();
+  refresh();
+  PastMatches.reveal();
+};
 
 // コート図の向き（縦／横、自分をどちら側に置くか）
 const courtView = CourtView.init({

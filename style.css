@@ -434,6 +434,9 @@ body.prep-open { overflow: hidden; }
 .tap-banner button { flex: none; padding: 6px 12px; border: none; border-radius: 14px; background: #fff; color: #1f6f4a; font-size: 13px; font-weight: bold; }
 
 /* 「次から案内を出さない」を選んだあとに出す「使い方の案内を出す」 */
+/* 試合の一覧にもどる：見つけやすいように、文字だけでなく枠のあるボタンにする */
+.back-to-list { display: block; margin-top: 8px; padding: 8px 12px; border: 1px solid #1f6f4a; border-radius: 8px;
+  background: #fff; font-size: 14px; text-decoration: none; }
 .show-guide { display: block; margin-top: 6px; font-size: 13px; }
 .show-guide[hidden] { display: none; }
 

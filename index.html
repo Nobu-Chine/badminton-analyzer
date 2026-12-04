@@ -27,6 +27,8 @@
     <span id="fileName"></span>
     <!-- 試合の切り替え。動画を選ぶと、その動画の試合に自動で切り替わる -->
     <label class="match-row">試合：<select id="matchSelect"></select></label>
+    <!-- 試合を開いているときだけ出す。押すと動画を閉じて、どの試合も選んでいない状態（前の試合の一覧）にもどる -->
+    <button class="link-btn back-to-list" id="backToListBtn" hidden>← 試合の一覧にもどる</button>
     <label class="add-video" id="addVideoLabel">＋ 続きの動画を足す<input type="file" id="addVideoInput" accept="video/*" multiple></label>
     <!-- この試合の動画の一覧（「削除」で試合から外せる） -->
     <details class="video-list" id="videoList" hidden>
