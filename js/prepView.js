@@ -28,10 +28,20 @@ const PrepView = (() => {
 
   // 縦長の動画でも全体が画面に収まるよう、動画の枠の幅を決める（動画の上は指でスクロールできないため）
   //   iPhone は再生するまで「大きさが分かった」合図を出さないことがあるので、描き直すたびに合わせる
+  //   スマホで縦長の動画のときは、ボタンを動画の右に縦に並べる（side）。下に並べると高さが足りず、
+  //   iPhone SE では動画の幅が画面の4割ほどになっていたため。横が余るので、そこにボタンを置く
   function fitStage() {
     if (!video.videoWidth) return;
-    const used = $('prepHead').getBoundingClientRect().height + $('prepDock').getBoundingClientRect().height + 16;
-    const w = Math.max(160, Math.floor((window.innerHeight - used) * video.videoWidth / video.videoHeight)) + 'px';
+    const ratio = video.videoWidth / video.videoHeight;
+    const side = ratio < 1 && window.innerWidth < Settings.prepSideMaxWidth;
+    layer.classList.toggle('side', side);
+    const head = $('prepHead').getBoundingClientRect().height;
+    const dock = $('prepDock').getBoundingClientRect();
+    const byHeight = side
+      ? (window.innerHeight - head - 8) * ratio
+      : (window.innerHeight - head - dock.height - 16) * ratio;
+    const byWidth = side ? window.innerWidth - dock.width - 16 : Infinity;
+    const w = Math.max(160, Math.floor(Math.min(byHeight, byWidth))) + 'px';
     if (stage.style.maxWidth !== w) stage.style.maxWidth = w;
   }
 
