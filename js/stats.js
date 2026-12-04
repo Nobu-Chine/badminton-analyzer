@@ -58,6 +58,11 @@ const Stats = (() => {
       total: records.length,
       points: records.filter((r) => scoreOf(r) === '得点').length,
       losses: records.filter((r) => scoreOf(r) === '失点').length,
+      // ネットインの得点（自分が決めた＋決まり方ネットイン）と失点（原因ネットイン）
+      netIn: {
+        points: records.filter((r) => scoreOf(r) === '得点' && r.winType === Options.netIn.winType).length,
+        losses: records.filter((r) => scoreOf(r) === '失点' && r.cause === Options.netIn.cause).length,
+      },
       sections: SECTIONS.map((s, index) => {
         const hit = records.filter(s.match);
         return {
