@@ -17,7 +17,7 @@ function refresh() {
   MatchPicker.render(Matches.list(), Matches.currentId());
   refreshVideoList();
   Court.drawDots(shown, Rules.score);
-  RecordList.render(shown, playing ? playing.id : null);
+  RecordList.render(shown, playing ? playing.id : null, emptyText());
   // 集計を「全試合」で見ていても、一覧に出せるのは今の試合の記録だけ
   RecordFilter.render(shown.length, StatsView.scope() === 'all' ? '※この試合の分だけ表示' : '', Playlist.isPlaying());
   refreshStats();
@@ -113,7 +113,14 @@ function playRecord(record) {
 function refreshStats() {
   const records = StatsView.scope() === 'all' ? Matches.allRecords() : Matches.records();
   const summary = Stats.summarize(records, { scoreOf: Rules.score, zoneOf: Rules.zone });
-  StatsView.render(summary, Weakness.find(summary));
+  StatsView.render(summary, Weakness.find(summary), emptyText());
+}
+
+// 記録一覧・集計が空のときの文。起動直後（試合を選んでいない）なら、前の試合の一覧から選べることを書く
+function emptyText() {
+  return !Matches.currentId() && Matches.list().length > 0
+    ? '上の「前に記録した試合」から試合を選ぶと、ここに記録が出ます'
+    : 'まだ記録はありません';
 }
 
 // この試合の動画の一覧（再生中・選択中・未選択の表示があるので、動画が切り替わったときも描き直す）
