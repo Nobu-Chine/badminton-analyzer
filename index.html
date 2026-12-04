@@ -239,11 +239,34 @@
   <label class="finish-label" for="finishName">試合名</label>
   <input type="text" class="finish-name" id="finishName" maxlength="40" enterkeyhint="done">
   <p class="step-tip">例：12/3 〇〇中 練習試合。あとで「試合：」の選択肢に出ます</p>
+  <!-- 前の試合の一覧に出す画像（finishView.js） -->
+  <div class="finish-label">一覧の画像</div>
+  <div class="finish-cover">
+    <span class="pm-thumb"><img id="finishCoverImg" alt="" hidden><span class="pm-nothumb" id="finishNoCover">画像なし</span></span>
+    <div class="finish-cover-side">
+      <button type="button" class="finish-cover-btn" id="finishCoverBtn">今の場面を一覧の画像にする</button>
+      <p class="finish-cover-note" id="finishCoverNote" role="status"></p>
+    </div>
+  </div>
   <div class="step-buttons finish-buttons">
     <button class="main" id="finishSaveBtn">保存しておわる</button>
   </div>
   <div class="step-foot">
     <button class="link-btn" id="finishBackBtn">記録にもどる</button>
+  </div>
+</dialog>
+
+<!-- 試合の名前を変える（renameView.js）。前の試合の一覧の［名前を変える］から開く -->
+<dialog class="step-guide" id="renameDialog">
+  <div class="step-head">試合の名前を変える</div>
+  <label class="finish-label" for="renameInput">試合名</label>
+  <input type="text" class="finish-name" id="renameInput" maxlength="40" enterkeyhint="done">
+  <p class="step-tip">例：12/3 〇〇中 練習試合</p>
+  <div class="step-buttons finish-buttons">
+    <button class="main" id="renameSaveBtn">この名前にする</button>
+  </div>
+  <div class="step-foot">
+    <button class="link-btn" id="renameCancelBtn">変えずに閉じる</button>
   </div>
 </dialog>
 
@@ -349,6 +372,7 @@
 <script src="js/finishView.js"></script>
 <script src="js/thumbnail.js"></script>
 <script src="js/pastMatches.js"></script>
+<script src="js/renameView.js"></script>
 <script src="js/homography.js"></script>
 <script src="js/courtPoints.js"></script>
 <script src="js/calibration.js"></script>

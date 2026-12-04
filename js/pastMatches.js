@@ -41,6 +41,7 @@ const PastMatches = (() => {
   }
 
   // onOpen(id)：一覧の試合を押したとき / onChoose()：［動画を選ぶ］を押したとき / onStats()：［集計を見る］を押したとき
+  // onRename(id, name)：［名前を変える］を押したとき
   function init(h) {
     handlers = h;
   }
@@ -88,10 +89,11 @@ const PastMatches = (() => {
     box.appendChild(el('div', 'pm-title', '前に記録した試合'));
     const list = el('ul', 'pm-list');
     shown.forEach((m) => {
-      const li = el('li');
+      const li = el('li', 'pm-item');
       const btn = el('button', 'pm-match' + (m.id === currentId ? ' current' : ''));
       btn.type = 'button';
-      btn.appendChild(thumbOf(m.videos.find((v) => v.thumb) || m.videos[0])); // 画像がある動画を優先
+      // 自分で選んだ画像 → 画像がある動画 の順に使う
+      btn.appendChild(thumbOf(m.cover ? { thumb: m.cover } : m.videos.find((v) => v.thumb) || m.videos[0]));
       const text = el('span', 'pm-text');
       text.appendChild(el('span', 'pm-name', m.name));
       text.appendChild(el('span', 'pm-meta', [formatDate(m.created), '記録' + m.count + '点'].filter(Boolean).join('・')));
@@ -99,9 +101,18 @@ const PastMatches = (() => {
       btn.appendChild(el('span', 'pm-state', m.id === currentId ? '表示中' : '開く ▶'));
       btn.onclick = () => handlers.onOpen(m.id);
       li.appendChild(btn);
+      // 名前は動画を開かなくても変えられる
+      const rename = el('button', 'pm-rename', '名前を変える');
+      rename.type = 'button';
+      rename.onclick = () => handlers.onRename(m.id, m.name);
+      li.appendChild(rename);
       list.appendChild(li);
     });
     box.appendChild(list);
+    // 画像のない試合があれば、付け方を一言
+    if (shown.some((m) => !m.cover && !m.videos.some((v) => v.thumb))) {
+      box.appendChild(el('p', 'pm-hint', '「画像なし」の試合は、その試合の動画を開いて少し再生すると画像が付きます'));
+    }
   }
 
   function reveal() { box.scrollIntoView({ block: 'start' }); }
