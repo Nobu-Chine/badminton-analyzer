@@ -17,7 +17,7 @@ function refresh() {
   MatchPicker.render(Matches.list(), Matches.currentId());
   refreshVideoList();
   Court.drawDots(shown, Rules.score);
-  RecordList.render(shown, playing ? playing.id : null);
+  RecordList.render(shown, playing ? playing.id : null, emptyText());
   // 集計を「全試合」で見ていても、一覧に出せるのは今の試合の記録だけ
   RecordFilter.render(shown.length, StatsView.scope() === 'all' ? '※この試合の分だけ表示' : '', Playlist.isPlaying());
   refreshStats();
@@ -33,6 +33,8 @@ function refresh() {
 // 前の試合を開く：動画をまだ選んでいないときに、続きに選ぶ動画と、前に記録した試合の一覧を出す
 function syncPast() {
   PastMatches.render({ history: Matches.history(), currentId: Matches.currentId(), hasVideo: Player.hasVideo() });
+  // 試合を開いているときだけ［試合の一覧にもどる］を出す
+  document.getElementById('backToListBtn').hidden = !Matches.currentId();
 }
 
 // 「記録をおわる」：今の試合に記録が1件以上あるときだけ出す
@@ -113,7 +115,14 @@ function playRecord(record) {
 function refreshStats() {
   const records = StatsView.scope() === 'all' ? Matches.allRecords() : Matches.records();
   const summary = Stats.summarize(records, { scoreOf: Rules.score, zoneOf: Rules.zone });
-  StatsView.render(summary, Weakness.find(summary));
+  StatsView.render(summary, Weakness.find(summary), emptyText());
+}
+
+// 記録一覧・集計が空のときの文。起動直後（試合を選んでいない）なら、前の試合の一覧から選べることを書く
+function emptyText() {
+  return !Matches.currentId() && Matches.list().length > 0
+    ? '上の「前に記録した試合」から試合を選ぶと、ここに記録が出ます'
+    : 'まだ記録はありません';
 }
 
 // この試合の動画の一覧（再生中・選択中・未選択の表示があるので、動画が切り替わったときも描き直す）
@@ -249,6 +258,21 @@ MatchPicker.init((id) => {
   syncClips();
   refresh();
 });
+
+// 試合の一覧にもどる：動画を閉じて、どの試合も選んでいない状態（起動したときと同じ）にする
+//   スマホでは、ほかのアプリから戻ってもページが読み込み直されず、前の試合が開いたままのことがあるため
+document.getElementById('backToListBtn').onclick = () => {
+  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、試合の一覧にもどりますか？')) return;
+  RecordDialog.discard();
+  Playlist.stop();
+  if (FocusMode.isOn()) FocusMode.exit();
+  saved(Matches.select(null));
+  StepGuide.skipVideoStep(); // 結果を見たくてもどったので、「動画を選ぶ」の案内はかぶせない
+  syncClips(); // 今の試合の動画がなくなるので、動画も閉じる
+  FinishView.hideDone();
+  refresh();
+  PastMatches.reveal();
+};
 
 // コート図の向き（縦／横、自分をどちら側に置くか）
 const courtView = CourtView.init({
@@ -515,6 +539,14 @@ StepGuide.init((button) => {
 // 「次から案内を出さない」を選んだあとでも、ここからまた出せる
 document.getElementById('showGuideBtn').hidden = !StepGuide.isOff();
 document.getElementById('showGuideBtn').onclick = () => StepGuide.turnOn();
+
+// しばらくほかのアプリを使ってから戻ってきたら、起動したときと同じ状態（試合を選んでいない）からやり直す
+//   入力途中の記録や、ラリーを探している最中は、消えないようにやり直さない
+ResumeReset.init({
+  minutes: Settings.resumeResetMinutes,
+  canReset: () => !RecordDialog.hasDraft() && !FrameScan.isRunning() && !PrepView.isOpen(),
+  onReset: () => location.reload(),
+});
 
 // 前の試合を開く（pastMatches.js）
 PastMatches.init({

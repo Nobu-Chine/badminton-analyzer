@@ -77,11 +77,11 @@ const StatsView = (() => {
     return wrap;
   }
 
-  // summary：Stats.summarize の結果 / weakness：Weakness.find の結果
-  function render(summary, weakness) {
+  // summary：Stats.summarize の結果 / weakness：Weakness.find の結果 / emptyText：記録がないときに出す文
+  function render(summary, weakness, emptyText = 'まだ記録はありません') {
     box.innerHTML = '';
     if (summary.total === 0) {
-      box.appendChild(el('p', 'empty', 'まだ記録はありません'));
+      box.appendChild(el('p', 'empty', emptyText));
       return;
     }
     box.appendChild(renderWeakness(weakness));
