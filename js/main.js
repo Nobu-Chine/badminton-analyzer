@@ -559,6 +559,20 @@ PastMatches.init({
   },
   onChoose: () => document.getElementById('fileInput').click(),
   onRename: (id, name) => RenameView.open(id, name),
+  // 試合を消す。確認は出さず、間違えたら［元に戻す］で戻せるようにする（undoBar.js）
+  onDelete(id, name) {
+    Playlist.stop();
+    const { ok, removed } = Matches.removeMatch(id);
+    saved(ok);
+    if (!removed) return;
+    if (removed.wasCurrent) syncClips();
+    refresh();
+    UndoBar.show('「' + name + '」を削除しました', () => {
+      saved(Matches.restoreMatch(removed));
+      if (removed.wasCurrent) syncClips();
+      refresh();
+    });
+  },
   onStats() {
     Tabs.select('stats');
     document.querySelector('.list-card').scrollIntoView({ block: 'start' });

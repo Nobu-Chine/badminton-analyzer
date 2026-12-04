@@ -243,6 +243,25 @@ const Matches = (() => {
       return save();
     },
 
+    // 試合を消す（前の試合の一覧の［削除］）。今開いている試合なら、どの試合も選んでいない状態にする
+    // 戻り値：{ ok: 保存できたか, removed: restoreMatch に渡すと元に戻せるもの（なければ null） }
+    removeMatch(id) {
+      const index = data.matches.findIndex((m) => m.id === id);
+      if (index < 0) return { ok: true, removed: null };
+      const [match] = data.matches.splice(index, 1);
+      const wasCurrent = data.currentId === id;
+      if (wasCurrent) data.currentId = null;
+      return { ok: save(), removed: { match, index, wasCurrent } };
+    },
+
+    // 消した試合を元の場所に戻す（［元に戻す］）。開いていた試合なら、また開く
+    restoreMatch(removed) {
+      if (!removed || data.matches.some((m) => m.id === removed.match.id)) return save();
+      data.matches.splice(Math.min(removed.index, data.matches.length), 0, removed.match);
+      if (removed.wasCurrent) data.currentId = removed.match.id;
+      return save();
+    },
+
     // 今の試合の、前の試合の一覧に出す画像を自分で決める（thumb：画像の文字列）
     setCover(thumb) {
       const m = current();

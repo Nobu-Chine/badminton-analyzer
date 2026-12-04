@@ -45,6 +45,8 @@ const Settings = {
   // 前の試合の一覧に出す、動画の小さな画像（thumbnail.js）。この端末に保存するので小さくする（1枚数KB）
   //   atSeconds：この秒数より後のコマで撮る（始まりの真っ黒なコマを避けるため）
   thumbnail: { longSide: 160, quality: 0.6, atSeconds: 0.5 },
+  // 前の試合を［削除］したあと、［元に戻す］を出しておく秒数（undoBar.js）
+  undoSeconds: 8,
 
   // ラリーの印（rallyNav.js）
   // 画面に出すか。false の間は「前のラリー／＋ ラリー開始／次のラリー」「ラリーを自動で見つける」「印の一覧」と
