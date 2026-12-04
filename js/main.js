@@ -449,6 +449,20 @@ document.getElementById('playBtn').addEventListener('click', () => {
   if (!FocusMode.isOn() && !Player.isInView()) Player.reveal();
 });
 
+// 動画の最後まで来たら知らせる（endNotice.js）。気づかずに ▶ を押して、また最初から見てしまわないように
+//   「順に再生」の途中は、次の場面へ自動で移るので出さない。再生したり位置を動かしたりしたら消す
+EndNotice.init({
+  onNext: () => document.getElementById('nextClipBtn').click(),
+  onFinish: () => document.getElementById('finishBtn').click(),
+});
+const videoEl = document.getElementById('video');
+videoEl.addEventListener('ended', () => {
+  if (Playlist.isPlaying()) return;
+  const next = document.getElementById('nextClipBtn');
+  EndNotice.show({ hasNext: !document.getElementById('clipNav').hidden && !next.disabled, count: Matches.records().length });
+});
+['play', 'seeking', 'emptied'].forEach((t) => videoEl.addEventListener(t, EndNotice.hide));
+
 Court.init((x, y) => {
   if (!Player.hasVideo()) { alert('先に動画を選んでください'); return; }
   // 再生中にタップしたら、その場で止めて記録する（「止めてから」と覚えておかなくていいように）

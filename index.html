@@ -52,6 +52,15 @@
     <!-- iPhone などの標準の操作（10秒送りのアイコンが重なって出る）は使わず、アプリの操作だけにする。
          動画をタップすると再生・停止。全画面もアプリの操作ボタンのまま（focusMode.js） -->
     <video id="video" playsinline></video>
+    <!-- 動画の最後まで来たときの知らせ（endNotice.js）。全画面でも見えるよう画面の上に固定して出す -->
+    <div class="end-notice" id="endNotice" role="status" hidden>
+      <p class="end-notice-text" id="endNoticeText"></p>
+      <p class="end-notice-sub" id="endNoticeSub"></p>
+      <div class="end-notice-actions">
+        <button type="button" class="end-notice-main" id="endNoticeMain"></button>
+        <button type="button" class="end-notice-close" id="endNoticeClose">閉じる</button>
+      </div>
+    </div>
     <!-- 全画面モード（focusMode.js）のときだけ右上に出る -->
     <button class="focus-exit" id="focusExitBtn">✕ 全画面をやめる</button>
     <div class="video-bar" id="videoBar" hidden>
@@ -353,6 +362,7 @@
 <script src="js/player.js"></script>
 <script src="js/holdRepeat.js"></script>
 <script src="js/focusMode.js"></script>
+<script src="js/endNotice.js"></script>
 <script src="js/playbackTools.js"></script>
 <script src="js/court.js"></script>
 <script src="js/courtView.js"></script>

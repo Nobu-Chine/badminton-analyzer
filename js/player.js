@@ -75,8 +75,11 @@ const Player = (() => {
     document.getElementById('fwdBtn').onclick = () => skip(sec);
 
     // ボタンの表示と時間表示を動画の状態に合わせる
-    video.addEventListener('play', () => { playBtn.textContent = '⏸ 停止'; });
-    video.addEventListener('pause', () => { playBtn.textContent = '▶ 再生'; });
+    //   最後まで行ったら、押すと最初から流れることが分かるように「↺ 最初から」にする（気づかずにもう一度見てしまわないように）
+    const showPlayLabel = () => {
+      playBtn.textContent = !video.paused ? '⏸ 停止' : video.ended ? '↺ 最初から' : '▶ 再生';
+    };
+    ['play', 'pause', 'ended', 'seeked', 'emptied'].forEach((type) => video.addEventListener(type, showPlayLabel));
     video.addEventListener('timeupdate', showTime);
     video.addEventListener('loadedmetadata', showTime);
     // 動画を切り替えると速さが 1倍 に戻るブラウザがあるので、選んだ速さに合わせ直す
