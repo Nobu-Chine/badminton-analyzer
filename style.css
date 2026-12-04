@@ -166,6 +166,8 @@ video { width: 100%; margin-top: 12px; background: #000; border-radius: 8px; dis
 .focus-exit { display: none; }
 body.focus-mode { overflow: hidden; }
 body.focus-mode::after { content: ''; position: fixed; inset: 0; background: #000; z-index: 39; }
+/* PC はコート図の列を sticky にしていて、中の操作ボタンが黒い幕の下に隠れるので、全画面のあいだは外す */
+body.focus-mode .court-card { position: static; overflow: visible; }
 body.focus-mode video { position: fixed; left: 0; top: 0; z-index: 40; width: 100%; margin: 0; border-radius: 0;
   height: calc(100dvh - var(--dock-h) - env(safe-area-inset-bottom)); object-fit: contain; }
 body.focus-mode .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
