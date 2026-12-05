@@ -30,9 +30,15 @@ function refresh() {
   syncPast();
 }
 
+// 記録をおわって閉じた動画：{ matchId, key }。［続きを記録する］で選び直さずに開くため（なければ null）
+let closedAfterFinish = null;
+function canResume() {
+  return !!closedAfterFinish && closedAfterFinish.matchId === Matches.currentId() && Clips.has(closedAfterFinish.key);
+}
+
 // 前の試合を開く：動画をまだ選んでいないときに、続きに選ぶ動画と、前に記録した試合の一覧を出す
 function syncPast() {
-  PastMatches.render({ history: Matches.history(), currentId: Matches.currentId(), hasVideo: Player.hasVideo() });
+  PastMatches.render({ history: Matches.history(), currentId: Matches.currentId(), hasVideo: Player.hasVideo(), canResume: canResume() });
   // 試合を開いているときだけ［試合の一覧にもどる］を出す
   document.getElementById('backToListBtn').hidden = !Matches.currentId();
 }
@@ -573,6 +579,15 @@ PastMatches.init({
   },
   onChoose: () => document.getElementById('fileInput').click(),
   onRename: (id, name) => RenameView.open(id, name),
+  // 記録をおわって閉じた動画を、また開く
+  onResume() {
+    if (!canResume()) return;
+    const { key } = closedAfterFinish;
+    closedAfterFinish = null;
+    syncClips(key);
+    refresh();
+    Player.reveal();
+  },
   // 試合を消す。確認は出さず、間違えたら［元に戻す］で戻せるようにする（undoBar.js）
   onDelete(id, name) {
     Playlist.stop();
@@ -641,6 +656,14 @@ FinishView.init({
   onSave(name) {
     saved(Matches.rename(name));
     Playlist.stop();
+    // 動画を閉じる：そのまま ▶ を押して、おわった試合に記録を足してしまわないように
+    //   続きを記録するときは、前の試合の所の［続きを記録する］で選び直さずに開ける
+    const key = Clips.currentKey();
+    if (key) {
+      closedAfterFinish = { matchId: Matches.currentId(), key };
+      StepGuide.skipVideoStep(); // 結果を見るために閉じたので、「動画を選ぶ」の案内はかぶせない
+      Clips.close();
+    }
     Tabs.select('stats');
     refresh();
     FinishView.showDone(name);

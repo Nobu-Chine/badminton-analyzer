@@ -49,7 +49,7 @@ const FinishView = (() => {
 
   // 保存したあとの知らせ（集計の上に出す）。次に記録したり動画を替えたりしたら消す
   function showDone(name) {
-    done.textContent = '「' + name + '」を保存しました。集計で、いちばん多い失点の傾向を見てみましょう';
+    done.textContent = '「' + name + '」を保存しました。集計で、いちばん多い失点の傾向を見てみましょう（続きを記録するときは、上の［続きを記録する］から）';
     done.hidden = false;
   }
   function hideDone() { done.hidden = true; }

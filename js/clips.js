@@ -82,6 +82,12 @@ const Clips = (() => {
     moveTo(i);
   }
 
+  // 動画を閉じる（読み込んだファイルは覚えたまま。setOrder でまた開ける）
+  //   記録をおわったあと、そのまま再生して記録を足してしまわないように
+  function close() {
+    if (index >= 0) moveTo(-1);
+  }
+
   // その動画に切り替える。読み込まれていなければ false
   function show(key) {
     const i = order.indexOf(key);
@@ -94,6 +100,7 @@ const Clips = (() => {
     init,
     setOrder,
     show,
+    close,
     // 読み込み済みの一覧から外す（試合から外した動画用）
     forget: (key) => files.delete(key),
     has: (key) => files.has(key),
