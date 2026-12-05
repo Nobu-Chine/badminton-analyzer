@@ -19,8 +19,15 @@ const FinishView = (() => {
 
   // onSave(name)：［保存しておわる］を押したとき
   // onCover()：［今の場面を一覧の画像にする］を押したとき。決めた画像を返す（取れなければ null）
-  function init({ onSave: save, onCover }) {
+  // 保存したあとのポップアップ：onStats()［集計を見る］/ onResume()［続きを記録する］/ onHome()［ホームにもどる］
+  function init({ onSave: save, onCover, onStats, onResume, onHome }) {
     onSave = save;
+    const finished = $('finishedDialog');
+    [['finishedStatsBtn', onStats], ['finishedResumeBtn', onResume], ['finishedHomeBtn', onHome]].forEach(([id, fn]) => {
+      $(id).onclick = () => { finished.close(); fn(); };
+    });
+    // Esc などで閉じたときは［集計を見る］と同じにする（保存したあと、いちばん見たいのは集計なので）
+    finished.addEventListener('cancel', (e) => { e.preventDefault(); finished.close(); onStats(); });
     $('finishCoverBtn').onclick = () => {
       const thumb = onCover();
       if (thumb) showCover(thumb);
@@ -47,12 +54,20 @@ const FinishView = (() => {
     dlg.showModal();
   }
 
+  // 保存したあとのポップアップ：次にすること（集計を見る／続きを記録する／ホームにもどる）を選んでもらう
+  //   canResume：動画を選び直さずに続きを記録できるか（できなければ［続きを記録する］は出さない）
+  function showFinished(name, total, canResume) {
+    $('finishedText').textContent = '「' + name + '」を保存しました（記録 ' + total + '点）。次にすることを選んでください';
+    $('finishedResumeBtn').hidden = !canResume;
+    $('finishedDialog').showModal();
+  }
+
   // 保存したあとの知らせ（集計の上に出す）。次に記録したり動画を替えたりしたら消す
   function showDone(name) {
-    done.textContent = '「' + name + '」を保存しました。集計で、いちばん多い失点の傾向を見てみましょう';
+    done.textContent = '「' + name + '」を保存しました。集計で、いちばん多い失点の傾向を見てみましょう（続きを記録するときは、上の［続きを記録する］から）';
     done.hidden = false;
   }
   function hideDone() { done.hidden = true; }
 
-  return { init, open, showDone, hideDone };
+  return { init, open, showFinished, showDone, hideDone };
 })();

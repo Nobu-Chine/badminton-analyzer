@@ -7,7 +7,12 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>🏸 バドミントン ミス記録（シングルス用・試作版）</h1></header>
+<header>
+  <h1>🏸 バドミントン ミス記録（シングルス用・試作版）</h1>
+  <!-- ホーム（起動したときと同じ、どの試合も選んでいない状態＝前の試合の一覧）にもどる。試合を開いているときだけ出す。
+       どの画面でも同じ場所（いちばん上）に置いて、ホームがどこか分かるようにする -->
+  <button type="button" class="home-btn" id="backToListBtn" hidden>🏠 ホーム</button>
+</header>
 <div id="storageWarn">この開き方では記録が保存されません（閉じると消えます）。<br>
   <a href="https://badminton-analyzer-delta.vercel.app">公開版のページ</a>で開いてください。</div>
 
@@ -27,8 +32,6 @@
     <span id="fileName"></span>
     <!-- 試合の切り替え。動画を選ぶと、その動画の試合に自動で切り替わる -->
     <label class="match-row">試合：<select id="matchSelect"></select></label>
-    <!-- 試合を開いているときだけ出す。押すと動画を閉じて、どの試合も選んでいない状態（前の試合の一覧）にもどる -->
-    <button class="link-btn back-to-list" id="backToListBtn" hidden>← 試合の一覧にもどる</button>
     <label class="add-video" id="addVideoLabel">＋ 続きの動画を足す<input type="file" id="addVideoInput" accept="video/*" multiple></label>
     <!-- この試合の動画の一覧（「削除」で試合から外せる） -->
     <details class="video-list" id="videoList" hidden>
@@ -269,6 +272,17 @@
   </div>
   <div class="step-foot">
     <button class="link-btn" id="finishBackBtn">記録にもどる</button>
+  </div>
+</dialog>
+
+<!-- 保存したあと：次にすることを選ぶ（finishView.js）。動画はもう閉じてある -->
+<dialog class="step-guide" id="finishedDialog">
+  <div class="step-head">記録をおわりました</div>
+  <p class="step-text" id="finishedText"></p>
+  <div class="finished-buttons">
+    <button type="button" class="main" id="finishedStatsBtn">集計を見る</button>
+    <button type="button" id="finishedResumeBtn">続きを記録する（動画を開く）</button>
+    <button type="button" id="finishedHomeBtn">🏠 ホームにもどる（試合の一覧）</button>
   </div>
 </dialog>
 

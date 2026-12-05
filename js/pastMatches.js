@@ -42,12 +42,14 @@ const PastMatches = (() => {
 
   // onOpen(id)：一覧の試合を押したとき / onChoose()：［動画を選ぶ］を押したとき / onStats()：［集計を見る］を押したとき
   // onRename(id, name)：［名前を変える］を押したとき / onDelete(id, name)：［削除］を押したとき
+  // onResume()：［続きを記録する］を押したとき（記録をおわって閉じた動画をまた開く）
   function init(h) {
     handlers = h;
   }
 
   // history：Matches.history() / currentId：今の試合 / hasVideo：動画を再生できる状態か
-  function render({ history, currentId, hasVideo }) {
+  // canResume：今の試合の動画を選び直さずに開けるか（記録をおわって閉じただけのとき）
+  function render({ history, currentId, hasVideo, canResume }) {
     box.innerHTML = '';
     const shown = history.filter((m) => m.count > 0 || m.videos.length > 0);
     box.hidden = hasVideo || shown.length === 0;
@@ -55,7 +57,19 @@ const PastMatches = (() => {
 
     // ①今の試合の続き：選ぶ動画を見せる
     const cur = shown.find((m) => m.id === currentId);
-    if (cur && cur.videos.length > 0) {
+    // 記録をおわって動画を閉じただけなら、選び直さずに［続きを記録する］で開ける
+    if (cur && canResume) {
+      const need = el('div', 'pm-need');
+      need.appendChild(el('div', 'pm-title', '「' + cur.name + '」の記録をおわりました'));
+      need.appendChild(el('p', 'pm-note', 'そのまま記録を足さないよう、動画を閉じました'));
+      const actions = el('div', 'pm-actions');
+      const resume = el('button', 'pm-main', '続きを記録する（動画を開く）');
+      resume.type = 'button';
+      resume.onclick = () => handlers.onResume();
+      actions.appendChild(resume);
+      need.appendChild(actions);
+      box.appendChild(need);
+    } else if (cur && cur.videos.length > 0) {
       const need = el('div', 'pm-need');
       need.appendChild(el('div', 'pm-title', '「' + cur.name + '」の続きを記録する'));
       need.appendChild(el('p', 'pm-note', cur.videos.length > 1
@@ -85,7 +99,8 @@ const PastMatches = (() => {
       box.appendChild(need);
     }
 
-    // ②前に記録した試合
+    // ②前に記録した試合。どの試合も開いていないとき（ホーム）は、ここがホームだと分かるようにする
+    if (!currentId) box.appendChild(el('div', 'pm-home', '🏠 ホーム'));
     box.appendChild(el('div', 'pm-title', '前に記録した試合'));
     const list = el('ul', 'pm-list');
     shown.forEach((m) => {
