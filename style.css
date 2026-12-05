@@ -102,9 +102,8 @@ main {
 .match-row select { flex: 1; min-width: 0; padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
 video { width: 100%; margin-top: 12px; background: #000; border-radius: 8px; display: none; cursor: pointer; }
 /* 動画のすぐ下：再生位置のバーと全画面ボタン（標準の操作の代わり） */
-.video-bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.video-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .video-bar[hidden] { display: none; }
-.video-bar input { flex: 1; min-width: 0; }
 .video-bar button { padding: 6px 10px; border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; }
 .placeholder { margin-top: 12px; padding: 40px 12px; text-align: center; color: #888; border: 2px dashed #ccc; border-radius: 8px; }
 /* 両面コートは縦に長いので、画面の高さに収まるように制限する */
@@ -197,7 +196,11 @@ body.focus-mode .focus-exit { display: block; position: fixed; top: calc(8px + e
 .end-notice-main { padding: 12px; border: none; border-radius: 10px; background: #1f6f4a; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
 .end-notice-main[hidden] { display: none; }
 .end-notice-close { padding: 8px; border: 1px solid #ccc; border-radius: 10px; background: #fff; color: #333; font-size: 14px; cursor: pointer; }
-.now { text-align: center; font-size: 13px; color: #666; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
+/* 下の再生の列の、今の時間／動画の長さ（と1コマ送りのあとの細かい時間） */
+.dock-time { display: flex; justify-content: center; gap: 10px; min-height: 1.4em; margin-top: 2px;
+  font-size: 12px; color: #555; font-variant-numeric: tabular-nums; }
+.dock-time .fine-note { min-height: 0; margin: 0; }
+body.focus-mode .dock-time { color: #ccc; }
 /* 細かく確認するための操作 */
 .fine-tools { margin: 0 0 10px; padding: 8px; background: #f6f8f7; border-radius: 10px; }
 .rate-row { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
@@ -205,6 +208,7 @@ body.focus-mode .focus-exit { display: block; position: fixed; top: calc(8px + e
   color: #1f6f4a; font-size: 14px; cursor: pointer; }
 .fine-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .fine-row input { flex: 1; min-width: 0; }
+.fine-row input[hidden] { display: none; }
 /* 1コマ送りはよく連打するので、再生の列と同じくらい大きくして押しやすくする */
 .fine-row button { min-width: 96px; padding: 12px 14px; border: 1px solid #cfd8d3; border-radius: 10px; background: #fff;
   color: #1f6f4a; font-size: 15px; font-weight: bold; white-space: nowrap; cursor: pointer; }

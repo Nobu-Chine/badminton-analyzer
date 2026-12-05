@@ -66,8 +66,8 @@
     </div>
     <!-- 全画面モード（focusMode.js）のときだけ右上に出る -->
     <button class="focus-exit" id="focusExitBtn">✕ 全画面をやめる</button>
+    <!-- 動画全体の再生位置のバーは、全画面でも見えるよう下の再生の列（dock）に置いている -->
     <div class="video-bar" id="videoBar" hidden>
-      <input type="range" id="videoSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置">
       <button id="fullscreenBtn">⛶ 全画面</button>
     </div>
     <!-- 今流れている場面の記録にメモがあれば出す（sceneMemo.js） -->
@@ -118,15 +118,17 @@
         <button id="recordHereBtn">ここで記録 ↓</button>
         <button id="fwdBtn">3秒 ▶</button>
       </div>
-      <!-- 1コマ送りと、前後数秒だけ動かすバー（playbackTools.js） -->
+      <!-- 1コマ送りと、動画全体の再生位置のバー（player.js）。
+           前後数秒だけ動かす細かいバー（playbackTools.js）は settings.js の showFineSeek で出す（今は隠している） -->
       <div class="fine-row">
         <button id="framePrevBtn" aria-label="1コマ戻る">◀ 1コマ</button>
-        <input type="range" id="fineSeek" aria-label="今の位置の前後を細かく動かす">
+        <input type="range" id="videoSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置">
+        <input type="range" id="fineSeek" aria-label="今の位置の前後を細かく動かす" hidden>
         <button id="frameNextBtn" aria-label="1コマ進む">1コマ ▶</button>
       </div>
-      <div class="fine-note" id="fineNote"></div>
+      <!-- 今の時間／動画の長さ。1コマ送りのあとは、横に細かい時間も出す -->
+      <div class="dock-time"><span id="nowTime">0:00 / 0:00</span><span class="fine-note" id="fineNote"></span></div>
     </div>
-    <div class="now" id="nowTime">0:00</div>
     <!-- 速さ（playbackTools.js）。あまり切り替えないので固定しない -->
     <div class="fine-tools">
       <div class="rate-row" id="rateRow"><span>速さ</span></div>

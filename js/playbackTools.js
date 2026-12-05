@@ -1,4 +1,4 @@
-// 細かく確認するための再生操作：速さの切り替え、今の位置の前後だけを動かすバー、1コマ送り。
+// 細かく確認するための再生操作：速さの切り替え、今の位置の前後だけを動かすバー（今は隠している）、1コマ送り。
 // 数字（速さの選択肢・バーの幅・1コマの秒数）は settings.js、動画への命令は Player に任せる。
 const PlaybackTools = (() => {
   const rateRow = document.getElementById('rateRow');
@@ -43,6 +43,10 @@ const PlaybackTools = (() => {
 
   function init() {
     renderRates(Settings.playbackRates[0]);
+
+    // 列の真ん中には、細かいバーか動画全体のバーのどちらか1本だけを出す（settings.js の showFineSeek）
+    fine.hidden = !Settings.showFineSeek;
+    document.getElementById('videoSeek').hidden = Settings.showFineSeek;
 
     fine.min = -range;
     fine.max = range;
