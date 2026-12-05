@@ -532,8 +532,15 @@ RecordDialog.init({
   },
   // 記録の「やめる」：全画面には戻らない（ここで抜けられるように）
   onCancel: () => { backToFocus = false; LandingMark.hide(); },
-  // 「記録の続きに戻る」：全画面で見直していたら、「ここで記録」と同じく全画面を抜けて記録画面を出し、保存したら全画面に戻る
-  onResume: () => { if (FocusMode.isOn()) { FocusMode.exit(); backToFocus = true; } },
+  // 「記録の続きに戻る」：見直しでどこまで動かしていても、記録しようとした時点に動画を戻す（保存したら、そこから続きを流す）
+  //   全画面で見直していたら、「ここで記録」と同じく全画面を抜けて記録画面を出し、保存したら全画面に戻る
+  onResume(draft) {
+    Playlist.stop();
+    Player.pause();
+    if (draft.videoKey && draft.videoKey !== Clips.currentKey()) Clips.show(draft.videoKey);
+    Player.seekTo(draft.time);
+    if (FocusMode.isOn()) { FocusMode.exit(); backToFocus = true; }
+  },
   // 「動画を見直す」：入力は残したまま、動画が見える所まで動かす
   //   直している記録なら、その場面を流して確認できるようにする
   onReview(draft) {
