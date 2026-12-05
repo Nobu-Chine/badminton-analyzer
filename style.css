@@ -450,6 +450,7 @@ body.prep-open { overflow: hidden; }
 .prep-done { display: block; width: 100%; margin-top: 8px; padding: 12px; border: none; border-radius: 10px;
   background: #1f6f4a; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
 .prep-done:disabled { background: #bbb; cursor: default; }
+.prep-done[hidden] { display: none; }
 /* 角が見えないとき、交わる点を選ぶ図（calibPicker.js）。画面の右上に浮かべる */
 .picker-box { position: fixed; top: 8px; right: 8px; z-index: 60; width: 48%; max-width: 300px; padding: 6px; border-radius: 10px;
   touch-action: manipulation; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(0,0,0,.3); text-align: center; }
