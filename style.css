@@ -166,6 +166,12 @@ video { width: 100%; margin-top: 12px; background: #000; border-radius: 8px; dis
   /* 固定した部分の分だけ、ページの下に余白をあけて最後まで見えるようにする */
   body { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom)); }
 }
+/* 動画を開いていないとき（body.no-video、main.js）：再生ボタンの列・コート図などは出さず、一行の案内だけにする */
+.no-video-note { display: none; margin: 0; padding: 16px 8px; text-align: center; font-size: 14px; color: #666; }
+body.no-video .no-video-note { display: block; }
+body.no-video .court-card > :not(.no-video-note) { display: none !important; } /* #court などの個別の指定より優先する */
+/* 画面の下に固定するボタンの列がないので、その分の余白もいらない */
+@media (max-width: 899px) { body.no-video { padding-bottom: 0; } }
 /* 全画面モード（focusMode.js）：動画を画面の上いっぱいに、操作ボタンを下に固定して、ほかは黒で隠す */
 .focus-exit { display: none; }
 body.focus-mode { overflow: hidden; }

@@ -28,6 +28,13 @@ function refresh() {
   syncPrep();
   syncFinish();
   syncPast();
+  syncRecordArea();
+}
+
+// 動画を開いていないとき（ホーム・動画なしで集計を見ているとき）は、再生ボタンの列とコート図を出さない
+//   再生・記録は、試合の動画を開いてからにする（押せそうに見えて押すと「先に動画を選んでください」になるのを避ける）
+function syncRecordArea() {
+  document.body.classList.toggle('no-video', !Player.hasVideo());
 }
 
 // 記録をおわって閉じた動画：{ matchId, key }。［続きを記録する］で選び直さずに開くため（なければ null）
@@ -184,10 +191,11 @@ Clips.init({
     FinishView.hideDone();
     LandingMark.hide();
     VideoTap.stop(); // 別の動画に切り替えたら、落ちた所のタップを待つのはやめる
-    if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); syncPast(); return; }
+    if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); syncPast(); syncRecordArea(); return; }
     // この試合の動画がまだ選ばれていないときは、どの動画を選べばいいかを前の試合の所に出す（pastMatches.js）
     Player.clear();
     syncPast();
+    syncRecordArea();
   },
 });
 
