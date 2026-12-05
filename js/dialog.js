@@ -82,7 +82,8 @@ const RecordDialog = (() => {
   // missingItems(draft)：足りない項目名の配列を返す / inactiveKeys(draft)：今は使わない項目の配列を返す
   // choicesFor(key, draft)：今の場面で出す選択肢 / invalidKeys(draft)：選んだ値が今の選択肢にない項目
   // onCancel()：「やめる」で記録をやめたとき
-  function init({ onSave, onReview, onCancel, missingItems, inactiveKeys, choicesFor, invalidKeys }) {
+  // onResume()：見直しのあと「記録の続きに戻る」を押したとき（記録画面を開く前に呼ぶ。全画面を抜けるため）
+  function init({ onSave, onReview, onCancel, onResume, missingItems, inactiveKeys, choicesFor, invalidKeys }) {
     rules = { missingItems, inactiveKeys, choicesFor, invalidKeys };
     document.getElementById('cancelBtn').onclick = () => { dialog.close(); discard(); if (onCancel) onCancel(); };
     // 入力を残したまま閉じて、動画を見直せるようにする
@@ -92,7 +93,7 @@ const RecordDialog = (() => {
       resumeBar.hidden = false;
       onReview(draft);
     };
-    resumeBtn.onclick = show;
+    resumeBtn.onclick = () => { if (onResume) onResume(); show(); };
     // メモは書くたびに入力中の記録へ入れる（見直しで閉じても残る）
     memoInput.addEventListener('input', () => { if (draft) draft.memo = memoInput.value; });
     document.getElementById('resumeDiscardBtn').onclick = () => {

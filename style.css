@@ -420,6 +420,8 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
 @media (max-width: 899px) {
   .resume-bar { bottom: calc(var(--dock-h) + env(safe-area-inset-bottom)); }
 }
+/* 全画面（z-index 39〜42）で見直しているときも、黒い幕より手前、下に固定した操作ボタンのすぐ上に出す（PC も） */
+body.focus-mode .resume-bar { z-index: 43; bottom: calc(var(--dock-h) + env(safe-area-inset-bottom) + 8px); }
 
 /* ===== 記録の準備（prepView.js） ===== */
 /* 動画の下の「動画の上で記録する準備をする」 */
