@@ -126,10 +126,12 @@ const Player = (() => {
     currentTime: () => video.currentTime,
     sourceUrl: () => (hasVideo() ? video.src : null), // 今の動画のURL（別の場所で同じ動画を読むため）
     duration: () => video.duration || 0,
-    // 指定の時間へ移動する（動画の長さの範囲におさめる）
+    // 指定の時間へ移動する（動画の長さの範囲におさめる）。動画を切り替えた直後は、長さが読めてから移動する
     seekTo(time) {
       if (!hasVideo()) return;
-      video.currentTime = Math.min(Math.max(0, time), video.duration || 0);
+      const go = () => { video.currentTime = Math.min(Math.max(0, time), video.duration || 0); };
+      if (video.readyState >= 1) go();
+      else video.addEventListener('loadedmetadata', go, { once: true });
     },
     // 再生の速さ。動画を切り替えても同じ速さのままにする（defaultPlaybackRate）
     setRate(rate) {
