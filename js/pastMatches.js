@@ -99,7 +99,8 @@ const PastMatches = (() => {
       box.appendChild(need);
     }
 
-    // ②前に記録した試合
+    // ②前に記録した試合。どの試合も開いていないとき（ホーム）は、ここがホームだと分かるようにする
+    if (!currentId) box.appendChild(el('div', 'pm-home', '🏠 ホーム'));
     box.appendChild(el('div', 'pm-title', '前に記録した試合'));
     const list = el('ul', 'pm-list');
     shown.forEach((m) => {

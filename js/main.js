@@ -35,11 +35,20 @@ let closedAfterFinish = null;
 function canResume() {
   return !!closedAfterFinish && closedAfterFinish.matchId === Matches.currentId() && Clips.has(closedAfterFinish.key);
 }
+// 記録をおわって閉じた動画を、また開く（［続きを記録する］）
+function resumeRecording() {
+  if (!canResume()) return;
+  const { key } = closedAfterFinish;
+  closedAfterFinish = null;
+  syncClips(key);
+  refresh();
+  Player.reveal();
+}
 
 // 前の試合を開く：動画をまだ選んでいないときに、続きに選ぶ動画と、前に記録した試合の一覧を出す
 function syncPast() {
   PastMatches.render({ history: Matches.history(), currentId: Matches.currentId(), hasVideo: Player.hasVideo(), canResume: canResume() });
-  // 試合を開いているときだけ［試合の一覧にもどる］を出す
+  // 試合を開いているときだけ［🏠 ホーム］を出す
   document.getElementById('backToListBtn').hidden = !Matches.currentId();
 }
 
@@ -265,10 +274,10 @@ MatchPicker.init((id) => {
   refresh();
 });
 
-// 試合の一覧にもどる：動画を閉じて、どの試合も選んでいない状態（起動したときと同じ）にする
+// ホームにもどる：動画を閉じて、どの試合も選んでいない状態（起動したときと同じ。前の試合の一覧）にする
 //   スマホでは、ほかのアプリから戻ってもページが読み込み直されず、前の試合が開いたままのことがあるため
-document.getElementById('backToListBtn').onclick = () => {
-  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、試合の一覧にもどりますか？')) return;
+function goHome() {
+  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、ホームにもどりますか？')) return;
   RecordDialog.discard();
   Playlist.stop();
   if (FocusMode.isOn()) FocusMode.exit();
@@ -277,8 +286,9 @@ document.getElementById('backToListBtn').onclick = () => {
   syncClips(); // 今の試合の動画がなくなるので、動画も閉じる
   FinishView.hideDone();
   refresh();
-  PastMatches.reveal();
-};
+  window.scrollTo(0, 0);
+}
+document.getElementById('backToListBtn').onclick = goHome;
 
 // コート図の向き（縦／横、自分をどちら側に置くか）
 const courtView = CourtView.init({
@@ -580,14 +590,7 @@ PastMatches.init({
   onChoose: () => document.getElementById('fileInput').click(),
   onRename: (id, name) => RenameView.open(id, name),
   // 記録をおわって閉じた動画を、また開く
-  onResume() {
-    if (!canResume()) return;
-    const { key } = closedAfterFinish;
-    closedAfterFinish = null;
-    syncClips(key);
-    refresh();
-    Player.reveal();
-  },
+  onResume: resumeRecording,
   // 試合を消す。確認は出さず、間違えたら［元に戻す］で戻せるようにする（undoBar.js）
   onDelete(id, name) {
     Playlist.stop();
@@ -664,11 +667,17 @@ FinishView.init({
       StepGuide.skipVideoStep(); // 結果を見るために閉じたので、「動画を選ぶ」の案内はかぶせない
       Clips.close();
     }
-    Tabs.select('stats');
     refresh();
-    FinishView.showDone(name);
+    // 次にすることを選んでもらう（集計を見る／続きを記録する／ホームにもどる）
+    FinishView.showFinished(name, Matches.records().length, canResume());
+  },
+  onStats() {
+    Tabs.select('stats');
+    FinishView.showDone(Matches.currentInfo() ? Matches.currentInfo().name : '');
     document.querySelector('.list-card').scrollIntoView({ block: 'start' });
   },
+  onResume: resumeRecording,
+  onHome: goHome,
 });
 
 // 「サンプルで試す」：サンプルの試合に記録とラリーの印がまだなければ入れる（中身は sampleData.js）
