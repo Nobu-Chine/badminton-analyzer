@@ -52,10 +52,18 @@ function syncPast() {
   document.getElementById('backToListBtn').hidden = !Matches.currentId();
 }
 
-// 「記録をおわる」：今の試合に記録が1件以上あるときだけ出す
+// 記録を足した・直した・消した試合の id（［記録をおわる］で保存するまで。なければ null）
+//   開き直しただけ・見ただけの試合では［記録をおわる］を出さないため（PC で、変えていないファイルは保存を聞かれないのと同じ）
+let changedMatchId = null;
+function markChanged() {
+  changedMatchId = Matches.currentId();
+}
+
+// 「記録をおわる」：今の試合の記録を変えたときだけ出す
 function syncFinish() {
-  // 動画がないとき（前の試合を見ているだけのとき）は出さない
-  document.getElementById('finishRow').hidden = Matches.records().length === 0 || !Player.hasVideo();
+  // 動画がないとき（前の試合を見ているだけのとき）や、記録を変えていないときは出さない
+  document.getElementById('finishRow').hidden = Matches.records().length === 0 || !Player.hasVideo() ||
+    changedMatchId !== Matches.currentId();
 }
 
 // 記録の準備のボタン：動画があるときだけ出す。コートの向きが「横」のときは、まだ使えないことを出して押せなくする
@@ -496,12 +504,14 @@ RecordDialog.init({
     // 直した記録（id がある）は上書きするだけ。再生はしない
     if (record.id) {
       saved(Matches.updateRecord(record));
+      markChanged();
       refresh();
       return;
     }
     // どの動画の記録か（コートをタップしたときの動画。open で入れてある）
     record.videoKey = record.videoKey || Clips.currentKey();
     saved(Matches.addRecord(record));
+    markChanged();
     FinishView.hideDone(); // 記録を続けたら「保存しました」は消す
     refresh();
     // 記録したら、動画に戻って次を見る。次のラリーの印があればそこへ飛び、なければ続きを再生する
@@ -547,6 +557,7 @@ RecordList.init({
   onDelete(record) {
     if (!confirm('この記録を削除しますか？')) return;
     saved(Matches.removeRecord(record.id));
+    markChanged();
     refresh();
   },
 });
@@ -658,6 +669,7 @@ FinishView.init({
   },
   onSave(name) {
     saved(Matches.rename(name));
+    changedMatchId = null; // 保存したので、また記録を変えるまで［記録をおわる］は出さない
     Playlist.stop();
     // 動画を閉じる：そのまま ▶ を押して、おわった試合に記録を足してしまわないように
     //   続きを記録するときは、前の試合の所の［続きを記録する］で選び直さずに開ける
