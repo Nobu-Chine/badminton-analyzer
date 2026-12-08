@@ -254,12 +254,18 @@ const Matches = (() => {
       return { ok: save(), removed: { match, index, wasCurrent } };
     },
 
-    // 消した試合を元の場所に戻す（［元に戻す］）。開いていた試合なら、また開く
-    restoreMatch(removed) {
-      if (!removed || data.matches.some((m) => m.id === removed.match.id)) return save();
-      data.matches.splice(Math.min(removed.index, data.matches.length), 0, removed.match);
-      if (removed.wasCurrent) data.currentId = removed.match.id;
-      return save();
+    // ===== 元に戻す（8秒の［元に戻す］と、最近削除した項目から。trash.js） =====
+    // どれも戻り値は { ok: 保存できたか, restored: 戻せたか, reason: 戻せなかった理由（'noMatch' / 'noVideo'） }
+    // select：戻した試合を開くか（消した直後の［元に戻す］は、消す前と同じ状態にするので開く。ホームの一覧から戻すときは開かない）
+
+    // 消した試合を元の場所に戻す。開いていた試合なら、また開く（もう戻っていれば何もしない）
+    restoreMatch(removed, select = true) {
+      if (!removed) return { ok: true, restored: false };
+      if (!data.matches.some((m) => m.id === removed.match.id)) {
+        data.matches.splice(Math.min(removed.index, data.matches.length), 0, removed.match);
+      }
+      if (select && removed.wasCurrent) data.currentId = removed.match.id;
+      return { ok: save(), restored: true };
     },
 
     // 今の試合の、前の試合の一覧に出す画像を自分で決める（thumb：画像の文字列）
@@ -317,12 +323,13 @@ const Matches = (() => {
       return { ok: save(), removed };
     },
 
-    // 外した動画と、その記録を元に戻す（［元に戻す］）。その試合を開いた状態にする
-    restoreVideo(removed) {
-      if (!removed) return save();
+    // 外した動画と、その記録を元に戻す。最後の1本で試合ごと消えていたら、試合も戻す
+    //   試合をあとから別に消していたら戻せない（先に試合を戻してもらう）
+    restoreVideo(removed, select = true) {
+      if (!removed) return { ok: true, restored: false };
       let m = data.matches.find((x) => x.id === removed.matchId);
       if (!m) {
-        if (!removed.match) return save();
+        if (!removed.match) return { ok: true, restored: false, reason: 'noMatch' };
         m = removed.match;
         data.matches.splice(Math.min(removed.matchIndex, data.matches.length), 0, m);
       }
@@ -333,8 +340,23 @@ const Matches = (() => {
       removed.records.filter((r) => !ids.has(r.id)).forEach((r) => m.records.push(r));
       sortRecords(m);
       if (m.autoName) m.name = removed.name;
-      data.currentId = m.id;
-      return save();
+      if (select) data.currentId = m.id;
+      return { ok: save(), restored: true };
+    },
+
+    // 1件の記録を元に戻す。試合や、その記録の動画をあとから消していたら戻せない（先にそちらを戻してもらう）
+    restoreRecord(removed, select = true) {
+      if (!removed) return { ok: true, restored: false };
+      const m = data.matches.find((x) => x.id === removed.matchId);
+      if (!m) return { ok: true, restored: false, reason: 'noMatch' };
+      const r = removed.record;
+      if (r.videoKey && !m.videos.some((v) => v.key === r.videoKey)) return { ok: true, restored: false, reason: 'noVideo' };
+      if (!m.records.some((x) => x.id === r.id)) {
+        m.records.push(r);
+        sortRecords(m);
+      }
+      if (select) data.currentId = m.id;
+      return { ok: save(), restored: true };
     },
 
     // ===== コートチェンジ：自分が画面の左右どちらにいるかを、動画の時間ごとに持つ =====
@@ -476,10 +498,14 @@ const Matches = (() => {
       return save();
     },
 
+    // 今の試合の記録を1件消す。確認は出さず、元に戻せるようにする
+    // 戻り値：{ ok: 保存できたか, removed: restoreRecord に渡すと元に戻せるもの（なければ null） }
     removeRecord(id) {
       const m = current();
-      if (m) m.records = m.records.filter((r) => r.id !== id);
-      return save();
+      const record = m ? m.records.find((r) => r.id === id) : null;
+      if (!record) return { ok: save(), removed: null };
+      m.records = m.records.filter((r) => r.id !== id);
+      return { ok: save(), removed: { matchId: m.id, record } };
     },
   };
 })();

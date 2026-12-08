@@ -52,6 +52,8 @@ const Settings = {
   thumbnail: { longSide: 160, quality: 0.6, atSeconds: 0.5 },
   // 前の試合を［削除］したあと、［元に戻す］を出しておく秒数（undoBar.js）
   undoSeconds: 8,
+  // 消した試合・動画・記録を「最近削除した項目」に取っておく日数（trash.js）。過ぎたら自動で消す
+  trashDays: 30,
 
   // ラリーの印（rallyNav.js）
   // 画面に出すか。false の間は「前のラリー／＋ ラリー開始／次のラリー」「ラリーを自動で見つける」「印の一覧」と
