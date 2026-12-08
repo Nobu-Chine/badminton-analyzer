@@ -51,17 +51,27 @@ const PrepView = (() => {
     const n = calib.count();
     const hom = calib.homography();
     const problem = calib.problem();
+    const checking = calib.checking();
+    const sub = calib.wantSub() || checking || !pickerBox.hidden; // 角の代わりに交わる点を使っている途中
     $('prepStep').textContent = problem
       ? problem
-      : calib.wantSub()
-        ? '代わりに、見えている「線が交わる点」を1つタップ（' + n + '/4）'
-        : calib.nextLabel()
-          ? '「' + CORNER_LABELS[n] + '」の角（いちばん外側の線）をタップ（' + n + '/4）'
-          : '黄色い線がコートの線と重なれば準備完了（ずれていたら点を指で動かす）';
+      : checking
+        ? '赤い輪の点が、線の交わる所に合っているか確かめる（2本指で拡大できる。違っていたら、正しい所をタップ）'
+        : calib.wantSub()
+          ? '代わりに、見えている「線が交わる点」を1つタップ（' + n + '/4）'
+          : calib.nextLabel()
+            ? '「' + CORNER_LABELS[n] + '」の角（いちばん外側の線）をタップ（' + n + '/4）'
+            : !pickerBox.hidden
+              ? '今置いた点が、コートのどの点かを図で選ぶ'
+              : '黄色い線がコートの線と重なれば準備完了（ずれていたら点を指で動かす）';
     // 今の番の角を、小さなコート図で見せる（角が見えないときは、交わる点を黄色で、見えない角に赤い×）
+    const target = sub ? (checking || !pickerBox.hidden ? n - 1 : n) : n;
     PrepHelp.drawMap($('prepMap'), {
-      target: n < 4 ? n : null, numbers: !calib.wantSub(), intersections: calib.wantSub(), cross: calib.wantSub(),
+      target: target < 4 ? target : null, numbers: !sub, intersections: sub, cross: sub,
     });
+    // 確かめている間は、主ボタンを［この点でコート図へ］にする（主ボタンは1つだけ）
+    $('prepSubOkBtn').hidden = !checking;
+    $('prepDoneBtn').hidden = checking;
     // 角が見えないとき：四隅を置いている途中で、図が開いていないときだけ。どの角の代わりかを名前で出す
     const hiddenBtn = $('prepHiddenBtn');
     hiddenBtn.hidden = !calib.nextLabel() || calib.wantSub() || !pickerBox.hidden;
@@ -69,10 +79,14 @@ const PrepView = (() => {
     $('prepUndoBtn').disabled = n === 0 && !calib.wantSub();
     $('prepDoneBtn').disabled = !hom;
     const ls = hom ? lines().map(([a, b]) => [Homography.apply(hom.Hinv, a), Homography.apply(hom.Hinv, b)]) : [];
-    overlay.draw({ points: calib.points(), lines: ls, nextLabel: calib.nextLabel(), preview: calib.preview(), zoom: zoom.scale() });
+    overlay.draw({
+      points: calib.points(), lines: ls, nextLabel: calib.nextLabel(), preview: calib.preview(), zoom: zoom.scale(),
+      checking: checking ? n - 1 : -1,
+    });
   }
 
-  // 角が見えないとき：置いたあとで「コートのどの交わる点か」を図で選ぶ。選んでもすぐには閉じず、
+  // 角が見えないとき：置いた所を動画の上で確かめたあと（［この点でコート図へ］）、「コートのどの交わる点か」を図で選ぶ。
+  // 選んでもすぐには閉じず、
   // 選んだ点を目立たせて名前を出す（違っていたら押し直せる）。［この点に決める］で閉じる
   function showPicker() {
     CalibPicker.draw($('prepPicker'), {
@@ -104,7 +118,10 @@ const PrepView = (() => {
     ['loadedmetadata', 'loadeddata', 'canplay', 'seeked', 'resize'].forEach((t) => video.addEventListener(t, redraw));
     window.addEventListener('resize', redraw);
     $('prepCancelBtn').onclick = close;
-    $('prepUndoBtn').onclick = () => { if (!pickerBox.hidden) pickerBox.hidden = true; calib.undo(); };
+    // 1つ戻す：図が開いているときは、図を閉じて置いた所を確かめる所へ（ほかは calibration.js の undo）
+    $('prepUndoBtn').onclick = () => {
+      if (!pickerBox.hidden) { pickerBox.hidden = true; calib.backToCheck(); } else calib.undo();
+    };
     // 角が見えない：最初は説明を出してから（次から出さないなら、すぐ）交わる点を置く番にする
     $('prepHiddenBtn').onclick = () => PrepHelp.show('hidden', calib.count(), () => calib.markHidden());
     $('prepZoomResetBtn').onclick = () => zoom.reset();
@@ -115,8 +132,10 @@ const PrepView = (() => {
     HoldRepeat.attach($('prepFwdBtn'), () => step(Settings.frameSeconds));
     $('prepFwd3Btn').onclick = () => step(3);
     pickerOkBtn.onclick = () => { if (pickedPoint) { calib.setLastCourt(pickedPoint); closePicker(); } };
-    // やめる：置いた代わりの点も消す（コートのどこか分からない点は使えないため）
-    $('prepPickerCancelBtn').onclick = () => { calib.dropLast(); closePicker(); };
+    // 置いた所でいい → 図で選ぶ
+    $('prepSubOkBtn').onclick = () => calib.confirmSub();
+    // 動画の点を直す：図を閉じて、置いた所を確かめる所へ戻る（置いた点は残す）
+    $('prepPickerCancelBtn').onclick = () => { pickerBox.hidden = true; calib.backToCheck(); };
     $('prepPickerSideBtn').onclick = () => {
       const left = pickerBox.classList.toggle('left');
       $('prepPickerSideBtn').textContent = left ? '右へ ▶' : '◀ 左へ';

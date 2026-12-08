@@ -5,15 +5,16 @@ const Weakness = (() => {
   const NONE = '（未選択）';
 
   // section：Stats の区切りの番号 / key：内訳 / text(名前, 回数, 失点の合計)：文
+  // skip：いちばん多いものを探すときに数えない名前（ネットインは運の要素が大きく、練習につながらないため）
   const RULES = [
-    { section: 0, key: 'cause', text: (name, n, losses) => '失点' + losses + '点のうち、いちばん多い原因は「' + name + '」（' + n + '点）' },
+    { section: 0, key: 'cause', skip: [Options.netIn.cause], text: (name, n, losses) => '失点' + losses + '点のうち、いちばん多い原因は「' + name + '」（' + n + '点）' },
     { section: 1, key: 'shot', text: (name, n) => '自分のミスは「' + name + '」がいちばん多い（' + n + '回）' },
     { section: 2, key: 'zone', text: (name, n) => '相手に決められたのは「' + name + '」がいちばん多い（' + n + '回）' },
   ];
 
   // 内訳の中でいちばん多いもの（同じ数なら「A」「B」と並べる）。少なすぎるときは null
-  function topOf(group, minCount) {
-    const items = group.items.filter((i) => i.label !== NONE);
+  function topOf(group, minCount, skip = []) {
+    const items = group.items.filter((i) => i.label !== NONE && !skip.includes(i.label));
     if (items.length === 0 || items[0].count < minCount) return null;
     const best = items.filter((i) => i.count === items[0].count);
     return { names: best.map((i) => i.label), first: best[0].label, count: best[0].count };
@@ -27,7 +28,7 @@ const Weakness = (() => {
     RULES.forEach((rule) => {
       const sec = summary.sections[rule.section];
       const group = sec && sec.groups.find((g) => g.key === rule.key);
-      const top = group && topOf(group, opt.minCount);
+      const top = group && topOf(group, opt.minCount, rule.skip);
       if (!top) return;
       lines.push({
         text: rule.text(top.names.join('」「'), top.count, summary.losses),

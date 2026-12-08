@@ -75,8 +75,11 @@ const Player = (() => {
     document.getElementById('fwdBtn').onclick = () => skip(sec);
 
     // ボタンの表示と時間表示を動画の状態に合わせる
-    video.addEventListener('play', () => { playBtn.textContent = '⏸ 停止'; });
-    video.addEventListener('pause', () => { playBtn.textContent = '▶ 再生'; });
+    //   最後まで行ったら、押すと最初から流れることが分かるように「↺ 最初から」にする（気づかずにもう一度見てしまわないように）
+    const showPlayLabel = () => {
+      playBtn.textContent = !video.paused ? '⏸ 停止' : video.ended ? '↺ 最初から' : '▶ 再生';
+    };
+    ['play', 'pause', 'ended', 'seeked', 'emptied'].forEach((type) => video.addEventListener(type, showPlayLabel));
     video.addEventListener('timeupdate', showTime);
     video.addEventListener('loadedmetadata', showTime);
     // 動画を切り替えると速さが 1倍 に戻るブラウザがあるので、選んだ速さに合わせ直す
@@ -123,10 +126,12 @@ const Player = (() => {
     currentTime: () => video.currentTime,
     sourceUrl: () => (hasVideo() ? video.src : null), // 今の動画のURL（別の場所で同じ動画を読むため）
     duration: () => video.duration || 0,
-    // 指定の時間へ移動する（動画の長さの範囲におさめる）
+    // 指定の時間へ移動する（動画の長さの範囲におさめる）。動画を切り替えた直後は、長さが読めてから移動する
     seekTo(time) {
       if (!hasVideo()) return;
-      video.currentTime = Math.min(Math.max(0, time), video.duration || 0);
+      const go = () => { video.currentTime = Math.min(Math.max(0, time), video.duration || 0); };
+      if (video.readyState >= 1) go();
+      else video.addEventListener('loadedmetadata', go, { once: true });
     },
     // 再生の速さ。動画を切り替えても同じ速さのままにする（defaultPlaybackRate）
     setRate(rate) {

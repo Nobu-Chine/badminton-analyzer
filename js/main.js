@@ -17,7 +17,7 @@ function refresh() {
   MatchPicker.render(Matches.list(), Matches.currentId());
   refreshVideoList();
   Court.drawDots(shown, Rules.score);
-  RecordList.render(shown, playing ? playing.id : null);
+  RecordList.render(shown, playing ? playing.id : null, emptyText());
   // 集計を「全試合」で見ていても、一覧に出せるのは今の試合の記録だけ
   RecordFilter.render(shown.length, StatsView.scope() === 'all' ? '※この試合の分だけ表示' : '', Playlist.isPlaying());
   refreshStats();
@@ -26,6 +26,51 @@ function refresh() {
   syncRally();
   syncGuide();
   syncPrep();
+  syncFinish();
+  syncPast();
+  syncRecordArea();
+}
+
+// 動画を開いていないとき（ホーム・動画なしで集計を見ているとき）は、再生ボタンの列とコート図を出さない
+//   再生・記録は、試合の動画を開いてからにする（押せそうに見えて押すと「先に動画を選んでください」になるのを避ける）
+function syncRecordArea() {
+  document.body.classList.toggle('no-video', !Player.hasVideo());
+}
+
+// 記録をおわって閉じた動画：{ matchId, key }。［続きを記録する］で選び直さずに開くため（なければ null）
+let closedAfterFinish = null;
+function canResume() {
+  return !!closedAfterFinish && closedAfterFinish.matchId === Matches.currentId() && Clips.has(closedAfterFinish.key);
+}
+// 記録をおわって閉じた動画を、また開く（［続きを記録する］）
+function resumeRecording() {
+  if (!canResume()) return;
+  const { key } = closedAfterFinish;
+  closedAfterFinish = null;
+  syncClips(key);
+  refresh();
+  Player.reveal();
+}
+
+// 前の試合を開く：動画をまだ選んでいないときに、続きに選ぶ動画と、前に記録した試合の一覧を出す
+function syncPast() {
+  PastMatches.render({ history: Matches.history(), currentId: Matches.currentId(), hasVideo: Player.hasVideo(), canResume: canResume() });
+  // 試合を開いているときだけ［🏠 ホーム］を出す
+  document.getElementById('backToListBtn').hidden = !Matches.currentId();
+}
+
+// 記録を足した・直した・消した試合の id（［記録をおわる］で保存するまで。なければ null）
+//   開き直しただけ・見ただけの試合では［記録をおわる］を出さないため（PC で、変えていないファイルは保存を聞かれないのと同じ）
+let changedMatchId = null;
+function markChanged() {
+  changedMatchId = Matches.currentId();
+}
+
+// 「記録をおわる」：今の試合の記録を変えたときだけ出す
+function syncFinish() {
+  // 動画がないとき（前の試合を見ているだけのとき）や、記録を変えていないときは出さない
+  document.getElementById('finishRow').hidden = Matches.records().length === 0 || !Player.hasVideo() ||
+    changedMatchId !== Matches.currentId();
 }
 
 // 記録の準備のボタン：動画があるときだけ出す。コートの向きが「横」のときは、まだ使えないことを出して押せなくする
@@ -54,6 +99,7 @@ function syncGuide() {
     // 記録の準備の画面を出している間も重ねない
     hidden: FrameScan.isRunning() || ScanView.isOpen() || PrepView.isOpen(),
     sample: isSample ? { hints: SampleData.hints, mission: SampleData.mission } : null,
+    hasPast: Matches.history().some((m) => m.count > 0), // 前に記録した試合があるか（ステップ1に「前の試合の続きをする」を出す）
     rallyCount: key ? Matches.rallyStarts(key).length : 0,
     sideCount: key ? Matches.sideChanges(key).length : 0,
     recordCount: key ? Matches.records().filter((r) => r.videoKey === key).length : 0,
@@ -99,7 +145,14 @@ function playRecord(record) {
 function refreshStats() {
   const records = StatsView.scope() === 'all' ? Matches.allRecords() : Matches.records();
   const summary = Stats.summarize(records, { scoreOf: Rules.score, zoneOf: Rules.zone });
-  StatsView.render(summary, Weakness.find(summary));
+  StatsView.render(summary, Weakness.find(summary), emptyText());
+}
+
+// 記録一覧・集計が空のときの文。起動直後（試合を選んでいない）なら、前の試合の一覧から選べることを書く
+function emptyText() {
+  return !Matches.currentId() && Matches.list().length > 0
+    ? '上の「前に記録した試合」から試合を選ぶと、ここに記録が出ます'
+    : 'まだ記録はありません';
 }
 
 // この試合の動画の一覧（再生中・選択中・未選択の表示があるので、動画が切り替わったときも描き直す）
@@ -143,12 +196,14 @@ Clips.init({
     const draftKey = RecordDialog.draftVideoKey();
     if (draftKey && draftKey !== Clips.currentKey()) RecordDialog.discard();
     refreshVideoList();
+    FinishView.hideDone();
     LandingMark.hide();
     VideoTap.stop(); // 別の動画に切り替えたら、落ちた所のタップを待つのはやめる
-    if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); return; }
-    // この試合の動画がまだ選ばれていないときは、選び直しを案内する
-    const n = Clips.total();
-    Player.clear(n > 0 ? 'この試合の動画（' + n + '本）を選ぶと再生できます<br>（まとめて選べます。順番はばらばらで大丈夫）' : '');
+    if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); syncPast(); syncRecordArea(); return; }
+    // この試合の動画がまだ選ばれていないときは、どの動画を選べばいいかを前の試合の所に出す（pastMatches.js）
+    Player.clear();
+    syncPast();
+    syncRecordArea();
   },
 });
 
@@ -234,6 +289,22 @@ MatchPicker.init((id) => {
   syncClips();
   refresh();
 });
+
+// ホームにもどる：動画を閉じて、どの試合も選んでいない状態（起動したときと同じ。前の試合の一覧）にする
+//   スマホでは、ほかのアプリから戻ってもページが読み込み直されず、前の試合が開いたままのことがあるため
+function goHome() {
+  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、ホームにもどりますか？')) return;
+  RecordDialog.discard();
+  Playlist.stop();
+  if (FocusMode.isOn()) FocusMode.exit();
+  saved(Matches.select(null));
+  StepGuide.skipVideoStep(); // 結果を見たくてもどったので、「動画を選ぶ」の案内はかぶせない
+  syncClips(); // 今の試合の動画がなくなるので、動画も閉じる
+  FinishView.hideDone();
+  refresh();
+  window.scrollTo(0, 0);
+}
+document.getElementById('backToListBtn').onclick = goHome;
 
 // コート図の向き（縦／横、自分をどちら側に置くか）
 const courtView = CourtView.init({
@@ -410,6 +481,20 @@ document.getElementById('playBtn').addEventListener('click', () => {
   if (!FocusMode.isOn() && !Player.isInView()) Player.reveal();
 });
 
+// 動画の最後まで来たら知らせる（endNotice.js）。気づかずに ▶ を押して、また最初から見てしまわないように
+//   「順に再生」の途中は、次の場面へ自動で移るので出さない。再生したり位置を動かしたりしたら消す
+EndNotice.init({
+  onNext: () => document.getElementById('nextClipBtn').click(),
+  onFinish: () => document.getElementById('finishBtn').click(),
+});
+const videoEl = document.getElementById('video');
+videoEl.addEventListener('ended', () => {
+  if (Playlist.isPlaying()) return;
+  const next = document.getElementById('nextClipBtn');
+  EndNotice.show({ hasNext: !document.getElementById('clipNav').hidden && !next.disabled, count: Matches.records().length });
+});
+['play', 'seeking', 'emptied'].forEach((t) => videoEl.addEventListener(t, EndNotice.hide));
+
 Court.init((x, y) => {
   if (!Player.hasVideo()) { alert('先に動画を選んでください'); return; }
   // 再生中にタップしたら、その場で止めて記録する（「止めてから」と覚えておかなくていいように）
@@ -420,17 +505,22 @@ Court.init((x, y) => {
 RecordDialog.init({
   missingItems: Rules.missingItems,
   inactiveKeys: Rules.inactiveKeys,
+  choicesFor: Rules.choicesFor,
+  invalidKeys: Rules.invalidKeys,
   onSave(record) {
     LandingMark.hide();
     // 直した記録（id がある）は上書きするだけ。再生はしない
     if (record.id) {
       saved(Matches.updateRecord(record));
+      markChanged();
       refresh();
       return;
     }
     // どの動画の記録か（コートをタップしたときの動画。open で入れてある）
     record.videoKey = record.videoKey || Clips.currentKey();
     saved(Matches.addRecord(record));
+    markChanged();
+    FinishView.hideDone(); // 記録を続けたら「保存しました」は消す
     refresh();
     // 記録したら、動画に戻って次を見る。次のラリーの印があればそこへ飛び、なければ続きを再生する
     //   ラリーの印を隠しているときは、見えない印へ飛ばない（続きを再生する）
@@ -442,6 +532,15 @@ RecordDialog.init({
   },
   // 記録の「やめる」：全画面には戻らない（ここで抜けられるように）
   onCancel: () => { backToFocus = false; LandingMark.hide(); },
+  // 「記録の続きに戻る」：見直しでどこまで動かしていても、記録しようとした時点に動画を戻す（保存したら、そこから続きを流す）
+  //   全画面で見直していたら、「ここで記録」と同じく全画面を抜けて記録画面を出し、保存したら全画面に戻る
+  onResume(draft) {
+    Playlist.stop();
+    Player.pause();
+    if (draft.videoKey && draft.videoKey !== Clips.currentKey()) Clips.show(draft.videoKey);
+    Player.seekTo(draft.time);
+    if (FocusMode.isOn()) { FocusMode.exit(); backToFocus = true; }
+  },
   // 「動画を見直す」：入力は残したまま、動画が見える所まで動かす
   //   直している記録なら、その場面を流して確認できるようにする
   onReview(draft) {
@@ -453,7 +552,7 @@ RecordDialog.init({
 
 RecordList.init({
   scoreOf: Rules.score,
-  setupByOf: Rules.setupBy,
+  setupByOf: Rules.sweetBallBy,
   zoneOf: Rules.zone,
   videoNumberOf: (record) => Matches.videoNumber(record),
   isPlayable: (record) => (record.videoKey ? Clips.has(record.videoKey) : Player.hasVideo()),
@@ -475,6 +574,7 @@ RecordList.init({
   onDelete(record) {
     if (!confirm('この記録を削除しますか？')) return;
     saved(Matches.removeRecord(record.id));
+    markChanged();
     refresh();
   },
 });
@@ -482,6 +582,7 @@ RecordList.init({
 // 手順の案内のボタン（文と並びは stepGuideData.js）
 StepGuide.init((button) => {
   if (button.action === 'chooseVideo') document.getElementById('fileInput').click();
+  if (button.action === 'pastMatches') PastMatches.reveal(); // 前の試合の一覧まで動かす
   if (button.action === 'sample') Sample.load();
   if (button.action === 'autoRally') cutScan();
   if (button.action === 'orientation') CourtView.setOrientation(button.orientation);
@@ -496,6 +597,117 @@ StepGuide.init((button) => {
 // 「次から案内を出さない」を選んだあとでも、ここからまた出せる
 document.getElementById('showGuideBtn').hidden = !StepGuide.isOff();
 document.getElementById('showGuideBtn').onclick = () => StepGuide.turnOn();
+
+// しばらくほかのアプリを使ってから戻ってきたら、起動したときと同じ状態（試合を選んでいない）からやり直す
+//   入力途中の記録や、ラリーを探している最中は、消えないようにやり直さない
+ResumeReset.init({
+  minutes: Settings.resumeResetMinutes,
+  canReset: () => !RecordDialog.hasDraft() && !FrameScan.isRunning() && !PrepView.isOpen(),
+  onReset: () => location.reload(),
+});
+
+// 前の試合を開く（pastMatches.js）
+PastMatches.init({
+  // 一覧の試合を押したら、その試合に切り替える（動画がなくても集計と記録一覧は見られる）
+  onOpen(id) {
+    Playlist.stop();
+    saved(Matches.select(id));
+    syncClips();
+    refresh();
+  },
+  onChoose: () => document.getElementById('fileInput').click(),
+  onRename: (id, name) => RenameView.open(id, name),
+  // 記録をおわって閉じた動画を、また開く
+  onResume: resumeRecording,
+  // 試合を消す。確認は出さず、間違えたら［元に戻す］で戻せるようにする（undoBar.js）
+  onDelete(id, name) {
+    Playlist.stop();
+    const { ok, removed } = Matches.removeMatch(id);
+    saved(ok);
+    if (!removed) return;
+    if (removed.wasCurrent) syncClips();
+    refresh();
+    UndoBar.show('「' + name + '」を削除しました', () => {
+      saved(Matches.restoreMatch(removed));
+      if (removed.wasCurrent) syncClips();
+      refresh();
+    });
+  },
+  onStats() {
+    Tabs.select('stats');
+    document.querySelector('.list-card').scrollIntoView({ block: 'start' });
+  },
+});
+
+// 試合の名前を変える（前の試合の一覧から。動画を開かなくてもいい）
+RenameView.init({
+  onSave(id, name) {
+    saved(Matches.rename(name, id));
+    refresh();
+  },
+});
+
+// 動画の見た目（小さな画像と長さ）を、最初に少し再生・移動したときに1回だけ覚える
+//   前の試合の一覧で「どの動画を選べばいいか」を見せるため（ファイル名は使う人に分からない）
+const mainVideo = document.getElementById('video');
+function rememberLook() {
+  const key = Clips.currentKey();
+  if (!key || !Player.hasVideo() || mainVideo.currentTime < Settings.thumbnail.atSeconds || Matches.hasVideoLook(key)) return;
+  const thumb = Thumbnail.capture(mainVideo);
+  if (thumb) saved(Matches.setVideoLook(key, { thumb, duration: mainVideo.duration || null }));
+}
+['timeupdate', 'seeked'].forEach((t) => mainVideo.addEventListener(t, rememberLook));
+
+// 記録をおわる：試合名を付けて保存し、集計を見せる（記録そのものは1点ごとに保存ずみ）
+document.getElementById('finishBtn').onclick = () => {
+  const info = Matches.currentInfo();
+  if (!info) return;
+  Player.pause();
+  if (FocusMode.isOn()) FocusMode.exit();
+  const records = Matches.records();
+  FinishView.open(info, {
+    total: records.length,
+    points: records.filter((r) => Rules.score(r) === '得点').length,
+    losses: records.filter((r) => Rules.score(r) === '失点').length,
+  }, coverOfCurrent());
+};
+// 今の試合の、一覧に出している画像（自分で選んだ画像、なければ動画の画像）
+function coverOfCurrent() {
+  const m = Matches.history().find((x) => x.id === Matches.currentId());
+  if (!m) return null;
+  return m.cover || (m.videos.find((v) => v.thumb) || {}).thumb || null;
+}
+FinishView.init({
+  // 今の場面を一覧の画像にする
+  onCover() {
+    const thumb = Thumbnail.capture(mainVideo);
+    if (thumb) saved(Matches.setCover(thumb));
+    return thumb;
+  },
+  onSave(name) {
+    saved(Matches.rename(name));
+    changedMatchId = null; // 保存したので、また記録を変えるまで［記録をおわる］は出さない
+    Playlist.stop();
+    // 動画を閉じる：そのまま ▶ を押して、おわった試合に記録を足してしまわないように
+    //   続きを記録するときは、前の試合の所の［続きを記録する］で選び直さずに開ける
+    const key = Clips.currentKey();
+    if (key) {
+      closedAfterFinish = { matchId: Matches.currentId(), key };
+      StepGuide.skipVideoStep(); // 結果を見るために閉じたので、「動画を選ぶ」の案内はかぶせない
+      Clips.close();
+    }
+    refresh();
+    // 次にすることを選んでもらう（集計を見る／続きを記録する／ホームにもどる）
+    FinishView.showFinished(name, Matches.records().length, canResume());
+  },
+  onStats() {
+    Tabs.select('stats');
+    FinishView.showDone(Matches.currentInfo() ? Matches.currentInfo().name : '');
+    document.querySelector('.list-card').scrollIntoView({ block: 'start' });
+  },
+  onResume: resumeRecording,
+  onHome: goHome,
+});
 
 // 「サンプルで試す」：サンプルの試合に記録とラリーの印がまだなければ入れる（中身は sampleData.js）
 Sample.init({

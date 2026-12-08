@@ -77,11 +77,11 @@ const StatsView = (() => {
     return wrap;
   }
 
-  // summary：Stats.summarize の結果 / weakness：Weakness.find の結果
-  function render(summary, weakness) {
+  // summary：Stats.summarize の結果 / weakness：Weakness.find の結果 / emptyText：記録がないときに出す文
+  function render(summary, weakness, emptyText = 'まだ記録はありません') {
     box.innerHTML = '';
     if (summary.total === 0) {
-      box.appendChild(el('p', 'empty', 'まだ記録はありません'));
+      box.appendChild(el('p', 'empty', emptyText));
       return;
     }
     box.appendChild(renderWeakness(weakness));
@@ -95,6 +95,11 @@ const StatsView = (() => {
       tiles.appendChild(tile);
     });
     box.appendChild(tiles);
+    // ネットイン（運の要素が大きい点）が何点あったか。1点もなければ出さない
+    if (summary.netIn.points + summary.netIn.losses > 0) {
+      box.appendChild(el('p', 'stats-netin',
+        'うちネットイン：得点 ' + summary.netIn.points + '・失点 ' + summary.netIn.losses));
+    }
 
     // 区切りごとの内訳（記録がない区切りは出さない）
     summary.sections.filter((s) => s.count > 0).forEach((s) => {

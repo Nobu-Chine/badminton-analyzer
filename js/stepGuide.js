@@ -96,7 +96,7 @@ const StepGuide = (() => {
     // 前に使った動画：今の準備の中身を見せる
     if (step === 'ready') add(box, 'p', 'step-summary', StepGuideData.summary(s.setup, Settings.showRallyTools));
 
-    const buttons = data.buttonsBy ? data.buttonsBy[p.orientation] : data.buttons;
+    const buttons = (data.buttonsBy ? data.buttonsBy[p.orientation] : data.buttons).filter((b) => !b.needs || s[b.needs]);
     const row = add(box, 'div', 'step-buttons');
     buttons.forEach((b) => {
       const btn = add(row, 'button', b.main ? 'main' : '', b.label);
@@ -178,6 +178,7 @@ const StepGuide = (() => {
     if (a === 'courtMethod') mark(videoKey, { method: 'court' });
     if (a === 'finish' || a === 'keep') finish(videoKey);
     if (a === 'redo') mark(videoKey, { active: true }, true); // ステップ2から聞き直す
+    if (a === 'pastMatches') closedWithoutVideo = true; // 前の試合の一覧を見せるので、いったんしまう
     if (a === 'chooseVideo') {
       closedWithoutVideo = true; // 選ぶ画面を開くので、いったんしまう
       pickAgain.delete(videoKey); // 選び直さなかったときは、今の動画の続きのステップに戻る
@@ -236,5 +237,8 @@ const StepGuide = (() => {
     if (!box.open) box.showModal();
   }
 
-  return { init, render, forget, showNotice, isOff: () => off, turnOn: () => setOff(false) };
+  // 動画を選ぶ前の案内（ステップ1）を、このページを開いている間は出さない（［🏠 ホーム］を押したとき・記録をおわって動画を閉じたとき）
+  function skipVideoStep() { closedWithoutVideo = true; }
+
+  return { init, render, forget, showNotice, skipVideoStep, isOff: () => off, turnOn: () => setOff(false) };
 })();

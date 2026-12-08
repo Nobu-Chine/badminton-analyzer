@@ -49,10 +49,22 @@ const Matches = (() => {
     return m;
   }
 
-  // 自動で付けた名前は、動画が変わるたびに付け直す（例：「a.mp4 ほか2本」）。自分で付けた名前は変えない
+  // 試合を作った日時（試合の id は作った時刻）。分からなければ null
+  function createdOf(m) {
+    const t = Number(m.id);
+    return Number.isFinite(t) && t > 0 ? t : null;
+  }
+  const dayOf = (t) => new Date(t).toDateString();
+
+  // 自分で名前を付けていない試合は、作った日で名前を付ける（例：「12/3 の試合」、同じ日の2つ目は「12/3 の試合（2）」）
+  //   動画のファイル名（IMG_1234.MOV など）は使う人が覚えていないので使わない。自分で付けた名前は変えない
   function renameIfAuto(m) {
-    if (!m.autoName || m.videos.length === 0) return;
-    m.name = m.videos[0].name + (m.videos.length > 1 ? ' ほか' + (m.videos.length - 1) + '本' : '');
+    const t = createdOf(m);
+    if (!m.autoName || !t) return;
+    const d = new Date(t);
+    const sameDayBefore = data.matches.filter((x) => x !== m && x.autoName && createdOf(x) &&
+      createdOf(x) < t && dayOf(createdOf(x)) === dayOf(t)).length;
+    m.name = (d.getMonth() + 1) + '/' + d.getDate() + ' の試合' + (sameDayBefore > 0 ? '（' + (sameDayBefore + 1) + '）' : '');
   }
 
   // 今の試合の、その動画の情報（なければ null）
@@ -98,7 +110,11 @@ const Matches = (() => {
       data.matches.forEach((m) => normalize(m, upgrade));
       // 動画も記録もない試合は片付ける（前の版で動画を全部消したときの残り）
       data.matches = data.matches.filter((m) => m.videos.length > 0 || m.records.length > 0);
-      if (!current()) data.currentId = data.matches.length > 0 ? data.matches[0].id : null;
+      // 同じ日の何番目かは、全部の試合の「自動の名前か」がそろってから数え直す
+      data.matches.forEach(renameIfAuto);
+      // 起動したときは、どの試合も選んでいない状態から始める
+      //   結果だけ振り返りたいときに、前に見ていた試合が開いていると迷うため。前の試合の一覧から選んでもらう
+      data.currentId = null;
       const ok = save();
       if (ok) Store.remove(OLD_KEY);
       return ok;
@@ -182,6 +198,75 @@ const Matches = (() => {
 
     currentId() {
       return data.currentId;
+    },
+
+    // 今の試合の名前など：{ name, autoName: 自動で付けた名前か, created: 作った日時（ミリ秒。分からなければ null） }
+    //   試合の id は作った時刻（Date.now）なので、そこから作った日を出す
+    currentInfo() {
+      const m = current();
+      if (!m) return null;
+      return { name: m.name, autoName: !!m.autoName, created: createdOf(m), cover: m.cover || null };
+    },
+
+    // 動画の見た目（小さな画像と長さ）を覚える。前の試合の一覧で、どの動画かを見て分かるように
+    //   look：{ thumb: 画像の文字列, duration: 秒 }。その動画が入っている試合に保存する
+    setVideoLook(key, look) {
+      const m = matchOfVideo(key);
+      const v = m && m.videos.find((x) => x.key === key);
+      if (!v) return true;
+      v.thumb = look.thumb;
+      v.duration = look.duration;
+      return save();
+    },
+    hasVideoLook(key) {
+      const m = matchOfVideo(key);
+      const v = m && m.videos.find((x) => x.key === key);
+      return !!(v && v.thumb);
+    },
+
+    // 前の試合の一覧用：[{ id, name, count, created, cover, videos: [{ key, thumb, duration }] }]（新しい試合から）
+    //   cover：自分で選んだ一覧の画像（なければ null）
+    history() {
+      return data.matches
+        .map((m) => ({
+          id: m.id, name: m.name, count: m.records.length,
+          created: createdOf(m), cover: m.cover || null,
+          videos: m.videos.map((v) => ({ key: v.key, thumb: v.thumb || null, duration: v.duration || null })),
+        }))
+        .sort((a, b) => (b.created || 0) - (a.created || 0));
+    },
+
+    // 試合に名前を付ける（自分で付けた名前は、動画を足しても付け直さない）。id がなければ今の試合
+    rename(name, id = data.currentId) {
+      const m = data.matches.find((x) => x.id === id);
+      if (m && name) { m.name = name; m.autoName = false; }
+      return save();
+    },
+
+    // 試合を消す（前の試合の一覧の［削除］）。今開いている試合なら、どの試合も選んでいない状態にする
+    // 戻り値：{ ok: 保存できたか, removed: restoreMatch に渡すと元に戻せるもの（なければ null） }
+    removeMatch(id) {
+      const index = data.matches.findIndex((m) => m.id === id);
+      if (index < 0) return { ok: true, removed: null };
+      const [match] = data.matches.splice(index, 1);
+      const wasCurrent = data.currentId === id;
+      if (wasCurrent) data.currentId = null;
+      return { ok: save(), removed: { match, index, wasCurrent } };
+    },
+
+    // 消した試合を元の場所に戻す（［元に戻す］）。開いていた試合なら、また開く
+    restoreMatch(removed) {
+      if (!removed || data.matches.some((m) => m.id === removed.match.id)) return save();
+      data.matches.splice(Math.min(removed.index, data.matches.length), 0, removed.match);
+      if (removed.wasCurrent) data.currentId = removed.match.id;
+      return save();
+    },
+
+    // 今の試合の、前の試合の一覧に出す画像を自分で決める（thumb：画像の文字列）
+    setCover(thumb) {
+      const m = current();
+      if (m && thumb) m.cover = thumb;
+      return save();
     },
 
     // 今の試合の動画（撮影順）：[{ key, name }]

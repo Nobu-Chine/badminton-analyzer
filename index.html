@@ -7,7 +7,12 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>🏸 バドミントン ミス記録（シングルス用・試作版）</h1></header>
+<header>
+  <h1>🏸 バドミントン ミス記録（シングルス用・試作版）</h1>
+  <!-- ホーム（起動したときと同じ、どの試合も選んでいない状態＝前の試合の一覧）にもどる。試合を開いているときだけ出す。
+       どの画面でも同じ場所（いちばん上）に置いて、ホームがどこか分かるようにする -->
+  <button type="button" class="home-btn" id="backToListBtn" hidden>🏠 ホーム</button>
+</header>
 <div id="storageWarn">この開き方では記録が保存されません（閉じると消えます）。<br>
   <a href="https://badminton-analyzer-delta.vercel.app">公開版のページ</a>で開いてください。</div>
 
@@ -40,21 +45,45 @@
       <p class="prep-note" id="prepNote"></p>
     </div>
     <div class="placeholder" id="placeholder">動画ファイルを選ぶとここで再生されます<br>（動画はサーバーに送られません）</div>
+    <!-- 前の試合を開く（pastMatches.js）：動画をまだ選んでいないときだけ。続きに選ぶ動画と、前に記録した試合の一覧 -->
+    <!-- 試合を削除したあとの［元に戻す］（undoBar.js）。最後の1試合を消して一覧が消えても残るよう、一覧の外に置く -->
+    <div class="undo-bar" id="undoBar" role="status" hidden>
+      <span id="undoText"></span>
+      <button type="button" id="undoBtn">元に戻す</button>
+    </div>
+    <div class="past-matches" id="pastMatches" hidden></div>
     <!-- iPhone などの標準の操作（10秒送りのアイコンが重なって出る）は使わず、アプリの操作だけにする。
          動画をタップすると再生・停止。全画面もアプリの操作ボタンのまま（focusMode.js） -->
     <video id="video" playsinline></video>
+    <!-- 動画の最後まで来たときの知らせ（endNotice.js）。全画面でも見えるよう画面の上に固定して出す -->
+    <div class="end-notice" id="endNotice" role="status" hidden>
+      <p class="end-notice-text" id="endNoticeText"></p>
+      <p class="end-notice-sub" id="endNoticeSub"></p>
+      <div class="end-notice-actions">
+        <button type="button" class="end-notice-main" id="endNoticeMain"></button>
+        <button type="button" class="end-notice-close" id="endNoticeClose">閉じる</button>
+      </div>
+    </div>
     <!-- 全画面モード（focusMode.js）のときだけ右上に出る -->
     <button class="focus-exit" id="focusExitBtn">✕ 全画面をやめる</button>
+    <!-- 動画全体の再生位置のバーは、全画面でも見えるよう下の再生の列（dock）に置いている -->
     <div class="video-bar" id="videoBar" hidden>
-      <input type="range" id="videoSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置">
       <button id="fullscreenBtn">⛶ 全画面</button>
     </div>
     <!-- 今流れている場面の記録にメモがあれば出す（sceneMemo.js） -->
     <div class="scene-memo" id="sceneMemo" hidden></div>
+    <!-- 記録をおわる（finishView.js）：試合名を付けて保存し、集計を見せる。記録が1件以上あるときだけ出す -->
+    <div class="finish-row" id="finishRow" hidden>
+      <button id="finishBtn">記録をおわる（試合名を付けて保存）</button>
+      <p class="finish-note">記録は1点ごとに自動で保存されています</p>
+    </div>
   </section>
 
   <!-- コート図エリア（シングルス・両面。縦なら上が相手コート・下が自分コート、横なら動画と同じ向き） -->
   <section class="card court-card">
+    <!-- 動画を開いていないとき（ホーム・動画なしで集計を見ているとき）だけ出す。そのときはこのカードのほかの部品は出さない
+         （再生や記録は、試合の動画を開いてから。PC のファイル操作と同じく「開いてから編集」にする） -->
+    <p class="no-video-note" id="noVideoNote">試合の動画を開くと、ここで再生・記録できます</p>
     <!-- 動画の切り替え（試合の動画が2本以上のときだけ出る） -->
     <div class="clip-nav" id="clipNav" hidden>
       <button id="prevClipBtn">◀ 前の動画</button>
@@ -89,15 +118,17 @@
         <button id="recordHereBtn">ここで記録 ↓</button>
         <button id="fwdBtn">3秒 ▶</button>
       </div>
-      <!-- 1コマ送りと、前後数秒だけ動かすバー（playbackTools.js） -->
+      <!-- 1コマ送りと、動画全体の再生位置のバー（player.js）。
+           前後数秒だけ動かす細かいバー（playbackTools.js）は settings.js の showFineSeek で出す（今は隠している） -->
       <div class="fine-row">
         <button id="framePrevBtn" aria-label="1コマ戻る">◀ 1コマ</button>
-        <input type="range" id="fineSeek" aria-label="今の位置の前後を細かく動かす">
+        <input type="range" id="videoSeek" min="0" max="0" step="0.1" value="0" aria-label="再生位置">
+        <input type="range" id="fineSeek" aria-label="今の位置の前後を細かく動かす" hidden>
         <button id="frameNextBtn" aria-label="1コマ進む">1コマ ▶</button>
       </div>
-      <div class="fine-note" id="fineNote"></div>
+      <!-- 今の時間／動画の長さ。1コマ送りのあとは、横に細かい時間も出す -->
+      <div class="dock-time"><span id="nowTime">0:00 / 0:00</span><span class="fine-note" id="fineNote"></span></div>
     </div>
-    <div class="now" id="nowTime">0:00</div>
     <!-- 速さ（playbackTools.js）。あまり切り替えないので固定しない -->
     <div class="fine-tools">
       <div class="rate-row" id="rateRow"><span>速さ</span></div>
@@ -127,6 +158,8 @@
 
   <!-- 記録一覧と集計（タブで切り替え） -->
   <section class="card list-card">
+    <!-- 記録をおわったあとの知らせ（finishView.js） -->
+    <p class="finish-done" id="finishDone" role="status" hidden></p>
     <div class="tabs">
       <button class="tab-btn active" data-tab="list">記録一覧</button>
       <button class="tab-btn" data-tab="stats">集計</button>
@@ -205,6 +238,8 @@
       <button id="prepHiddenBtn" hidden>角が見えない</button>
       <button id="prepZoomResetBtn">拡大を戻す</button>
     </div>
+    <!-- 角の代わりに置いた交わる点を確かめている間だけ、主ボタンを入れ替える -->
+    <button class="prep-done" id="prepSubOkBtn" hidden>この点でコート図へ ▶</button>
     <button class="prep-done" id="prepDoneBtn" disabled>この準備で記録を始める</button>
   </div>
 </div>
@@ -219,9 +254,58 @@
   <div class="picker-actions">
     <button class="link-btn" id="prepPickerSideBtn">◀ 左へ</button>
     <button class="pick-ok" id="prepPickerOkBtn" disabled>この点に決める</button>
-    <button class="link-btn" id="prepPickerCancelBtn">やめる</button>
+    <button class="link-btn" id="prepPickerCancelBtn">◀ 動画の点を直す</button>
   </div>
 </div>
+
+<!-- 記録をおわる：試合名を付けて保存する（finishView.js） -->
+<dialog class="step-guide" id="finishDialog">
+  <div class="step-head">記録をおわる</div>
+  <p class="step-text" id="finishCount"></p>
+  <label class="finish-label" for="finishName">試合名</label>
+  <input type="text" class="finish-name" id="finishName" maxlength="40" enterkeyhint="done">
+  <p class="step-tip">例：12/3 〇〇中 練習試合。あとで「試合：」の選択肢に出ます</p>
+  <!-- 前の試合の一覧に出す画像（finishView.js） -->
+  <div class="finish-label">一覧の画像</div>
+  <div class="finish-cover">
+    <span class="pm-thumb"><img id="finishCoverImg" alt="" hidden><span class="pm-nothumb" id="finishNoCover">画像なし</span></span>
+    <div class="finish-cover-side">
+      <button type="button" class="finish-cover-btn" id="finishCoverBtn">今の場面を一覧の画像にする</button>
+      <p class="finish-cover-note" id="finishCoverNote" role="status"></p>
+    </div>
+  </div>
+  <div class="step-buttons finish-buttons">
+    <button class="main" id="finishSaveBtn">保存しておわる</button>
+  </div>
+  <div class="step-foot">
+    <button class="link-btn" id="finishBackBtn">記録にもどる</button>
+  </div>
+</dialog>
+
+<!-- 保存したあと：次にすることを選ぶ（finishView.js）。動画はもう閉じてある -->
+<dialog class="step-guide" id="finishedDialog">
+  <div class="step-head">記録をおわりました</div>
+  <p class="step-text" id="finishedText"></p>
+  <div class="finished-buttons">
+    <button type="button" class="main" id="finishedStatsBtn">集計を見る</button>
+    <button type="button" id="finishedResumeBtn">続きを記録する（動画を開く）</button>
+    <button type="button" id="finishedHomeBtn">🏠 ホームにもどる（試合の一覧）</button>
+  </div>
+</dialog>
+
+<!-- 試合の名前を変える（renameView.js）。前の試合の一覧の［名前を変える］から開く -->
+<dialog class="step-guide" id="renameDialog">
+  <div class="step-head">試合の名前を変える</div>
+  <label class="finish-label" for="renameInput">試合名</label>
+  <input type="text" class="finish-name" id="renameInput" maxlength="40" enterkeyhint="done">
+  <p class="step-tip">例：12/3 〇〇中 練習試合</p>
+  <div class="step-buttons finish-buttons">
+    <button class="main" id="renameSaveBtn">この名前にする</button>
+  </div>
+  <div class="step-foot">
+    <button class="link-btn" id="renameCancelBtn">変えずに閉じる</button>
+  </div>
+</dialog>
 
 <!-- ラリーの検出中の画面（scanView.js）。終わるまで手前に出す -->
 <dialog class="step-guide" id="scanDialog">
@@ -299,6 +383,7 @@
 <script src="js/player.js"></script>
 <script src="js/holdRepeat.js"></script>
 <script src="js/focusMode.js"></script>
+<script src="js/endNotice.js"></script>
 <script src="js/playbackTools.js"></script>
 <script src="js/court.js"></script>
 <script src="js/courtView.js"></script>
@@ -322,6 +407,12 @@
 <script src="js/sample.js"></script>
 <script src="js/stepGuideData.js"></script>
 <script src="js/stepGuide.js"></script>
+<script src="js/finishView.js"></script>
+<script src="js/thumbnail.js"></script>
+<script src="js/undoBar.js"></script>
+<script src="js/pastMatches.js"></script>
+<script src="js/renameView.js"></script>
+<script src="js/resumeReset.js"></script>
 <script src="js/homography.js"></script>
 <script src="js/courtPoints.js"></script>
 <script src="js/calibration.js"></script>

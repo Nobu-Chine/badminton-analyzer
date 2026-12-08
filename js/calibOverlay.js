@@ -10,7 +10,8 @@ function create(canvas, video) {
   // nextLabel：次にタップする角の名前
   // message：動画の下の端に出す一言（判定の結果など）
   // preview：これから点を置く所 [x, y]（指を置いている間）/ zoom：拡大率（拡大しても点や線が太くならないよう細く描く）
-  function draw({ points = [], lines = [], shots = [], nextLabel = null, message = '', preview = null, zoom = 1 }) {
+  // checking：置いた所を確かめている点の番号（赤い輪で目立たせる）。なければ -1
+  function draw({ points = [], lines = [], shots = [], nextLabel = null, message = '', preview = null, zoom = 1, checking = -1 }) {
     if (!video.videoWidth) return;
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -30,6 +31,17 @@ function create(canvas, video) {
       ctx.fillStyle = '#000';
       ctx.fillText(String(i + 1), x + r * 1.7, y - r * 1.3);
     });
+
+    // 確かめている点：赤い輪で囲む（点の真ん中が見えるよう、輪の中は塗らない）
+    if (points[checking]) {
+      const [x, y] = points[checking];
+      ctx.strokeStyle = MARK;
+      ctx.lineWidth = r * 0.6;
+      ctx.beginPath(); ctx.arc(x, y, r * 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = r * 0.25;
+      ctx.beginPath(); ctx.arc(x, y, r * 4.6, 0, Math.PI * 2); ctx.stroke();
+    }
 
     // シャトルの位置（最後のものを大きく）
     shots.forEach(([x, y], i) => {

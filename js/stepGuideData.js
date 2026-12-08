@@ -15,6 +15,8 @@ const StepGuideData = {
       tip: '何本かに分けて撮った試合は、まとめて選べます',
       buttons: [
         { label: '動画を選ぶ', action: 'chooseVideo', main: true },
+        // needs：その状態のときだけ出す（hasPast：前に記録した試合がある）
+        { label: '前の試合の続きをする', action: 'pastMatches', needs: 'hasPast' },
         { label: 'サンプルで試す', action: 'sample' },
       ],
     },
@@ -92,6 +94,7 @@ const StepGuideData = {
         court: '再生して、落ちたらコート図をタップ',
       },
       buttons: [{ label: 'はじめる', action: 'finish', main: true }],
+      tip: 'おわったら、動画の下の［記録をおわる］で試合名を付けて保存します',
     },
   ],
   // 「自分で印を付ける」を選んだとき、あとのステップに一緒に出す一言

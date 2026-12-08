@@ -33,10 +33,14 @@ const RecordList = (() => {
   }
 
   // activeId：「順に再生」で今流している記録の id（目立たせる）。なければ null
-  function render(records, activeId = null) {
+  // emptyText：記録がないときに出す文（次にできることを書く）
+  function render(records, activeId = null, emptyText = 'まだ記録はありません') {
     list.innerHTML = '';
     if (records.length === 0) {
-      list.innerHTML = '<li class="empty">まだ記録はありません</li>';
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = emptyText;
+      list.appendChild(li);
       return;
     }
     records.forEach((r) => {

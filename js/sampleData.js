@@ -22,7 +22,7 @@ const SampleData = {
   // 最初から入れたいときは、例のように書き足す。
   //   rallies: [3, 18, 33],
   //   records: [{ time: 12, x: 2.5, y: -7.0, player: '自分', shot: 'クリア', outcome: 'ミス',
-  //               missType: 'バックアウト', cause: 'ショット自体', memo: 'クリアが長すぎた' }],
+  //               missType: 'バックアウト', cause: '余裕があったのにミスした', memo: 'クリアが長すぎた' }],
   rallies: [],
   records: [],
 };

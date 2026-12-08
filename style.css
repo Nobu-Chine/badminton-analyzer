@@ -10,8 +10,12 @@ body {
   background: #f4f5f7;
   color: #222;
 }
-header { padding: 12px 16px; background: #1f6f4a; color: #fff; }
-header h1 { margin: 0; font-size: 18px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: #1f6f4a; color: #fff; }
+header h1 { margin: 0; font-size: 18px; min-width: 0; }
+/* ホーム（試合の一覧）にもどる：どの画面でも同じ場所（いちばん上の右）に出す */
+.home-btn { flex-shrink: 0; padding: 8px 12px; border: 1px solid #fff; border-radius: 18px; background: #fff;
+  color: #1f6f4a; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+.home-btn[hidden] { display: none; }
 #storageWarn { display: none; padding: 10px 16px; background: #fff3cd; color: #7a5a00; font-size: 13px; }
 main {
   display: grid;
@@ -98,9 +102,8 @@ main {
 .match-row select { flex: 1; min-width: 0; padding: 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
 video { width: 100%; margin-top: 12px; background: #000; border-radius: 8px; display: none; cursor: pointer; }
 /* 動画のすぐ下：再生位置のバーと全画面ボタン（標準の操作の代わり） */
-.video-bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.video-bar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 .video-bar[hidden] { display: none; }
-.video-bar input { flex: 1; min-width: 0; }
 .video-bar button { padding: 6px 10px; border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; }
 .placeholder { margin-top: 12px; padding: 40px 12px; text-align: center; color: #888; border: 2px dashed #ccc; border-radius: 8px; }
 /* 両面コートは縦に長いので、画面の高さに収まるように制限する */
@@ -115,7 +118,6 @@ video { width: 100%; margin-top: 12px; background: #000; border-radius: 8px; dis
 .seg span { margin-right: 2px; }
 .seg button { padding: 6px 10px; border: 1px solid #c9d8cf; border-radius: 8px; background: #fff;
   color: #1f6f4a; font-size: 13px; cursor: pointer; }
-.seg button.selected { background: #1f6f4a; border-color: #1f6f4a; color: #fff; }
 .seg small { font-size: 11px; color: #999; margin-left: 2px; }
 .side-changes { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: #777; }
 .side-changes[hidden] { display: none; }
@@ -166,43 +168,68 @@ video { width: 100%; margin-top: 12px; background: #000; border-radius: 8px; dis
      iPhone SE など幅の狭い画面で、左右の白い余白のぶん動画が小さくならないように */
   #video { width: calc(100% + 56px); max-width: none; margin-left: -28px; margin-right: -28px; border-radius: 0; }
 }
+/* 動画を開いていないとき（body.no-video、main.js）：再生ボタンの列・コート図などは出さず、一行の案内だけにする */
+.no-video-note { display: none; margin: 0; padding: 16px 8px; text-align: center; font-size: 14px; color: #666; }
+body.no-video .no-video-note { display: block; }
+body.no-video .court-card > :not(.no-video-note) { display: none !important; } /* #court などの個別の指定より優先する */
+/* 見ているだけのときは、記録一覧の［直す］［削除］も出さない（直すときは、試合の動画を開いてから） */
+body.no-video .rec-actions { display: none; }
+/* 画面の下に固定するボタンの列がないので、その分の余白もいらない */
+@media (max-width: 899px) { body.no-video { padding-bottom: 0; } }
 /* 全画面モード（focusMode.js）：動画を画面の上いっぱいに、操作ボタンを下に固定して、ほかは黒で隠す */
 .focus-exit { display: none; }
 body.focus-mode { overflow: hidden; }
 body.focus-mode::after { content: ''; position: fixed; inset: 0; background: #000; z-index: 39; }
+/* PC はコート図の列を sticky にしていて、中の操作ボタンが黒い幕の下に隠れるので、全画面のあいだは外す */
+body.focus-mode .court-card { position: static; overflow: visible; }
 body.focus-mode #video { position: fixed; left: 0; top: 0; z-index: 40; width: 100%; margin: 0; border-radius: 0;
   height: calc(100dvh - var(--dock-h) - env(safe-area-inset-bottom)); object-fit: contain; }
 body.focus-mode .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41;
   padding: 8px 12px calc(4px + env(safe-area-inset-bottom)); background: #111; box-shadow: none; }
 /* 全画面では操作ボタンを1段にまとめて低くし、そのぶん動画を大きく出す（縦の短い iPhone SE などで効く）
-   並び：◀1コマ ◀3秒 ▶再生 ここで記録 3秒▶ 1コマ▶。細かいバーは出さない */
-body.focus-mode { --dock-h: 60px; }
-body.focus-mode .dock { display: flex; gap: 4px; }
-body.focus-mode .dock .controls, body.focus-mode .dock .fine-row { display: contents; }
-body.focus-mode .dock button { flex: 1 1 0; min-width: 0; height: 48px; padding: 0 2px; margin: 0;
+   1段目：◀1コマ ◀3秒 ▶再生 ここで記録 3秒▶ 1コマ▶ / 2段目：動画全体の再生位置のバーと「0:13 / 0:26」 */
+body.focus-mode { --dock-h: 80px; }
+body.focus-mode .dock { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.3fr 1fr 1fr; gap: 4px; align-items: center; }
+body.focus-mode .dock .controls, body.focus-mode .dock .fine-row, body.focus-mode .dock .dock-time { display: contents; }
+body.focus-mode .dock button { min-width: 0; height: 48px; padding: 0 2px; margin: 0;
   font-size: 13px; line-height: 1.15; border-radius: 10px; }
-body.focus-mode #fineSeek { display: none; }
-body.focus-mode #framePrevBtn { order: 0; }
-body.focus-mode #backBtn { order: 1; }
-body.focus-mode #playBtn { order: 2; flex-grow: 1.2; }
-body.focus-mode #recordHereBtn { order: 3; flex-grow: 1.3; }
-body.focus-mode #fwdBtn { order: 4; }
-body.focus-mode #frameNextBtn { order: 5; }
+body.focus-mode #framePrevBtn { grid-area: 1 / 1; }
+body.focus-mode #backBtn { grid-area: 1 / 2; }
+body.focus-mode #playBtn { grid-area: 1 / 3; }
+body.focus-mode #recordHereBtn { grid-area: 1 / 4; }
+body.focus-mode #fwdBtn { grid-area: 1 / 5; }
+body.focus-mode #frameNextBtn { grid-area: 1 / 6; }
+body.focus-mode #videoSeek, body.focus-mode #fineSeek { grid-row: 2; grid-column: 1 / 5; width: 100%; margin: 0; }
+body.focus-mode #nowTime { grid-row: 2; grid-column: 5 / 7; text-align: center; font-size: 12px; color: #ccc; }
 /* 1コマ送りのあとの時間は、動画の左上に小さく重ねて出す */
 body.focus-mode .fine-note { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 8px; z-index: 42; margin: 0;
   padding: 4px 8px; border-radius: 12px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; }
 body.focus-mode .fine-note:empty { display: none; }
 body.focus-mode .focus-exit { display: block; position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 42;
   padding: 8px 12px; border: none; border-radius: 18px; background: rgba(0,0,0,.6); color: #fff; font-size: 13px; cursor: pointer; }
-.now { text-align: center; font-size: 13px; color: #666; margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
+/* 動画の最後まで来たときの知らせ（endNotice.js）。全画面（z-index 40〜42）より手前、右上の［全画面をやめる］の下に出す */
+.end-notice { position: fixed; left: 50%; transform: translateX(-50%); top: calc(52px + env(safe-area-inset-top)); z-index: 45;
+  width: min(92vw, 420px); padding: 14px; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.3); text-align: center; }
+.end-notice[hidden] { display: none; }
+.end-notice-text { margin: 0; font-size: 16px; font-weight: bold; color: #222; }
+.end-notice-sub { margin: 4px 0 10px; font-size: 13px; color: #555; }
+.end-notice-actions { display: flex; flex-direction: column; gap: 6px; }
+.end-notice-main { padding: 12px; border: none; border-radius: 10px; background: #1f6f4a; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+.end-notice-main[hidden] { display: none; }
+.end-notice-close { padding: 8px; border: 1px solid #ccc; border-radius: 10px; background: #fff; color: #333; font-size: 14px; cursor: pointer; }
+/* 下の再生の列の、今の時間／動画の長さ（と1コマ送りのあとの細かい時間） */
+.dock-time { display: flex; justify-content: center; gap: 10px; min-height: 1.4em; margin-top: 2px;
+  font-size: 12px; color: #555; font-variant-numeric: tabular-nums; }
+.dock-time .fine-note { min-height: 0; margin: 0; }
+body.focus-mode .dock-time { color: #ccc; }
 /* 細かく確認するための操作 */
 .fine-tools { margin: 0 0 10px; padding: 8px; background: #f6f8f7; border-radius: 10px; }
 .rate-row { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
 .rate-row button { flex: 1; padding: 7px 0; border: 1px solid #cfd8d3; border-radius: 8px; background: #fff;
   color: #1f6f4a; font-size: 14px; cursor: pointer; }
-.rate-row button.selected { background: #1f6f4a; border-color: #1f6f4a; color: #fff; }
 .fine-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .fine-row input { flex: 1; min-width: 0; }
+.fine-row input[hidden] { display: none; }
 /* 1コマ送りはよく連打するので、再生の列と同じくらい大きくして押しやすくする */
 .fine-row button { min-width: 96px; padding: 12px 14px; border: 1px solid #cfd8d3; border-radius: 10px; background: #fff;
   color: #1f6f4a; font-size: 15px; font-weight: bold; white-space: nowrap; cursor: pointer; }
@@ -262,6 +289,7 @@ body.focus-mode .focus-exit { display: block; position: fixed; top: calc(8px + e
 .stats-tile-label.point::before { color: #2a7de1; }
 .stats-tile-label.miss::before { color: #d9443b; }
 .stats-tile-value { font-size: 28px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.stats-netin { margin: -4px 0 12px; font-size: 13px; color: #555; text-align: center; }
 .stats-section { border-top: 1px solid #eee; padding: 10px 0 4px; }
 .stats-section h3 { margin: 0 0 8px; font-size: 14px; }
 .stats-group { margin-bottom: 10px; }
@@ -273,7 +301,8 @@ button.stats-row { width: 100%; border: none; background: none; padding: 5px 2px
 button.stats-row:hover, button.stats-row:active { background: #e3efe8; }
 /* スマホで押した瞬間に色が変わるようにする（押せたことがわかるように） */
 button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
-.stats-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 長い名前（「ネットインで仕方なかった」など）も切らずに、折り返して全部見せる */
+.stats-name { line-height: 1.3; overflow-wrap: anywhere; }
 .stats-track { height: 10px; }
 .stats-bar { display: block; height: 100%; min-width: 4px; border-radius: 0 4px 4px 0; }
 .stats-bar.point { background: #2a7de1; }
@@ -284,6 +313,73 @@ button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
 /* 動画の下：今流れている場面のメモ */
 .scene-memo { margin-top: 6px; padding: 6px 10px; background: #fff8e1; border-radius: 8px; font-size: 13px; color: #5c4a14; }
 .scene-memo[hidden] { display: none; }
+/* 記録をおわる（finishView.js） */
+.finish-row { margin-top: 12px; }
+.finish-row[hidden] { display: none; }
+.finish-row button { width: 100%; padding: 10px 12px; border: 1px solid #1f6f4a; border-radius: 10px; background: #fff;
+  color: #1f6f4a; font-size: 14px; font-weight: bold; cursor: pointer; }
+.finish-note { margin: 4px 0 0; font-size: 12px; color: #666; }
+.finish-label { display: block; margin: 4px 0 4px; font-size: 13px; font-weight: bold; color: #333; }
+.finish-name { width: 100%; padding: 10px; border: 1px solid #aaa; border-radius: 8px; font-size: 16px; }
+.finish-buttons { margin-top: 12px; }
+/* 保存したあとのポップアップ：次にすることを縦に並べる（主ボタンは［集計を見る］だけ） */
+.finished-buttons { display: flex; flex-direction: column; gap: 8px; }
+.finished-buttons button { padding: 12px; border: 1px solid #1f6f4a; border-radius: 10px; background: #fff;
+  color: #1f6f4a; font-size: 15px; cursor: pointer; }
+.finished-buttons button.main { background: #1f6f4a; color: #fff; font-weight: bold; }
+.finished-buttons button[hidden] { display: none; }
+.finish-done { margin: 0 0 10px; padding: 10px 12px; border-radius: 10px; background: #e6f4ec; border: 1px solid #9cc9b0;
+  color: #1f6f4a; font-size: 14px; font-weight: bold; }
+.finish-done[hidden] { display: none; }
+/* 前の試合を開く（pastMatches.js） */
+.past-matches { margin-top: 12px; }
+.past-matches[hidden] { display: none; }
+.pm-need { margin-bottom: 14px; padding: 12px; border: 1px solid #9cc9b0; border-radius: 10px; background: #f3faf6; }
+.pm-home { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #1f6f4a; font-size: 16px; font-weight: bold; color: #1f6f4a; }
+.pm-title { margin: 0 0 6px; font-size: 14px; font-weight: bold; color: #333; }
+.pm-note, .pm-hint { margin: 0 0 8px; font-size: 13px; color: #444; }
+.pm-hint { margin-top: 8px; color: #666; font-size: 12px; }
+.pm-videos { display: flex; flex-wrap: wrap; gap: 8px; }
+.pm-video { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pm-thumb { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; flex-shrink: 0;
+  border-radius: 6px; overflow: hidden; background: #ddd; }
+.pm-thumb img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
+.pm-nothumb { font-size: 11px; color: #666; }
+.pm-dur { font-size: 12px; color: #333; font-weight: bold; }
+.pm-actions { display: flex; flex-direction: column; gap: 8px; }
+.pm-main { padding: 12px; border: none; border-radius: 10px; background: #1f6f4a; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+.pm-sub { padding: 10px; border: 1px solid #1f6f4a; border-radius: 10px; background: #fff; color: #1f6f4a; font-size: 14px; cursor: pointer; }
+.pm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pm-match { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px 6px 6px; border: 1px solid #ccc;
+  border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
+.pm-match .pm-thumb { width: 56px; height: 56px; }
+/* 試合1つ分：押すと開くボタンと、［名前を変える］を横に並べる */
+.pm-item { display: flex; align-items: stretch; gap: 6px; }
+.pm-item .pm-match { flex: 1; min-width: 0; }
+/* ［名前を変える］と［削除］を縦に並べ、間をあける（削除を押し間違えないように） */
+.pm-side { flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; width: 4.8em; }
+.pm-side .pm-del { padding: 4px 6px; font-size: 12px; }
+/* 試合を削除したあとの［元に戻す］（undoBar.js） */
+.undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px;
+  padding: 10px 12px; border-radius: 10px; background: #333; color: #fff; font-size: 14px; }
+.undo-bar[hidden] { display: none; }
+.undo-bar button { flex-shrink: 0; padding: 6px 12px; border: 1px solid #fff; border-radius: 8px; background: transparent;
+  color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
+.pm-rename { flex: 1; padding: 4px 6px; border: 1px solid #ccc; border-radius: 10px; background: #fff;
+  color: #1f6f4a; font-size: 12px; line-height: 1.3; cursor: pointer; }
+/* 記録をおわる画面の「一覧の画像」 */
+.finish-cover { display: flex; align-items: center; gap: 10px; }
+.finish-cover .pm-thumb { width: 64px; height: 64px; }
+.finish-cover-side { flex: 1; min-width: 0; }
+.finish-cover-btn { width: 100%; padding: 10px; border: 1px solid #1f6f4a; border-radius: 10px; background: #fff;
+  color: #1f6f4a; font-size: 14px; cursor: pointer; }
+.finish-cover-note { margin: 4px 0 0; font-size: 12px; color: #666; }
+.pm-thumb img[hidden], .pm-nothumb[hidden] { display: none; }
+.pm-match.current { border-color: #1f6f4a; background: #f3faf6; }
+.pm-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pm-name { font-size: 14px; font-weight: bold; color: #222; line-height: 1.3; overflow-wrap: anywhere; }
+.pm-meta { font-size: 12px; color: #666; }
+.pm-state { flex-shrink: 0; font-size: 13px; color: #1f6f4a; font-weight: bold; }
 /* 「直す」「削除」はどの場所でも同じ見た目にする（✕ は「閉じる・やめる」だけに使う） */
 .edit-btn, .del-btn { flex-shrink: 0; padding: 6px 10px; border-radius: 8px; background: #fff;
   font-size: 13px; cursor: pointer; white-space: nowrap; }
@@ -314,7 +410,16 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
   padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px;
   background: #fff; font-size: 14px; cursor: pointer;
 }
-.choices button.selected { background: #1f6f4a; border-color: #1f6f4a; color: #fff; }
+/* 選ばれている状態（速さ・向き・自分の場所・記録の選択肢）は、どこでも同じ見た目にする
+   濃い緑の塗りは「押すと進む主ボタン」だけに使うので、選ばれている状態は薄い緑の地＋濃い緑の枠＋太字＋「✓」にする（色だけで区別しない） */
+.seg button.selected, .rate-row button.selected, .choices button.selected {
+  background: #e6f4ec; border-color: #1f6f4a; box-shadow: inset 0 0 0 1px #1f6f4a; color: #1f6f4a; font-weight: bold; }
+.seg button.selected::before, .rate-row button.selected::before, .choices button.selected::before { content: '✓ '; }
+/* 説明つきの選択肢（失点の原因など）：1行に1つ、横いっぱい。スマホで読みやすく押しやすく */
+.choices button.with-note { flex-basis: 100%; min-height: 52px; padding: 8px 12px; text-align: left;
+  font-size: 15px; font-weight: bold; }
+.choices button.with-note small { display: block; margin-top: 2px; font-size: 12px; font-weight: normal; color: #666; line-height: 1.4; }
+.choices button.with-note.selected small { color: #2d5a43; }
 /* 項目が多くても保存ボタンが常に見えるよう、入力画面の下に固定する */
 .dlg-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;
   position: sticky; bottom: -14px; background: #fff; padding: 8px 0 14px; }
@@ -340,6 +445,8 @@ dialog h3 { margin: 0 0 4px; font-size: 16px; }
 @media (max-width: 899px) {
   .resume-bar { bottom: calc(var(--dock-h) + env(safe-area-inset-bottom)); }
 }
+/* 全画面（z-index 39〜42）で見直しているときも、黒い幕より手前、下に固定した操作ボタンのすぐ上に出す（PC も） */
+body.focus-mode .resume-bar { z-index: 43; bottom: calc(var(--dock-h) + env(safe-area-inset-bottom) + 8px); }
 
 /* ===== 記録の準備（prepView.js） ===== */
 /* 動画の下の「動画の上で記録する準備をする」 */
@@ -370,6 +477,7 @@ body.prep-open { overflow: hidden; }
 .prep-done { display: block; width: 100%; margin-top: 8px; padding: 12px; border: none; border-radius: 10px;
   background: #1f6f4a; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
 .prep-done:disabled { background: #bbb; cursor: default; }
+.prep-done[hidden] { display: none; }
 /* スマホで縦長の動画のとき（prepView.js が side を付ける）：ボタンを動画の右に縦に並べて、動画を大きく出す */
 .prep.side { display: grid; grid-template-columns: minmax(0, 1fr) 100px; grid-template-rows: auto minmax(0, 1fr); }
 .prep.side .prep-head { grid-column: 1 / -1; }

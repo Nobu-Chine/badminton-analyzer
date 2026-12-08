@@ -18,6 +18,12 @@ const Rules = (() => {
     return record.player === '自分' ? '相手' : '自分';
   }
 
+  // 「甘かった球」を打った人。失点のときは、いつも自分が上げた球（自分のミスでも、相手に決められたときでも）
+  //   得点の古い記録（前の形の「きっかけ」）は、決めた人の相手
+  function sweetBallBy(record) {
+    return score(record) === '失点' ? '自分' : setupBy(record);
+  }
+
   // 落ちた場所（タップした位置）から、ネット前／中盤／コート奥を判定する。コートの外なら null
   // 座標はネットが y=0。相手コートでも自分コートでも、ネットからの距離で考える
   function zone(record) {
@@ -32,6 +38,29 @@ const Rules = (() => {
   // 失点の記録か（誰が・どうなった が両方選ばれていて、失点になるとき）
   function isLoss(record) {
     return !!record.player && !!record.outcome && score(record) === '失点';
+  }
+
+  // 場面（options.js で、場面ごとに選択肢を分けるときの名前）。誰が・どうなった がそろうまでは null
+  function scene(record) {
+    if (!record.player || !record.outcome) return null;
+    return (record.player === '自分' ? 'my' : 'their') + (record.outcome === 'ミス' ? 'Miss' : 'Win');
+  }
+
+  // 今の場面で出す選択肢（'名前' か { label, note } の並び）
+  function choicesFor(key, draft) {
+    const o = Options[key];
+    if (Array.isArray(o)) return o;
+    return o[scene(draft)] || [];
+  }
+  const labelOf = (choice) => (typeof choice === 'string' ? choice : choice.label);
+
+  // 選んである値が、今の場面の選択肢にない項目（場面を変えたときや、名前を変える前の値）
+  //   場面で選択肢が変わる項目だけを見る（「動きが遅れた」のように両方にあるものは残る）
+  const bySceneKeys = Object.keys(Options).filter((key) =>
+    !Array.isArray(Options[key]) && Object.values(Options[key]).every(Array.isArray));
+  function invalidKeys(draft) {
+    return bySceneKeys.filter((key) =>
+      draft[key] && !choicesFor(key, draft).some((c) => c && labelOf(c) === draft[key]));
   }
 
   // 今の入力内容では使わない項目（入力画面では隠して、値も消す）
@@ -101,8 +130,26 @@ const Rules = (() => {
       if (score(r) === '失点' && (r.setup || r.setupShot)) r.cause = '甘い球を上げた';
       delete r.setup;
     }
+
+    // 4. 失点の原因を場面ごとの選択肢に変えた（12/04）→ 古い名前を新しい名前に読み替える
+    const renamed = OLD_CAUSE[scene(r)];
+    if (r.cause && renamed && renamed[r.cause]) r = Object.assign({}, r, { cause: renamed[r.cause] });
     return r;
   }
 
-  return { score, setupBy, zone, isLoss, inactiveKeys, missingItems, upgrade };
+  // 失点の原因の古い名前 → 新しい名前（場面ごと）。記録は消さずに、名前だけ読み替える
+  //   相手に決められた＋ショット自体 は、今の選択肢のどれとも合わないので「（旧）」を付けて残す
+  const OLD_CAUSE = {
+    myMiss: {
+      'ショット自体': '余裕があったのにミスした',
+      '甘い球を上げた': '前の球が甘くて攻められた',
+      '相手が上手い': '相手の球が良かった',
+    },
+    theirWin: {
+      'ショット自体': '（旧）ショット自体',
+      '相手が上手い': '相手の球が良かった',
+    },
+  };
+
+  return { score, setupBy, sweetBallBy, zone, isLoss, scene, choicesFor, labelOf, inactiveKeys, invalidKeys, missingItems, upgrade };
 })();
