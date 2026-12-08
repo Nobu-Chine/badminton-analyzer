@@ -5,7 +5,7 @@ const VideoList = (() => {
   const list = document.getElementById('videoListItems');
   let onDeleteVideo = null;
 
-  // onDelete(video)：×ボタンが押されたとき（確認は呼び出し側で出す）
+  // onDelete(video)：［削除］が押されたとき（確認は出さず、呼び出し側が［元に戻す］を出す）
   function init(onDelete) {
     onDeleteVideo = onDelete;
   }

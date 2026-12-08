@@ -281,8 +281,6 @@ const Matches = (() => {
       return m ? m.records.filter((r) => r.videoKey === key).length : 0;
     },
 
-    // 今の試合から動画を外す。その動画に付けた記録も一緒に消す（動画ファイル自体には触らない）
-    // 動画も記録もなくなった試合は、試合ごと消して、残っている試合に切り替える
     // その動画の記録・ラリーの印・コートチェンジだけを消して、最初からにする（動画は試合に残す）
     clearVideoData(key) {
       const m = current();
@@ -293,17 +291,49 @@ const Matches = (() => {
       return save();
     },
 
+    // 今の試合から動画を外す。その動画に付けた記録も一緒に消す（動画ファイル自体には触らない）
+    // 確認は出さず、［元に戻す］で戻せるようにする
+    // 戻り値：{ ok: 保存できたか, removed: restoreVideo に渡すと元に戻せるもの（なければ null） }
     removeVideo(key) {
       const m = current();
-      if (!m) return save();
+      if (!m) return { ok: save(), removed: null };
+      const videoIndex = m.videos.findIndex((v) => v.key === key);
+      if (videoIndex < 0) return { ok: save(), removed: null };
+      const removed = {
+        matchId: m.id, name: m.name, video: m.videos[videoIndex], videoIndex,
+        records: m.records.filter((r) => r.videoKey === key), match: null, matchIndex: -1,
+      };
       m.videos = m.videos.filter((v) => v.key !== key);
       m.records = m.records.filter((r) => r.videoKey !== key);
       if (m.videos.length === 0 && m.records.length === 0) {
+        // 動画も記録もなくなった試合は、試合ごと消して、残っている試合に切り替える
+        removed.match = m;
+        removed.matchIndex = data.matches.indexOf(m);
         data.matches = data.matches.filter((x) => x !== m);
         data.currentId = data.matches.length > 0 ? data.matches[0].id : null;
       } else {
         renameIfAuto(m);
       }
+      return { ok: save(), removed };
+    },
+
+    // 外した動画と、その記録を元に戻す（［元に戻す］）。その試合を開いた状態にする
+    restoreVideo(removed) {
+      if (!removed) return save();
+      let m = data.matches.find((x) => x.id === removed.matchId);
+      if (!m) {
+        if (!removed.match) return save();
+        m = removed.match;
+        data.matches.splice(Math.min(removed.matchIndex, data.matches.length), 0, m);
+      }
+      if (!m.videos.some((v) => v.key === removed.video.key)) {
+        m.videos.splice(Math.min(removed.videoIndex, m.videos.length), 0, removed.video);
+      }
+      const ids = new Set(m.records.map((r) => r.id));
+      removed.records.filter((r) => !ids.has(r.id)).forEach((r) => m.records.push(r));
+      sortRecords(m);
+      if (m.autoName) m.name = removed.name;
+      data.currentId = m.id;
       return save();
     },
 

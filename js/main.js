@@ -208,16 +208,24 @@ Clips.init({
 });
 
 VideoList.init((video) => {
-  // 動画を試合から外す。記録があれば件数も伝える
+  // 動画を試合から外す（その動画の記録も消える）。確認は出さず、しばらく［元に戻す］で戻せる（undoBar.js）
+  //   戻したときに動画を選び直さなくていいよう、ファイルは控えておく
+  const wasShown = Clips.currentKey() === video.key;
+  const file = Clips.fileOf(video.key);
   const n = Matches.recordCountOfVideo(video.key);
-  const msg = 'この動画を削除しますか？\n' + video.name +
-    (n > 0 ? '\n\nこの動画の記録（' + n + '件）も削除されます。' : '') +
-    '\n\n※ スマホやPCにある動画ファイル自体は消えません。';
-  if (!confirm(msg)) return;
-  saved(Matches.removeVideo(video.key));
+  Playlist.stop();
+  const { ok, removed } = Matches.removeVideo(video.key);
+  saved(ok);
+  if (!removed) return;
   Clips.forget(video.key);
   syncClips(Clips.currentKey()); // 再生中の動画を消したときは、残りの動画に切り替わる
   refresh();
+  UndoBar.show('動画「' + video.name + '」' + (n > 0 ? 'と記録' + n + '件' : '') + 'を削除しました', () => {
+    saved(Matches.restoreVideo(removed));
+    Clips.remember(video.key, file);
+    syncClips(wasShown ? video.key : Clips.currentKey());
+    refresh();
+  });
 });
 
 Tabs.init();
