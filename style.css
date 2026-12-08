@@ -334,6 +334,24 @@ button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
 /* 前の試合を開く（pastMatches.js） */
 .past-matches { margin-top: 12px; }
 .past-matches[hidden] { display: none; }
+/* 最近削除した項目（trashView.js）。ホームの一番下に、たたんで出す */
+.trash { margin-top: 14px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 10px; background: #fafafa; }
+.trash[hidden], .trash-status[hidden] { display: none; }
+.trash summary { font-size: 14px; color: #444; cursor: pointer; }
+.trash-note { margin: 8px 0; font-size: 12px; color: #666; }
+.trash-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.trash-item { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #e3e3e3; border-radius: 8px; background: #fff; }
+.trash-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.trash-label { font-size: 14px; color: #222; overflow-wrap: anywhere; }
+.trash-meta { font-size: 12px; color: #666; }
+.trash-error { font-size: 12px; color: #c0392b; }
+/* ［元に戻す］を上に大きく、危ない［完全に削除］は下に小さく離して置く */
+.trash-actions { flex-shrink: 0; display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 7.5em; }
+.trash-restore { padding: 8px 6px; border: 1px solid #1f6f4a; border-radius: 8px; background: #fff; color: #1f6f4a;
+  font-size: 13px; font-weight: bold; cursor: pointer; }
+.trash-purge { padding: 2px 0; border: none; background: none; color: #c0392b; font-size: 11px; text-decoration: underline; cursor: pointer; }
+.trash-purge.armed { padding: 4px; border: 1px solid #c0392b; border-radius: 6px; background: #c0392b; color: #fff; text-decoration: none; }
+.trash-status { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: #e8f4ee; color: #1f6f4a; font-size: 13px; }
 .pm-need { margin-bottom: 14px; padding: 12px; border: 1px solid #9cc9b0; border-radius: 10px; background: #f3faf6; }
 .pm-home { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #1f6f4a; font-size: 16px; font-weight: bold; color: #1f6f4a; }
 .pm-title { margin: 0 0 6px; font-size: 14px; font-weight: bold; color: #333; }

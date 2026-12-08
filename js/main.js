@@ -28,6 +28,7 @@ function refresh() {
   syncPrep();
   syncFinish();
   syncPast();
+  syncTrash();
   syncRecordArea();
 }
 
@@ -166,6 +167,7 @@ function syncClips(preferKey) {
 }
 
 saved(Matches.init(Rules.upgrade));
+saved(Trash.init()); // 最近削除した項目（期限が過ぎたものはここで消える）
 
 Player.init({ isBlocked: () => RecordDialog.isOpen() });
 PlaybackTools.init(); // 速さ・細かいバー・1コマ送り
@@ -214,18 +216,70 @@ VideoList.init((video) => {
   const file = Clips.fileOf(video.key);
   const n = Matches.recordCountOfVideo(video.key);
   Playlist.stop();
+  const matchName = currentMatchName();
   const { ok, removed } = Matches.removeVideo(video.key);
   saved(ok);
   if (!removed) return;
   Clips.forget(video.key);
   syncClips(Clips.currentKey()); // 再生中の動画を消したときは、残りの動画に切り替わる
   refresh();
-  UndoBar.show('動画「' + video.name + '」' + (n > 0 ? 'と記録' + n + '件' : '') + 'を削除しました', () => {
-    saved(Matches.restoreVideo(removed));
-    Clips.remember(video.key, file);
-    syncClips(wasShown ? video.key : Clips.currentKey());
-    refresh();
+  trashAndOffer({
+    kind: 'video', label: '動画「' + video.name + '」' + (n > 0 ? 'と記録' + n + '件' : ''), matchName,
+    payload: removed, memo: { key: video.key, file, wasShown },
   });
+});
+
+// 今開いている試合の名前（なければ null）
+function currentMatchName() {
+  const m = Matches.list().find((x) => x.id === Matches.currentId());
+  return m ? m.name : null;
+}
+
+// ===== 消したものを「最近削除した項目」へ入れる（trash.js / trashView.js）=====
+// 試合・動画・記録は、確認を出さずに消す。消した直後は8秒の帯（undoBar.js）から、あとからでもホームの一番下から戻せる
+function trashAndOffer(item) {
+  const { ok, id } = Trash.add(item);
+  saved(ok);
+  syncTrash();
+  UndoBar.show(item.label + 'を削除しました', () => restoreFromTrash(id, true));
+}
+
+const RESTORE = { match: Matches.restoreMatch, video: Matches.restoreVideo, record: Matches.restoreRecord };
+// select：戻した試合を開くか（8秒の帯からは、消す前と同じ状態に戻すので開く。ホームの一覧からは開かない）
+function restoreFromTrash(id, select) {
+  const item = Trash.get(id);
+  if (!item) return;
+  const { ok, restored, reason } = RESTORE[item.kind](item.payload, select);
+  saved(ok);
+  if (!restored) {
+    TrashView.setError(id, reason);
+    syncTrash();
+    return;
+  }
+  // 動画を戻したら、選び直さなくていいようにファイルも覚え直す
+  const memo = Trash.memoOf(id);
+  if (memo) Clips.remember(memo.key, memo.file);
+  saved(Trash.remove(id));
+  if (select) {
+    if (item.kind !== 'match') markChanged(); // 記録が変わったので［記録をおわる］を出す
+    syncClips(memo && memo.wasShown ? memo.key : Clips.currentKey());
+  } else {
+    TrashView.showStatus(item.label + 'を元に戻しました');
+  }
+  refresh();
+}
+
+// 最近削除した項目は、ホーム（動画を開いていないとき）だけ出す
+function syncTrash() {
+  TrashView.render(Trash.list(), { visible: !Player.hasVideo(), daysLeft: Trash.daysLeft });
+}
+TrashView.init({
+  onRestore: (id) => restoreFromTrash(id, false),
+  // 完全に削除（取り消せない。trashView.js で2回押してもらう）
+  onPurge(id) {
+    saved(Trash.remove(id));
+    syncTrash();
+  },
 });
 
 Tabs.init();
@@ -579,11 +633,16 @@ RecordList.init({
     Player.pause();
     RecordDialog.edit(record);
   },
+  // 記録を1件消す。確認は出さず、元に戻せるようにする（最近削除した項目へ）
   onDelete(record) {
-    if (!confirm('この記録を削除しますか？')) return;
-    saved(Matches.removeRecord(record.id));
+    const matchName = currentMatchName();
+    const { ok, removed } = Matches.removeRecord(record.id);
+    saved(ok);
+    if (!removed) return;
     markChanged();
     refresh();
+    const what = [record.player, record.shot].filter(Boolean).join(' ');
+    trashAndOffer({ kind: 'record', label: '記録（' + Player.formatTime(record.time) + (what ? ' ' + what : '') + '）', matchName, payload: removed });
   },
 });
 
@@ -627,19 +686,16 @@ PastMatches.init({
   onRename: (id, name) => RenameView.open(id, name),
   // 記録をおわって閉じた動画を、また開く
   onResume: resumeRecording,
-  // 試合を消す。確認は出さず、間違えたら［元に戻す］で戻せるようにする（undoBar.js）
+  // 試合を消す。確認は出さず、元に戻せるようにする（最近削除した項目へ）
   onDelete(id, name) {
     Playlist.stop();
+    const count = (Matches.list().find((m) => m.id === id) || {}).count || 0;
     const { ok, removed } = Matches.removeMatch(id);
     saved(ok);
     if (!removed) return;
     if (removed.wasCurrent) syncClips();
     refresh();
-    UndoBar.show('「' + name + '」を削除しました', () => {
-      saved(Matches.restoreMatch(removed));
-      if (removed.wasCurrent) syncClips();
-      refresh();
-    });
+    trashAndOffer({ kind: 'match', label: '試合「' + name + '」' + (count > 0 ? '（記録' + count + '件）' : ''), payload: removed });
   },
   onStats() {
     Tabs.select('stats');
