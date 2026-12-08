@@ -103,6 +103,9 @@ const Clips = (() => {
     close,
     // 読み込み済みの一覧から外す（試合から外した動画用）
     forget: (key) => files.delete(key),
+    // 外した動画を［元に戻す］で戻すとき、選び直さなくていいように、ファイルを受け取って覚え直す
+    fileOf: (key) => files.get(key) || null,
+    remember: (key, file) => { if (file) files.set(key, file); },
     has: (key) => files.has(key),
     currentKey: () => (index < 0 ? null : order[index]),
     // 今の試合の動画のうち、まだ選ばれていない本数
