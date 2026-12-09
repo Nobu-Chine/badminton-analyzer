@@ -564,6 +564,15 @@ Court.init((x, y) => {
   RecordDialog.open(Player.currentTime(), x, y, { videoKey: Clips.currentKey() });
 }, courtView);
 
+// 記録画面の［🎤 声で選ぶ］：聞き取った文からボタンを選ぶ（当てはめ方は voiceParse.js）
+VoiceInput.init({
+  onHeard(texts) {
+    const r = VoiceParse.best(texts, RecordDialog.current(), Rules);
+    RecordDialog.apply(r.values);
+    return r.picked;
+  },
+});
+
 RecordDialog.init({
   missingItems: Rules.missingItems,
   inactiveKeys: Rules.inactiveKeys,

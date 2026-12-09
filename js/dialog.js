@@ -143,8 +143,17 @@ const RecordDialog = (() => {
     dialog.scrollTop = 0;
   }
 
+  // 外から選択を入れる（声で選ぶ など）。押したときと同じく、使わない項目は消して描き直す
+  function apply(values) {
+    if (!draft) return;
+    Object.assign(draft, values);
+    clearInactive();
+    renderChoices();
+  }
+
   return {
-    init, open, edit, discard,
+    init, open, edit, discard, apply,
+    current: () => (draft ? Object.assign({}, draft) : null), // 入力中の内容の写し（なければ null）
     isOpen: () => dialog.open,
     hasDraft: () => !!draft, // 入力途中の記録があるか（見直し中も含む）
     draftVideoKey: () => (draft ? draft.videoKey : null), // 見直し中の記録の動画（なければ null）
