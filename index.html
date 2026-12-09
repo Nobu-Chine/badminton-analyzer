@@ -329,6 +329,10 @@
 <dialog id="dialog">
   <h3 id="dlgTitle">記録する</h3>
   <div class="dlg-time" id="dlgTime"></div>
+  <div class="voice-row" id="voiceRow" hidden>
+    <button type="button" class="voice-btn" id="voiceBtn">🎤 声で選ぶ</button>
+    <p class="voice-status" id="voiceStatus" role="status"></p>
+  </div>
   <div class="group">
     <div class="group-label">誰が<small>（最後にシャトルを打った人）</small></div>
     <div class="choices" data-key="player"></div>
@@ -383,6 +387,8 @@
 <script src="js/settings.js"></script>
 <script src="js/options.js"></script>
 <script src="js/rules.js"></script>
+<script src="js/voiceWords.js"></script>
+<script src="js/voiceParse.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/matches.js"></script>
 <script src="js/clips.js"></script>
@@ -396,6 +402,7 @@
 <script src="js/court.js"></script>
 <script src="js/courtView.js"></script>
 <script src="js/dialog.js"></script>
+<script src="js/voiceInput.js"></script>
 <script src="js/sceneMemo.js"></script>
 <script src="js/cutDetect.js"></script>
 <script src="js/frameScan.js"></script>
