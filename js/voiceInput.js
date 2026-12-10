@@ -75,8 +75,8 @@ const VoiceInput = (() => {
   }
 
   function init({ onHeard }) {
-    // 音声認識がないブラウザでは、ボタンごと出さない
-    if (!recognition()) return;
+    // 設定で止めているとき（settings.js の voiceInput）と、音声認識がないブラウザでは、ボタンごと出さない
+    if (!Settings.voiceInput || !recognition()) return;
     row.hidden = false;
     setStatus(HINT);
     btn.onclick = () => {
