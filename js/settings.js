@@ -26,6 +26,9 @@ const Settings = {
   // 動画を選んで最初に「▶ 再生」を押したとき、自動で全画面にするか（focusMode.js）。false で自動にしない
   autoFullscreenOnFirstPlay: true,
 
+  // 記録画面の［🎤 声で選ぶ］を出すか（voiceInput.js）。false で出さない（12/10 いったん止めた。戻すときは true）
+  voiceInput: false,
+
   // 「◀ ○秒」「○秒 ▶」で動く秒数（player.js）
   skipSeconds: 3,
 
