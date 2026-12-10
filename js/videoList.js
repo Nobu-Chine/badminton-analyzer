@@ -20,8 +20,7 @@ const VideoList = (() => {
     list.innerHTML = '';
     videos.forEach((v, i) => {
       const li = document.createElement('li');
-      const status = (v.key === currentKey ? '再生中' : isLoaded(v.key) ? '選択中' : '未選択') +
-        (v.youtubeId ? '・YouTube ✓' : '');
+      const status = v.key === currentKey ? '再生中' : isLoaded(v.key) ? '選択中' : '未選択';
       li.innerHTML =
         '<span class="video-no">動画' + (i + 1) + '</span>' +
         '<span class="video-name"></span>' +
@@ -30,7 +29,17 @@ const VideoList = (() => {
       li.querySelector('.video-name').textContent = v.name;
       const st = li.querySelector('.video-status');
       st.textContent = status;
-      st.classList.toggle('off', status.startsWith('未選択'));
+      st.classList.toggle('off', status === '未選択');
+      // YouTube に上げた動画は、押すと YouTube で開けるようにする（ちゃんと上がったか確かめられるように）
+      if (v.youtubeId) {
+        const a = document.createElement('a');
+        a.className = 'video-yt';
+        a.href = 'https://youtu.be/' + encodeURIComponent(v.youtubeId);
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'YouTube で見る';
+        st.after(a);
+      }
       li.querySelector('.del-btn').onclick = () => onDeleteVideo(v);
       list.appendChild(li);
     });
