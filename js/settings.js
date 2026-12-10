@@ -32,7 +32,7 @@ const Settings = {
   // YouTube に上げる（youtubeAuth.js / youtubeUpload.js / youtubeSync.js）
   youtube: {
     // Google Cloud で作ったログインの窓口（OAuth クライアント ID）。空のあいだは［YouTube に上げる］を出さない
-    clientId: '',
+    clientId: '277529996333-mj0q0307ols4nikr8m201jacft1fgddo.apps.googleusercontent.com',
     privacy: 'unlisted', // 限定公開（URL を知っている人だけが見られる。検索には出ない）
     categoryId: '17',    // YouTube のカテゴリ「スポーツ」
     chunkMB: 8,          // 1回に送る大きさ（MB）。途中で止まっても、この単位で続きから送れる
