@@ -38,6 +38,13 @@
       <summary id="videoListSummary"></summary>
       <ul id="videoListItems"></ul>
     </details>
+    <!-- YouTube に上げる（uploadView.js / youtubeSync.js）。上げておくと、スマホに動画がなくても見返せる
+         settings.js の youtube.clientId が空のあいだは出さない -->
+    <div class="yt-panel" id="ytPanel" hidden>
+      <button type="button" id="ytBtn">YouTube に上げる（限定公開）</button>
+      <progress id="ytProgress" max="1" value="0" hidden></progress>
+      <p class="yt-note" id="ytNote" role="status"></p>
+    </div>
     <!-- 記録の準備（prepView.js）：動画の上でコートの四隅をタップしておくと、動画の上で記録できる。動画ごとに最初の1回
          縦長の動画の下に置くと、スマホでは画面の外に隠れるので、動画の上に置く -->
     <div class="prep-row" id="prepRow" hidden>
@@ -411,6 +418,11 @@
 <script src="js/list.js"></script>
 <script src="js/matchPicker.js"></script>
 <script src="js/videoList.js"></script>
+<script src="js/screenAwake.js"></script>
+<script src="js/youtubeAuth.js"></script>
+<script src="js/youtubeUpload.js"></script>
+<script src="js/youtubeSync.js"></script>
+<script src="js/uploadView.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/weakness.js"></script>
 <script src="js/statsView.js"></script>

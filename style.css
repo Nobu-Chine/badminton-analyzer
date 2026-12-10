@@ -569,3 +569,15 @@ body.prep-open { overflow: hidden; }
 .landing-mark { position: fixed; z-index: 44; width: 22px; height: 22px; border-radius: 50%; background: #ff1a1a; border: 3px solid #fff;
   box-shadow: 0 0 0 1px rgba(0,0,0,.4); transform: translate(-50%, -50%); pointer-events: none; }
 .landing-mark[hidden] { display: none; }
+
+/* YouTube に上げる（uploadView.js）。記録の準備のボタンと同じ見た目 */
+.yt-panel { margin-top: 8px; }
+.yt-panel[hidden] { display: none; }
+.yt-panel button { width: 100%; padding: 10px 12px; border: 1px solid #1f6f4a; border-radius: 10px; background: #fff;
+  color: #1f6f4a; font-size: 14px; font-weight: bold; cursor: pointer; }
+.yt-panel button[hidden] { display: none; }
+.yt-panel button:disabled { color: #999; border-color: #ccc; background: #f4f4f4; cursor: default; }
+.yt-panel progress { display: block; width: 100%; height: 8px; margin-top: 6px; accent-color: #1f6f4a; }
+.yt-panel progress[hidden] { display: none; }
+.yt-note { margin: 4px 0 0; font-size: 12px; color: #666; line-height: 1.5; }
+.yt-note.error { color: #d9443b; }

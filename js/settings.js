@@ -29,6 +29,15 @@ const Settings = {
   // 記録画面の［🎤 声で選ぶ］を出すか（voiceInput.js）。false で出さない（12/10 いったん止めた。戻すときは true）
   voiceInput: false,
 
+  // YouTube に上げる（youtubeAuth.js / youtubeUpload.js / youtubeSync.js）
+  youtube: {
+    // Google Cloud で作ったログインの窓口（OAuth クライアント ID）。空のあいだは［YouTube に上げる］を出さない
+    clientId: '',
+    privacy: 'unlisted', // 限定公開（URL を知っている人だけが見られる。検索には出ない）
+    categoryId: '17',    // YouTube のカテゴリ「スポーツ」
+    chunkMB: 8,          // 1回に送る大きさ（MB）。途中で止まっても、この単位で続きから送れる
+  },
+
   // 「◀ ○秒」「○秒 ▶」で動く秒数（player.js）
   skipSeconds: 3,
 

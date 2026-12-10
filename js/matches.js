@@ -2,7 +2,8 @@
 // 1つの試合には動画を何本でも入れられる（1本で1試合／ラリーごとの短い動画、どちらでもいい）。
 // 保存の仕組みは Store（storage.js）に任せる。
 //
-// 試合の形：{ id, name, videos: [{ key, name, lastModified }], records: [{ ..., videoKey }] }
+// 試合の形：{ id, name, videos: [{ key, name, lastModified, youtubeId? }], records: [{ ..., videoKey }] }
+//   youtubeId は YouTube に上げた動画の ID（上げていなければない）
 //   key は動画の見分け用（ファイル名＋大きさ）。記録は videoKey で「どの動画の何秒目か」を持つ。
 const Matches = (() => {
   const KEY = 'badminton-matches';
@@ -90,6 +91,11 @@ const Matches = (() => {
 
   // まだどの試合にも入っていない動画だけを、試合 m に足す
   function addNewVideos(m, videos) {
+    // すでに入っている動画でも、YouTube に上げた ID を知らなければ受け取る（ほかの端末で上げた記録を読み込んだとき）
+    videos.forEach((v) => {
+      const have = m.videos.find((x) => x.key === v.key);
+      if (have && !have.youtubeId && v.youtubeId) have.youtubeId = v.youtubeId;
+    });
     videos.filter((v) => !matchOfVideo(v.key)).forEach((v) => m.videos.push(v));
     sortVideos(m);
     sortRecords(m);
@@ -275,10 +281,19 @@ const Matches = (() => {
       return save();
     },
 
-    // 今の試合の動画（撮影順）：[{ key, name }]
+    // 今の試合の動画（撮影順）：[{ key, name, youtubeId }]
     videos() {
       const m = current();
-      return m ? m.videos.map((v) => ({ key: v.key, name: v.name })) : [];
+      return m ? m.videos.map((v) => ({ key: v.key, name: v.name, youtubeId: v.youtubeId || null })) : [];
+    },
+
+    // YouTube に上げた動画の ID を覚える。上げている間に試合を切り替えても、その動画が入っている試合に入れる
+    setYoutubeId(key, id) {
+      const m = matchOfVideo(key);
+      const v = m && m.videos.find((x) => x.key === key);
+      if (!v) return true; // 上げている間に試合から外された
+      v.youtubeId = id;
+      return save();
     },
 
     // 今の試合で、その動画に付いている記録の数

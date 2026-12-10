@@ -159,6 +159,7 @@ function emptyText() {
 // この試合の動画の一覧（再生中・選択中・未選択の表示があるので、動画が切り替わったときも描き直す）
 function refreshVideoList() {
   VideoList.render(Matches.videos(), { isLoaded: Clips.has, currentKey: Clips.currentKey(), hasMatch: !!Matches.currentId() });
+  UploadView.render(YouTubeSync.state());
 }
 
 // 今の試合の動画の並びを Clips に渡す（preferKey があればその動画を出す）
@@ -208,6 +209,17 @@ Clips.init({
     syncRecordArea();
   },
 });
+
+// YouTube に上げる（流れは youtubeSync.js、表示は uploadView.js）
+YouTubeSync.init({
+  videos: Matches.videos,
+  matchId: Matches.currentId,
+  matchName: () => { const m = Matches.list().find((x) => x.id === Matches.currentId()); return m ? m.name : 'バドミントンの試合'; },
+  fileOf: Clips.fileOf,
+  onUploaded(key, id) { saved(Matches.setYoutubeId(key, id)); refreshVideoList(); },
+  onChange: () => UploadView.render(YouTubeSync.state()),
+});
+UploadView.init(YouTubeSync.start);
 
 VideoList.init((video) => {
   // 動画を試合から外す（その動画の記録も消える）。確認は出さず、しばらく［元に戻す］で戻せる（undoBar.js）

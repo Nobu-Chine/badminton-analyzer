@@ -18,8 +18,9 @@
 `js/` は1つの部品＝1ファイル。各ファイルの1行目に役割が書いてあるので、直す前にそこを読む。
 
 - **つなぐだけ**：`main.js`。部品どうしをつなぐだけにする。すでに大きいので、処理を足すときは新しい部品のファイルを作って、main.js にはつなぐ行だけ足す
-- **表示だけ**：`player.js` `list.js` `statsView.js` `pastMatches.js` `finishView.js` `endNotice.js` `undoBar.js` `trashView.js` `voiceInput.js` `stepGuide.js` `focusMode.js` など
+- **表示だけ**：`player.js` `list.js` `statsView.js` `pastMatches.js` `finishView.js` `endNotice.js` `undoBar.js` `trashView.js` `voiceInput.js` `uploadView.js` `stepGuide.js` `focusMode.js` など
 - **計算だけ（画面に触らない）**：`stats.js` `weakness.js` `homography.js` `courtPoints.js` `cutDetect.js` `voiceParse.js`
+- **外とのやりとり**：`youtubeAuth.js`（Google ログイン）、`youtubeUpload.js`（YouTube へ送る）、`youtubeSync.js`（上げる流れ）、`screenAwake.js`（画面を消さない）
 - **データ**：`matches.js`（試合と記録）、`clips.js`（開いている動画）、`trash.js`（最近削除した項目）、`storage.js`（保存の仕組みだけ）
 - **設定（増やす・変えるときはここだけ直す）**
   - 選択肢：`options.js`（声で選ぶときの別の言い方は `voiceWords.js`）
