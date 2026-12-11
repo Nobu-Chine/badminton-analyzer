@@ -770,8 +770,9 @@ FinishView.init({
       Clips.close();
     }
     refresh();
-    // 次にすることを選んでもらう（集計を見る／続きを記録する／ホームにもどる）
-    FinishView.showFinished(name, Matches.records().length, canResume());
+    // 次にすることを選んでもらう（集計を見る／続きを記録する／ホームにもどる）。しばらく書き出していなければ、すすめる
+    FinishView.showFinished(name, Matches.records().length, canResume(), Backup.daysSinceExport());
+    Store.askToKeep();
   },
   onStats() {
     Tabs.select('stats');
@@ -780,6 +781,7 @@ FinishView.init({
   },
   onResume: resumeRecording,
   onHome: goHome,
+  onExport: Backup.exportNow,
 });
 
 // 「サンプルで試す」：サンプルの試合に記録とラリーの印がまだなければ入れる（中身は sampleData.js）

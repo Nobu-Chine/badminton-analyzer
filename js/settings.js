@@ -29,6 +29,9 @@ const Settings = {
   // 記録画面の［🎤 声で選ぶ］を出すか（voiceInput.js）。false で出さない（12/10 いったん止めた。戻すときは true）
   voiceInput: false,
 
+  // 記録をおわったとき、最後に書き出してからこの日数たっていたら、書き出しをすすめる（finishView.js）
+  backupRemindDays: 14,
+
   // 「◀ ○秒」「○秒 ▶」で動く秒数（player.js）
   skipSeconds: 3,
 

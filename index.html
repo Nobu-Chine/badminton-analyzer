@@ -294,10 +294,18 @@
 <dialog class="step-guide" id="finishedDialog">
   <div class="step-head">記録をおわりました</div>
   <p class="step-text" id="finishedText"></p>
+  <!-- 動画を残さなくても、記録と集計は残ることを伝える（スマホの容量を空けてもらうため） -->
+  <p class="finished-note">続きを記録しないなら、スマホの動画は消しても大丈夫です。記録と集計は、このアプリに残ります</p>
   <div class="finished-buttons">
     <button type="button" class="main" id="finishedStatsBtn">集計を見る</button>
     <button type="button" id="finishedResumeBtn">続きを記録する（動画を開く）</button>
     <button type="button" id="finishedHomeBtn">🏠 ホームにもどる（試合の一覧）</button>
+  </div>
+  <!-- しばらく書き出していないときだけ出す（日数は settings.js の backupRemindDays） -->
+  <div class="finished-backup" id="finishedBackup" hidden>
+    <p class="finished-backup-text" id="finishedBackupText"></p>
+    <button type="button" class="link-btn" id="finishedExportBtn">記録を書き出す（念のため）</button>
+    <p class="finished-backup-text" id="finishedExportNote" role="status"></p>
   </div>
 </dialog>
 
