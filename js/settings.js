@@ -29,6 +29,12 @@ const Settings = {
   // 記録画面の［🎤 声で選ぶ］を出すか（voiceInput.js）。false で出さない（12/10 いったん止めた。戻すときは true）
   voiceInput: false,
 
+  // 練習テーマ（progress.js）：試合ごとに、テーマに当てはまる失点の割合を前の試合と比べる
+  theme: {
+    minLosses: 5,   // 失点がこれだけない試合は比べない（少ないと、たまたまの1点で大きく動いてしまうため）
+    samePoints: 5,  // 割合の差がこれ（ポイント）より小さいときは「同じくらい」にする
+  },
+
   // 記録をおわったとき、最後に書き出してからこの日数たっていたら、書き出しをすすめる（finishView.js）
   backupRemindDays: 14,
 

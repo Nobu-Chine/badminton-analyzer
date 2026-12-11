@@ -4,6 +4,7 @@ const StatsView = (() => {
   const scope = document.getElementById('statsScope');
 
   let onPick = null;
+  let onTheme = null; // ［練習のテーマにする］が押されたとき
   let lastPicked = ''; // 最後に押した棒・文の見分け（描き直したあとも同じ場所を探せるように）
 
   // 押したものを覚えてから、受け取った関数に渡す
@@ -14,8 +15,10 @@ const StatsView = (() => {
 
   // onScopeChange('match' | 'all')：「この試合／全試合」が切り替わったとき
   // onSelect(choice)：棒が押されたとき。choice は { section, key, label, description }
-  function init({ onScopeChange, onSelect }) {
+  // onPickTheme(line)：弱点のひとことの［練習のテーマにする］が押されたとき（line は Weakness.find の lines の1つ）
+  function init({ onScopeChange, onSelect, onPickTheme }) {
     onPick = onSelect;
+    onTheme = onPickTheme;
     scope.addEventListener('change', () => onScopeChange(scope.value));
   }
 
@@ -55,7 +58,8 @@ const StatsView = (() => {
   }
 
   // 弱点のひとこと（weakness：Weakness.find の結果）。文を押すと、棒と同じくその場面を順に再生する
-  function renderWeakness(weakness) {
+  //   文の下に［練習のテーマにする］。今のテーマと同じなら「今の練習テーマ」と出す（isTheme(choice)：今のテーマか）
+  function renderWeakness(weakness, isTheme) {
     const wrap = el('div', 'weakness');
     wrap.appendChild(el('div', 'weakness-title', '弱点のひとこと'));
     if (!weakness.ready) {
@@ -73,18 +77,25 @@ const StatsView = (() => {
       b.dataset.pickId = 'weakness:' + i;
       b.onclick = () => pick(b.dataset.pickId, line.choice);
       wrap.appendChild(b);
+      const now = isTheme(line.choice);
+      const t = el('button', 'weakness-theme', now ? '✓ 今の練習テーマ' : '練習のテーマにする');
+      t.type = 'button';
+      t.disabled = now;
+      t.onclick = () => onTheme(line);
+      wrap.appendChild(t);
     });
     return wrap;
   }
 
   // summary：Stats.summarize の結果 / weakness：Weakness.find の結果 / emptyText：記録がないときに出す文
-  function render(summary, weakness, emptyText = 'まだ記録はありません') {
+  // isTheme(choice)：その失点が今の練習テーマか
+  function render(summary, weakness, emptyText = 'まだ記録はありません', isTheme = () => false) {
     box.innerHTML = '';
     if (summary.total === 0) {
       box.appendChild(el('p', 'empty', emptyText));
       return;
     }
-    box.appendChild(renderWeakness(weakness));
+    box.appendChild(renderWeakness(weakness, isTheme));
 
     // 合計（得点・失点）
     const tiles = el('div', 'stats-tiles');
