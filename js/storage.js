@@ -23,4 +23,12 @@ const Store = {
   remove(key) {
     try { localStorage.removeItem(key); } catch (e) { /* 保存できない環境では何もしない */ }
   },
+
+  // ブラウザに「容量が足りなくなっても、この保存は消さないで」と頼む（効くかどうかはブラウザしだい）
+  //   起動したときに頼むと、ブラウザによっては確認が出るので、記録をおわったとき（使う人が押したあと）に呼ぶ
+  askToKeep() {
+    try {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    } catch (e) { /* 対応していないブラウザでは何もしない */ }
+  },
 };

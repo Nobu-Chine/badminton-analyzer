@@ -20,9 +20,14 @@ const FinishView = (() => {
   // onSave(name)：［保存しておわる］を押したとき
   // onCover()：［今の場面を一覧の画像にする］を押したとき。決めた画像を返す（取れなければ null）
   // 保存したあとのポップアップ：onStats()［集計を見る］/ onResume()［続きを記録する］/ onHome()［ホームにもどる］
-  function init({ onSave: save, onCover, onStats, onResume, onHome }) {
+  //   onExport()［記録を書き出す］
+  function init({ onSave: save, onCover, onStats, onResume, onHome, onExport }) {
     onSave = save;
     const finished = $('finishedDialog');
+    $('finishedExportBtn').onclick = () => {
+      onExport();
+      $('finishedExportNote').textContent = 'ファイルに書き出しました。iPhone では「ファイル」アプリの「ダウンロード」に入ります';
+    };
     [['finishedStatsBtn', onStats], ['finishedResumeBtn', onResume], ['finishedHomeBtn', onHome]].forEach(([id, fn]) => {
       $(id).onclick = () => { finished.close(); fn(); };
     });
@@ -56,9 +61,15 @@ const FinishView = (() => {
 
   // 保存したあとのポップアップ：次にすること（集計を見る／続きを記録する／ホームにもどる）を選んでもらう
   //   canResume：動画を選び直さずに続きを記録できるか（できなければ［続きを記録する］は出さない）
-  function showFinished(name, total, canResume) {
+  //   daysSinceExport：最後に書き出してからの日数（一度もなければ null）。しばらくたっていたら書き出しをすすめる
+  function showFinished(name, total, canResume, daysSinceExport) {
     $('finishedText').textContent = '「' + name + '」を保存しました（記録 ' + total + '点）。次にすることを選んでください';
     $('finishedResumeBtn').hidden = !canResume;
+    const remind = daysSinceExport === null || daysSinceExport >= Settings.backupRemindDays;
+    $('finishedBackup').hidden = !remind;
+    $('finishedExportNote').textContent = '';
+    $('finishedBackupText').textContent = '記録はこのスマホのブラウザの中にだけあります。しばらく開かないと消えることがあるので、ときどきファイルに書き出しておくと安心です（' +
+      (daysSinceExport === null ? 'まだ書き出していません' : '前に書き出したのは ' + daysSinceExport + '日前') + '）';
     $('finishedDialog').showModal();
   }
 

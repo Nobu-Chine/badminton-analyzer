@@ -569,3 +569,10 @@ body.prep-open { overflow: hidden; }
 .landing-mark { position: fixed; z-index: 44; width: 22px; height: 22px; border-radius: 50%; background: #ff1a1a; border: 3px solid #fff;
   box-shadow: 0 0 0 1px rgba(0,0,0,.4); transform: translate(-50%, -50%); pointer-events: none; }
 .landing-mark[hidden] { display: none; }
+
+/* 記録をおわったあとのポップアップ：動画は消して大丈夫・書き出しのすすめ（finishView.js） */
+.finished-note { margin: -4px 0 12px; font-size: 13px; line-height: 1.6; color: #555; }
+.finished-backup { margin-top: 14px; padding-top: 10px; border-top: 1px solid #eee; }
+.finished-backup[hidden] { display: none; }
+.finished-backup-text { margin: 0 0 4px; font-size: 12px; line-height: 1.6; color: #666; }
+.finished-backup .link-btn { font-size: 13px; }
