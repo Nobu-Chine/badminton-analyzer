@@ -4,7 +4,7 @@ const StatsView = (() => {
   const scope = document.getElementById('statsScope');
 
   let onPick = null;
-  let onTheme = null; // ［練習のテーマにする］が押されたとき
+  let onTheme = null; // ［これを練習する］が押されたとき
   let lastPicked = ''; // 最後に押した棒・文の見分け（描き直したあとも同じ場所を探せるように）
 
   // 押したものを覚えてから、受け取った関数に渡す
@@ -15,7 +15,7 @@ const StatsView = (() => {
 
   // onScopeChange('match' | 'all')：「この試合／全試合」が切り替わったとき
   // onSelect(choice)：棒が押されたとき。choice は { section, key, label, description }
-  // onPickTheme(line)：弱点のひとことの［練習のテーマにする］が押されたとき（line は Weakness.find の lines の1つ）
+  // onPickTheme(line)：いちばん多い失点の［これを練習する］が押されたとき（line は Weakness.find の lines の1つ）
   function init({ onScopeChange, onSelect, onPickTheme }) {
     onPick = onSelect;
     onTheme = onPickTheme;
@@ -57,32 +57,38 @@ const StatsView = (() => {
     return wrap;
   }
 
-  // 弱点のひとこと（weakness：Weakness.find の結果）。文を押すと、棒と同じくその場面を順に再生する
-  //   文の下に［練習のテーマにする］。今のテーマと同じなら「今の練習テーマ」と出す（isTheme(choice)：今のテーマか）
+  // いちばん多い失点（weakness：Weakness.find の結果）。文にせず「見出し・名前・回数」だけで見せる
+  //   名前を押すと、棒と同じくその場面を順に再生する。右に［これを練習する］。今のテーマなら「✓ 練習中」（isTheme(choice)：今のテーマか）
   function renderWeakness(weakness, isTheme) {
     const wrap = el('div', 'weakness');
-    wrap.appendChild(el('div', 'weakness-title', '弱点のひとこと'));
+    wrap.appendChild(el('div', 'weakness-title', 'いちばん多い失点'));
     if (!weakness.ready) {
-      wrap.appendChild(el('p', 'weakness-wait', 'あと' + weakness.need + '点、失点を記録すると、ここにいちばん多い失点の傾向が出ます'));
+      wrap.appendChild(el('p', 'weakness-wait', 'あと' + weakness.need + '点、失点を記録すると出ます'));
       return wrap;
     }
     if (weakness.lines.length === 0) {
-      wrap.appendChild(el('p', 'weakness-wait', 'まだ目立つ傾向はありません（同じ失点が2回以上あると出ます）'));
+      wrap.appendChild(el('p', 'weakness-wait', 'まだ目立つものはありません'));
       return wrap;
     }
     weakness.lines.forEach((line, i) => {
-      const b = el('button', 'weakness-line', line.text);
+      const row = el('div', 'weakness-row');
+      const b = el('button', 'weakness-line');
       b.type = 'button';
-      b.title = '押すと、この場面だけを順に再生します';
+      b.title = line.text + '（押すと、この場面だけを順に再生します）';
       b.dataset.pickId = 'weakness:' + i;
       b.onclick = () => pick(b.dataset.pickId, line.choice);
-      wrap.appendChild(b);
+      b.appendChild(el('span', 'weakness-label', line.label));
+      const name = el('span', 'weakness-name', line.name);
+      name.appendChild(el('span', 'weakness-count', line.count + line.unit));
+      b.appendChild(name);
+      row.appendChild(b);
       const now = isTheme(line.choice);
-      const t = el('button', 'weakness-theme', now ? '✓ 今の練習テーマ' : '練習のテーマにする');
+      const t = el('button', 'weakness-theme', now ? '✓ 練習中' : 'これを練習する');
       t.type = 'button';
       t.disabled = now;
       t.onclick = () => onTheme(line);
-      wrap.appendChild(t);
+      row.appendChild(t);
+      wrap.appendChild(row);
     });
     return wrap;
   }

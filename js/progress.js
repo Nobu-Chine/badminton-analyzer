@@ -42,5 +42,12 @@ const Progress = (() => {
     return last ? compare(rows, last.id, opt) : null;
   }
 
-  return { perMatch, compare, latest };
+  // 棒に出す試合：その試合までの「比べられる試合」を、新しいほうから最大 n 個（古い順に並べて返す）
+  function history(rows, matchId, n = (Settings.theme.barCount)) {
+    const i = rows.findIndex((r) => r.id === matchId);
+    if (i < 0) return [];
+    return rows.slice(0, i + 1).filter((r) => r.rate !== null).slice(-n);
+  }
+
+  return { perMatch, compare, latest, history };
 })();

@@ -155,12 +155,14 @@ function syncTheme() {
   const theme = Theme.current();
   const rows = theme ? Progress.perMatch(Matches.byMatch(), theme.choice, { scoreOf: Rules.score, zoneOf: Rules.zone }) : [];
   const id = Matches.currentId();
+  const home = theme ? Progress.latest(rows) : null;
   ThemeView.render({
     theme,
     isHome: !id,
-    hasMatches: Matches.list().length > 0,
-    home: theme ? Progress.latest(rows) : null,
+    home,
     match: theme && id ? Progress.compare(rows, id) : null,
+    homeBars: home ? Progress.history(rows, home.now.id) : [],
+    matchBars: theme && id ? Progress.history(rows, id) : [],
   });
 }
 
@@ -313,7 +315,7 @@ Backup.init({
 });
 StatsView.init({
   onScopeChange: refresh,
-  // 弱点のひとことの［練習のテーマにする］：テーマを決めて、集計の上のテーマの欄を見せる
+  // いちばん多い失点（weakness.js）の［これを練習する］：テーマを決めて、集計の上のテーマの欄を見せる
   onPickTheme(line) {
     saved(Theme.set(line.choice, line.theme));
     ThemeView.markJustSet();
