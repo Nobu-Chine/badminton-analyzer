@@ -100,25 +100,6 @@
       <span id="clipLabel"></span>
       <button id="nextClipBtn">次の動画 ▶</button>
     </div>
-    <!-- ラリーの印（rallyNav.js）：始まりに印を付けて、ラリーごとに飛べる -->
-    <div class="rally-nav" id="rallyNav" hidden>
-      <div class="rally-buttons">
-        <button id="prevRallyBtn">◀ 前のラリー</button>
-        <button id="markRallyBtn">＋ ラリー開始</button>
-        <button id="nextRallyBtn">次のラリー ▶</button>
-      </div>
-      <div class="rally-info">
-        <span id="rallyLabel"></span>
-        <!-- RallyShot などで切り取ってつないだ動画は、つなぎ目で自動で区切れる（frameScan.js / cutDetect.js） -->
-        <button class="link-btn" id="cutScanBtn">ラリーを自動で見つける（ラリーの場面だけをつないだ動画）</button>
-        <span class="auto-status" id="cutScanStatus"></span>
-        <button class="link-btn" id="cutScanStopBtn" hidden>やめる</button>
-        <details id="rallyMarks" hidden>
-          <summary id="rallyMarksSummary"></summary>
-          <div class="rally-chips" id="rallyChips"></div>
-        </details>
-      </div>
-    </div>
     <!-- よく使う再生操作。スマホでは画面の下に固定する（コートのすぐ上に置いて、指の移動を少なくする） -->
     <div class="dock">
       <div class="controls">
@@ -329,17 +310,6 @@
   </div>
 </dialog>
 
-<!-- ラリーの検出中の画面（scanView.js）。終わるまで手前に出す -->
-<dialog class="step-guide" id="scanDialog">
-  <div class="step-head" id="scanTitle"></div>
-  <progress class="scan-bar" id="scanBar" max="1" value="0"></progress>
-  <p class="step-text" id="scanMessage"></p>
-  <div class="step-buttons">
-    <button id="scanStopBtn">やめる</button>
-    <button class="main" id="scanOkBtn" hidden>OK</button>
-  </div>
-</dialog>
-
 <dialog id="dialog">
   <h3 id="dlgTitle">記録する</h3>
   <div class="dlg-time" id="dlgTime"></div>
@@ -421,10 +391,6 @@
 <script src="js/dialog.js"></script>
 <script src="js/voiceInput.js"></script>
 <script src="js/sceneMemo.js"></script>
-<script src="js/cutDetect.js"></script>
-<script src="js/frameScan.js"></script>
-<script src="js/scanView.js"></script>
-<script src="js/rallyNav.js"></script>
 <script src="js/list.js"></script>
 <script src="js/matchPicker.js"></script>
 <script src="js/videoList.js"></script>

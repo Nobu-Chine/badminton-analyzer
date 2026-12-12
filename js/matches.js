@@ -287,13 +287,13 @@ const Matches = (() => {
       return m ? m.records.filter((r) => r.videoKey === key).length : 0;
     },
 
-    // その動画の記録・ラリーの印・コートチェンジだけを消して、最初からにする（動画は試合に残す）
+    // その動画の記録・コートチェンジ・記録の準備だけを消して、最初からにする（動画は試合に残す）
     clearVideoData(key) {
       const m = current();
       if (!m) return save();
       m.records = m.records.filter((r) => r.videoKey !== key);
       const v = m.videos.find((x) => x.key === key);
-      if (v) { v.rallies = []; v.sides = []; v.calib = null; }
+      if (v) { delete v.rallies; v.sides = []; v.calib = null; } // rallies は前にあったラリーの印の残り
       return save();
     },
 
@@ -413,38 +413,6 @@ const Matches = (() => {
     sideChanges(key) {
       const v = videoOf(key);
       return v && v.sides ? v.sides.map((p) => ({ time: p.time, side: p.side })) : [];
-    },
-
-    // ラリーの印：動画ごとに rallies: [時間, ...]（ラリーの始まり、時間順）
-
-    rallyStarts(key) {
-      const v = videoOf(key);
-      return v && v.rallies ? v.rallies.slice() : [];
-    },
-
-    // ラリーの始まりを足す（すぐ近くに印があれば足さない）
-    addRallyStart(key, time) {
-      const v = videoOf(key);
-      if (!v) return save();
-      const list = v.rallies || [];
-      if (!list.some((t) => Math.abs(t - time) < Settings.rallyMinGap)) {
-        v.rallies = list.concat([time]).sort((a, b) => a - b);
-      }
-      return save();
-    },
-
-    // ラリーの印を1つ消す（index は rallyStarts の並びの番号）
-    // その動画のラリーの印を全部消す（つなぎ目で区切り直すとき）
-    clearRallyStarts(key) {
-      const v = videoOf(key);
-      if (v) v.rallies = [];
-      return save();
-    },
-
-    removeRallyStart(key, index) {
-      const v = videoOf(key);
-      if (v && v.rallies) v.rallies.splice(index, 1);
-      return save();
     },
 
     // コートチェンジを1つ消す（index は sideChanges の並びの番号）
