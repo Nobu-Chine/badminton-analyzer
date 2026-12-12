@@ -23,7 +23,7 @@ const Progress = (() => {
   // 戻り値：{ now, prev, verdict, diff, need }
   //   verdict：'down'（減った）/ 'same'（同じくらい）/ 'up'（増えた）/ 'first'（比べる試合がまだない）
   //            / 'few'（この試合の失点が少なくて比べられない。need があと何点か）
-  //   diff：割合の差（ポイント。減ったらマイナス）
+  //   diff：割合の差（% の差。減ったらマイナス。画面には出さず、判定にだけ使う）
   function compare(rows, matchId, opt = Settings.theme) {
     const i = rows.findIndex((r) => r.id === matchId);
     if (i < 0) return null;
