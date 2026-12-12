@@ -275,13 +275,18 @@ body.focus-mode .dock-time { color: #ccc; }
 /* 集計 */
 .stats-head { display: flex; justify-content: flex-end; margin-bottom: 8px; }
 .stats-head select { padding: 6px 8px; font-size: 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
-/* 弱点のひとこと（集計のいちばん上）。押すとその場面を再生する */
+/* いちばん多い失点（集計のいちばん上）。見出し・名前・回数だけ。名前を押すとその場面を再生する */
 .weakness { margin-bottom: 12px; padding: 10px 12px; background: #fff4f3; border: 1px solid #f3c9c5; border-radius: 10px; }
-.weakness-title { font-size: 13px; font-weight: bold; color: #b3342b; margin-bottom: 4px; }
+.weakness-title { font-size: 13px; font-weight: bold; color: #b3342b; margin-bottom: 2px; }
 .weakness-wait { margin: 0; font-size: 13px; color: #666; }
-.weakness-line { display: block; width: 100%; margin-top: 4px; padding: 6px 0; border: none; background: none; text-align: left;
-  font: inherit; font-size: 15px; font-weight: bold; line-height: 1.5; color: #333; cursor: pointer; }
-.weakness-line::after { content: ' ▶'; color: #b3342b; font-size: 12px; }
+.weakness-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.weakness-row + .weakness-row { border-top: 1px solid #f3c9c5; }
+.weakness-line { flex: 1; min-width: 0; padding: 4px 0; border: none; background: none; text-align: left;
+  font: inherit; color: #333; cursor: pointer; }
+.weakness-label { display: block; font-size: 12px; color: #777; }
+.weakness-name { font-size: 17px; font-weight: bold; line-height: 1.4; }
+.weakness-name::after { content: ' ▶'; color: #b3342b; font-size: 12px; }
+.weakness-count { margin-left: 6px; font-size: 14px; font-weight: normal; color: #555; }
 .stats-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .stats-tile { background: #f4f5f7; border-radius: 10px; padding: 10px 12px; }
 .stats-tile-label { font-size: 13px; color: #555; }
@@ -577,20 +582,36 @@ body.prep-open { overflow: hidden; }
 .finished-backup-text { margin: 0 0 4px; font-size: 12px; line-height: 1.6; color: #666; }
 .finished-backup .link-btn { font-size: 13px; }
 
-/* 練習テーマ（themeView.js / statsView.js の［練習のテーマにする］） */
-.theme-card { margin: 12px 0; padding: 10px 12px; background: #eef6f1; border: 1px solid #b9dcc8; border-radius: 10px; }
+/* 練習テーマ（themeView.js / statsView.js の［これを練習する］）。文にせず、大きな数字と試合ごとの棒で見せる */
+.theme-card { position: relative; margin: 12px 0; padding: 10px 12px; background: #eef6f1; border: 1px solid #b9dcc8; border-radius: 10px; }
 .theme-card[hidden] { display: none; }
-.theme-head { display: flex; align-items: center; gap: 8px; }
+.theme-card.example { background: #fff; border-style: dashed; border-color: #9fbfad; }
+.theme-example-tag { display: inline-block; padding: 0 8px; border: 1px solid #9fbfad; border-radius: 6px; font-size: 12px; color: #1f6f4a; }
 .theme-title { font-size: 13px; font-weight: bold; color: #1f6f4a; }
-.theme-verdict { font-size: 12px; font-weight: bold; padding: 1px 8px; border-radius: 999px; }
+.theme-numbers { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 4px 0 2px; }
+.theme-unit { font-size: 13px; color: #555; }
+.theme-prev { font-size: 20px; color: #777; font-variant-numeric: tabular-nums; }
+.theme-arrow { font-size: 18px; color: #777; }
+.theme-now { font-size: 32px; font-weight: bold; color: #222; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.theme-now.good { color: #1f6f4a; }
+.theme-now.bad { color: #c0362d; }
+.theme-verdict { align-self: center; font-size: 13px; font-weight: bold; padding: 2px 10px; border-radius: 999px; }
 .theme-verdict.good { background: #1f6f4a; color: #fff; }
 .theme-verdict.same { background: #e3e6ea; color: #444; }
 .theme-verdict.bad { background: #d9443b; color: #fff; }
-.theme-text { margin: 4px 0; font-size: 15px; font-weight: bold; color: #222; }
-.theme-line { margin: 2px 0 0; font-size: 13px; line-height: 1.6; color: #444; }
+/* 試合ごとの棒（いちばん右が新しい試合。結果の色にする） */
+.theme-bars { display: flex; align-items: flex-end; gap: 10px; height: 96px; margin-top: 8px; padding-bottom: 2px; }
+.theme-bar-col { flex: 1; max-width: 56px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.theme-bar { width: 100%; background: #b9c4be; border-radius: 4px 4px 0 0; }
+.theme-bar.good { background: #1f6f4a; }
+.theme-bar.same { background: #7d8a83; }
+.theme-bar.bad { background: #d9443b; }
+.theme-bar-value { font-size: 11px; color: #555; font-variant-numeric: tabular-nums; }
+.theme-bar-label { margin-top: 2px; font-size: 11px; color: #555; white-space: nowrap; }
+.theme-note { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: #444; }
 .theme-set { color: #1f6f4a; font-weight: bold; }
-.weakness-theme { display: inline-block; margin: 0 0 6px; padding: 4px 10px; border: 1px solid #1f6f4a; border-radius: 999px;
-  background: #fff; color: #1f6f4a; font-size: 12px; cursor: pointer; }
+.weakness-theme { flex: none; padding: 6px 12px; border: 1px solid #1f6f4a; border-radius: 999px;
+  background: #fff; color: #1f6f4a; font-size: 13px; cursor: pointer; }
 .weakness-theme:disabled { border-color: #1f6f4a; background: #1f6f4a; color: #fff; cursor: default; }
 .finished-theme { margin: -4px 0 12px; padding: 8px 10px; background: #eef6f1; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #1f4f36; }
 .finished-theme[hidden] { display: none; }
