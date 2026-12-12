@@ -1,0 +1,94 @@
+// テスト用の入口（testMode.js。アドレスの最後に ?test）で、最初から入れておく試合。動作確認したい場面を増やすときは、ここだけ直す。
+// 本物の記録とは別の保存場所に入る。練習テーマは決めずに始める（［これを練習する］を1回押す。決める前の「例」も見られるように）。
+// 「甘い球を上げた」を練習テーマにすると、試合ごとに 減った・同じくらい・増えた・比べない（失点が少ない）の全部が出る。
+//   テスト1：38%（いちばん多い原因は「甘い球を上げた」）/ テスト2：20%（減った。いちばん多いのは「動きが遅れた」）
+//   テスト3：20%（同じくらい）/ テスト4：38%（増えた）/ テスト5：失点4点（比べない）
+//   date：試合の日（一覧の並びと、棒の下の日付に使う）
+//   records：1点ずつ。書いていない項目は空になる。位置はメートル（x：コートの幅 0〜5.18、y：ネットが 0、自分のコートがプラス）
+const TestData = {
+  bannerText: 'テスト用のデータを表示中（本物の記録とは別）',
+
+  matches: [
+    {
+      key: '1', name: 'テスト1（甘い球 38%）', date: '2026-11-22T10:00:00+09:00',
+      records: [
+        // 失点：甘い球を上げた（6点）
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', cause: '甘い球を上げた', setupShot: 'ロブ', x: 4.2, y: 3.6 },
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '触ったが返せなかった', cause: '甘い球を上げた', setupShot: 'ロブ', x: 1.0, y: 4.0 },
+        { player: '相手', shot: 'プッシュ', outcome: '決まった', winType: '取れなかった', cause: '甘い球を上げた', setupShot: 'ロブ', x: 3.8, y: 2.6 },
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', cause: '甘い球を上げた', setupShot: 'クリア', x: 4.5, y: 4.4 },
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', cause: '甘い球を上げた', setupShot: 'クリア', x: 0.7, y: 3.3 },
+        { player: '相手', shot: 'プッシュ', outcome: '決まった', winType: '取れなかった', cause: '甘い球を上げた', setupShot: 'レシーブ', x: 1.6, y: 2.4 },
+        // 失点：そのほか（10点）
+        { player: '相手', shot: 'ドロップ', outcome: '決まった', winType: '取れなかった', cause: '動きが遅れた', x: 1.2, y: 1.1 },
+        { player: '相手', shot: 'ドロップ', outcome: '決まった', winType: '取れなかった', cause: '動きが遅れた', x: 4.0, y: 1.4 },
+        { player: '自分', shot: 'ロブ', outcome: 'ミス', missType: 'バックアウト', cause: '動きが遅れた', x: 2.4, y: -7.1 },
+        { player: '自分', shot: 'クリア', outcome: 'ミス', missType: 'バックアウト', cause: '余裕があったのにミスした', x: 2.0, y: -7.2 },
+        { player: '自分', shot: 'ドロップ', outcome: 'ミス', missType: 'ネットにかける', cause: '余裕があったのにミスした', x: 2.6, y: 0.2 },
+        { player: '相手', shot: 'カット', outcome: '決まった', winType: '取れなかった', cause: '読みが外れた', x: 0.6, y: 2.2 },
+        { player: '相手', shot: 'ドライブ', outcome: '決まった', winType: '取れなかった', cause: '読みが外れた', x: 4.7, y: 4.8 },
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '触ったが返せなかった', cause: '相手の球が良かった', x: 4.6, y: 5.2 },
+        { player: '自分', shot: 'レシーブ', outcome: 'ミス', missType: 'ネットにかける', cause: '相手の球が良かった', x: 2.2, y: 0.3 },
+        { player: '相手', shot: 'ドロップ', outcome: '決まった', winType: '取れなかった', cause: 'ネットインで仕方なかった', x: 2.9, y: 0.6 },
+        // 得点（14点）
+        { player: '自分', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', x: 4.4, y: -4.0 },
+        { player: '自分', shot: 'スマッシュ', outcome: '決まった', winType: '触ったが返せなかった', x: 0.8, y: -3.4 },
+        { player: '自分', shot: 'プッシュ', outcome: '決まった', winType: '取れなかった', x: 1.5, y: -2.3 },
+        { player: '自分', shot: 'ドロップ', outcome: '決まった', winType: '取れなかった', x: 3.9, y: -1.2 },
+        { player: '自分', shot: 'カット', outcome: '決まった', winType: '取れなかった', x: 0.9, y: -1.6 },
+        { player: '自分', shot: 'クリア', outcome: '決まった', winType: '取れなかった', x: 4.6, y: -6.2 },
+        { player: '自分', shot: 'プッシュ', outcome: '決まった', winType: '取れなかった', x: 3.6, y: -2.6 },
+        { player: '相手', shot: 'クリア', outcome: 'ミス', missType: 'バックアウト', x: 2.5, y: 7.2 },
+        { player: '相手', shot: 'ロブ', outcome: 'ミス', missType: 'バックアウト', x: 1.9, y: 7.1 },
+        { player: '相手', shot: 'ドロップ', outcome: 'ミス', missType: 'ネットにかける', x: 2.7, y: -0.2 },
+        { player: '相手', shot: 'レシーブ', outcome: 'ミス', missType: 'ネットにかける', x: 2.0, y: -0.3 },
+        { player: '相手', shot: 'スマッシュ', outcome: 'ミス', missType: 'ネットにかける', x: 3.1, y: -0.2 },
+        { player: '相手', shot: 'カット', outcome: 'ミス', missType: 'サイドアウト', x: -0.3, y: 2.4 },
+        { player: '相手', shot: 'ドライブ', outcome: 'ミス', missType: 'サイドアウト', x: 5.5, y: 3.8 },
+      ],
+    },
+    {
+      key: '2', name: 'テスト2（20%・減った）', date: '2026-11-29T10:00:00+09:00',
+      records: [
+        // 失点：甘い球を上げた（3点。テスト1より減った）
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', cause: '甘い球を上げた', setupShot: 'ロブ', x: 4.3, y: 3.9 },
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '触ったが返せなかった', cause: '甘い球を上げた', setupShot: 'クリア', x: 0.9, y: 4.2 },
+        { player: '相手', shot: 'プッシュ', outcome: '決まった', winType: '取れなかった', cause: '甘い球を上げた', setupShot: 'レシーブ', x: 3.7, y: 2.5 },
+        // 失点：動きが遅れた（5点。いちばん多くなった＝次の弱点）
+        { player: '相手', shot: 'ドロップ', outcome: '決まった', winType: '取れなかった', cause: '動きが遅れた', x: 1.1, y: 1.0 },
+        { player: '相手', shot: 'ドロップ', outcome: '決まった', winType: '取れなかった', cause: '動きが遅れた', x: 4.1, y: 1.2 },
+        { player: '相手', shot: 'カット', outcome: '決まった', winType: '取れなかった', cause: '動きが遅れた', x: 0.8, y: 1.7 },
+        { player: '相手', shot: 'ドロップ', outcome: '決まった', winType: '触ったが返せなかった', cause: '動きが遅れた', x: 3.6, y: 0.9 },
+        { player: '自分', shot: 'ロブ', outcome: 'ミス', missType: 'ネットにかける', cause: '動きが遅れた', x: 2.3, y: 0.2 },
+        // 失点：そのほか（7点）
+        { player: '自分', shot: 'クリア', outcome: 'ミス', missType: 'バックアウト', cause: '余裕があったのにミスした', x: 2.1, y: -7.2 },
+        { player: '自分', shot: 'プッシュ', outcome: 'ミス', missType: 'ネットにかける', cause: '余裕があったのにミスした', x: 2.8, y: 0.2 },
+        { player: '相手', shot: 'ドライブ', outcome: '決まった', winType: '取れなかった', cause: '読みが外れた', x: 4.8, y: 4.5 },
+        { player: '相手', shot: 'カット', outcome: '決まった', winType: '取れなかった', cause: '読みが外れた', x: 0.5, y: 2.0 },
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', cause: '相手の球が良かった', x: 4.7, y: 5.0 },
+        { player: '自分', shot: 'レシーブ', outcome: 'ミス', missType: 'サイドアウト', cause: '相手の球が良かった', x: 5.4, y: -3.0 },
+        { player: '相手', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', cause: '球の選び方が悪かった', x: 0.6, y: 5.5 },
+        // 得点（15点）
+        { player: '自分', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', x: 4.5, y: -4.2 },
+        { player: '自分', shot: 'スマッシュ', outcome: '決まった', winType: '取れなかった', x: 0.7, y: -3.8 },
+        { player: '自分', shot: 'スマッシュ', outcome: '決まった', winType: '触ったが返せなかった', x: 2.6, y: -4.6 },
+        { player: '自分', shot: 'プッシュ', outcome: '決まった', winType: '取れなかった', x: 1.4, y: -2.2 },
+        { player: '自分', shot: 'プッシュ', outcome: '決まった', winType: '取れなかった', x: 3.8, y: -2.4 },
+        { player: '自分', shot: 'ドロップ', outcome: '決まった', winType: '取れなかった', x: 4.0, y: -1.1 },
+        { player: '自分', shot: 'カット', outcome: '決まった', winType: '取れなかった', x: 1.0, y: -1.5 },
+        { player: '自分', shot: 'ドライブ', outcome: '決まった', winType: '取れなかった', x: 4.7, y: -4.9 },
+        { player: '相手', shot: 'クリア', outcome: 'ミス', missType: 'バックアウト', x: 2.4, y: 7.2 },
+        { player: '相手', shot: 'ロブ', outcome: 'ミス', missType: 'バックアウト', x: 2.0, y: 7.1 },
+        { player: '相手', shot: 'ドロップ', outcome: 'ミス', missType: 'ネットにかける', x: 2.6, y: -0.2 },
+        { player: '相手', shot: 'レシーブ', outcome: 'ミス', missType: 'ネットにかける', x: 2.2, y: -0.3 },
+        { player: '相手', shot: 'カット', outcome: 'ミス', missType: 'ネットにかける', x: 3.0, y: -0.2 },
+        { player: '相手', shot: 'ドライブ', outcome: 'ミス', missType: 'サイドアウト', x: 5.5, y: 4.0 },
+        { player: '相手', shot: 'スマッシュ', outcome: 'ミス', missType: 'サイドアウト', x: -0.3, y: 3.2 },
+      ],
+    },
+    // ここから下は、上の試合の記録を使い回す（sameAs：同じ記録 / take：最初の何点だけ）
+    { key: '3', name: 'テスト3（20%・同じくらい）', date: '2026-12-06T10:00:00+09:00', sameAs: '2' },
+    { key: '4', name: 'テスト4（38%・増えた）', date: '2026-12-09T10:00:00+09:00', sameAs: '1' },
+    { key: '5', name: 'テスト5（失点4点・比べない）', date: '2026-12-11T10:00:00+09:00', sameAs: '1', take: 4 },
+  ],
+};

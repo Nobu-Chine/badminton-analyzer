@@ -184,6 +184,7 @@ function syncClips(preferKey) {
 }
 
 saved(Matches.init(Rules.upgrade));
+TestMode.seedIfEmpty(Matches, Rules.upgrade); // テスト用の入口（?test）のときだけ、テスト用の試合を入れる
 saved(Trash.init()); // 最近削除した項目（期限が過ぎたものはここで消える）
 Theme.init(); // 練習テーマ
 
