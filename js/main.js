@@ -24,7 +24,6 @@ function refresh() {
   syncTheme();
   syncSide();
   syncMemo();
-  syncRally();
   syncGuide();
   syncPrep();
   syncFinish();
@@ -97,24 +96,16 @@ function syncGuide() {
   const isSample = !!key && key.startsWith(SampleData.fileName + '|');
   StepGuide.render({
     videoKey: key,
-    // 検出中の画面を出している間は、案内を重ねない（閉じたら続きを出す）
-    // 記録の準備の画面を出している間も重ねない
-    hidden: FrameScan.isRunning() || ScanView.isOpen() || PrepView.isOpen(),
+    // 記録の準備の画面を出している間は、案内を重ねない（閉じたら続きを出す）
+    hidden: PrepView.isOpen(),
     sample: isSample ? { hints: SampleData.hints, mission: SampleData.mission } : null,
     hasPast: Matches.history().some((m) => m.count > 0), // 前に記録した試合があるか（ステップ1に「前の試合の続きをする」を出す）
-    rallyCount: key ? Matches.rallyStarts(key).length : 0,
     sideCount: key ? Matches.sideChanges(key).length : 0,
     recordCount: key ? Matches.records().filter((r) => r.videoKey === key).length : 0,
     calibrated: !!(key && Matches.calibOf(key)),
-    setup: Object.assign({ rallyCount: key ? Matches.rallyStarts(key).length : 0, calibrated: !!(key && Matches.calibOf(key)) },
+    setup: Object.assign({ calibrated: !!(key && Matches.calibOf(key)) },
       CourtView.describe()),
   });
-}
-
-// ラリーの印の表示を、今の動画・今の時間に合わせる
-function syncRally() {
-  const key = Clips.currentKey();
-  RallyNav.render(key ? Matches.rallyStarts(key) : [], Player.currentTime(), Player.hasVideo(), Player.formatTime);
 }
 
 // 今流れている場面の記録にメモがあれば、動画の下に出す
@@ -413,83 +404,8 @@ function setMeSide(side) {
   syncSide(true);
   syncGuide();
 }
-// ラリーの印：今の時間に印を付ける／前・次のラリーの始まりへ飛ぶ／印を消す
-RallyNav.init({
-  onMark() {
-    const key = Clips.currentKey();
-    if (!key) return;
-    saved(Matches.addRallyStart(key, Player.currentTime()));
-    syncRally();
-    syncGuide();
-  },
-  onJump(time) {
-    Playlist.stop();
-    Player.seekAndPlay(time);
-  },
-  onRemove(index) {
-    if (!confirm('このラリーの印を消しますか？')) return;
-    saved(Matches.removeRallyStart(Clips.currentKey(), index));
-    syncRally();
-    syncGuide();
-  },
-  onCutScan: cutScan,
-  onCutScanStop: stopScan,
-  starts: () => (Clips.currentKey() ? Matches.rallyStarts(Clips.currentKey()) : []),
-  now: Player.currentTime,
-});
-
-// 検出をやめる（手前の画面の［やめる］と、ラリーの印の所の「やめる」）
-function stopScan() {
-  FrameScan.stop();
-}
-
-// 検出中の画面：［やめる］で止める。結果を見て閉じたら、手順の案内の続きを出す
-ScanView.init({ onStop: stopScan, closed: syncGuide });
-
-// つなぎ目で区切る：切り取ってつないだ動画のつなぎ目を探し、各ラリーの始まりに印を付ける
-//   「つなぎ目で区切る」のほか、手順の案内の「はい → 自動で区切る」からも使う
-function cutScan() {
-  const key = Clips.currentKey();
-  const url = Player.sourceUrl();
-  if (!key || !url) return;
-  const opt = Settings.cutDetect;
-  // 検出中は手前の画面に出す（ほかのアプリに切り替えないよう伝える）
-  const minutes = Math.max(1, Math.round(Player.duration() / opt.scanRate / 60));
-  const progress = (p) => ScanView.progress(p, 'ほかのアプリに切り替えず、この画面のまま待ってください（' + minutes + '分ほど）');
-  // 結果は手前の画面と、ラリーの印の所の両方に出す（あとから見返せるように）
-  const finish = (heading, text) => { ScanView.done(heading, text); RallyNav.showScan(text, false); };
-  RallyNav.showScan('', true);
-  progress(0);
-  FrameScan.scan(url, opt.scanRate, progress).then((changes) => {
-    if (!changes) { RallyNav.showScan('', false); ScanView.hide(); return; } // やめた
-    const cuts = CutDetect.findCuts(changes, opt);
-    if (cuts.length === 0) {
-      finish('ラリーが見つかりませんでした', 'ラリーの場面だけをつないだ動画ではないかもしれません。ラリーの始まりで「＋ ラリー開始」を押すと、自分で印を付けられます');
-      return;
-    }
-    // 最初のラリーは動画の始まりから。あとはつなぎ目ごとに1本
-    const starts = [0].concat(cuts);
-    let ok = true;
-    // すでに印があれば、置き換えるか聞く（何度も押したとき、印が二重にならないように）
-    const existing = Matches.rallyStarts(key).length;
-    if (existing > 0 && confirm('今ある印（' + existing + '個）を消して、つなぎ目の印（' + starts.length +
-      '個）に置き換えますか？\n\nキャンセルすると、今の印は残して、足りない所にだけ足します。')) {
-      ok = Matches.clearRallyStarts(key);
-    }
-    const before = Matches.rallyStarts(key).length;
-    starts.forEach((t) => { ok = Matches.addRallyStart(key, t); });
-    saved(ok);
-    const added = Matches.rallyStarts(key).length - before;
-    finish(starts.length + '本のラリーが見つかりました', added +
-      '個の印を付けました。違う所があれば「印の一覧」の「削除」で消せます');
-    syncRally();
-  }).catch((err) => {
-    finish('ラリーを探せませんでした', err.message);
-  });
-}
-
 // 再生位置が変わったら、その時間の向きに合わせる（巻き戻したときも自動で戻る）
-Player.onTimeChange(() => { syncSide(); syncMemo(); syncRally(); });
+Player.onTimeChange(() => { syncSide(); syncMemo(); });
 
 // 「ここで記録 ↓」：シャトルが落ちた瞬間に押すと、止めてコート図まで移動する（あとはコートをタップするだけ）
 //   保存すると、今までどおり動画の所に戻って続きを再生する
@@ -619,13 +535,9 @@ RecordDialog.init({
     markChanged();
     FinishView.hideDone(); // 記録を続けたら「保存しました」は消す
     refresh();
-    // 記録したら、動画に戻って次を見る。次のラリーの印があればそこへ飛び、なければ続きを再生する
-    //   ラリーの印を隠しているときは、見えない印へ飛ばない（続きを再生する）
-    //   全画面から記録しに来たときは、全画面に戻る
+    // 記録したら、動画に戻って続きを再生する。全画面から記録しに来たときは、全画面に戻る
     if (backToFocus) { backToFocus = false; FocusMode.enter(); } else Player.reveal();
-    const next = Settings.showRallyTools ? RallyNav.nextStart(Matches.rallyStarts(record.videoKey), record.time) : null;
-    if (next !== null && record.videoKey === Clips.currentKey()) Player.seekAndPlay(next);
-    else Player.play();
+    Player.play();
   },
   // 記録の「やめる」：全画面には戻らない（ここで抜けられるように）
   onCancel: () => { backToFocus = false; LandingMark.hide(); },
@@ -686,7 +598,6 @@ StepGuide.init((button) => {
   if (button.action === 'chooseVideo') document.getElementById('fileInput').click();
   if (button.action === 'pastMatches') PastMatches.reveal(); // 前の試合の一覧まで動かす
   if (button.action === 'sample') Sample.load();
-  if (button.action === 'autoRally') cutScan();
   if (button.action === 'orientation') CourtView.setOrientation(button.orientation);
   if (button.action === 'side') {
     CourtView.setOrientation(button.orientation);
@@ -701,10 +612,10 @@ document.getElementById('showGuideBtn').hidden = !StepGuide.isOff();
 document.getElementById('showGuideBtn').onclick = () => StepGuide.turnOn();
 
 // しばらくほかのアプリを使ってから戻ってきたら、起動したときと同じ状態（試合を選んでいない）からやり直す
-//   入力途中の記録や、ラリーを探している最中は、消えないようにやり直さない
+//   入力途中の記録や、記録の準備の途中は、消えないようにやり直さない
 ResumeReset.init({
   minutes: Settings.resumeResetMinutes,
-  canReset: () => !RecordDialog.hasDraft() && !FrameScan.isRunning() && !PrepView.isOpen(),
+  canReset: () => !RecordDialog.hasDraft() && !PrepView.isOpen(),
   onReset: () => location.reload(),
 });
 
@@ -810,7 +721,7 @@ FinishView.init({
   onExport: Backup.exportNow,
 });
 
-// 「サンプルで試す」：サンプルの試合に記録とラリーの印がまだなければ入れる（中身は sampleData.js）
+// 「サンプルで試す」：サンプルの試合に記録がまだなければ入れる（中身は sampleData.js）
 Sample.init({
   // 押したらすぐ、案内の画面に読み込み中の様子を出す（約8MBあり、すぐには終わらないため）
   onStart: () => { if (!StepGuide.isOff()) StepGuide.showNotice(StepGuideData.sampleLoading.text(0), 0); },
@@ -823,8 +734,8 @@ Sample.init({
     const key = Clips.currentKey();
     if (!key) return;
     let ok = true;
-    // 前に試した記録や印が残っていれば、消して最初から始めるか聞く（サンプルの動画の分だけ消す）
-    const tried = Matches.records().some((r) => r.videoKey === key) || Matches.rallyStarts(key).length > 0 || !!Matches.calibOf(key);
+    // 前に試した記録や準備が残っていれば、消して最初から始めるか聞く（サンプルの動画の分だけ消す）
+    const tried = Matches.records().some((r) => r.videoKey === key) || !!Matches.calibOf(key);
     if (tried && confirm('前に試した記録が残っています。消して最初から始めますか？')) {
       ok = Matches.clearVideoData(key);
       StepGuide.forget(key); // 手順の案内も最初から
@@ -835,7 +746,6 @@ Sample.init({
           setupShot: null, memo: null }, r, { videoKey: key }));
       });
     }
-    SampleData.rallies.forEach((t) => { ok = Matches.addRallyStart(key, t); });
     saved(ok);
     refresh();
   },
