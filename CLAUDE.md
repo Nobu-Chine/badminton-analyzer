@@ -12,6 +12,7 @@
 
 ## 動かして確かめる
 - 確認用のサーバーは `.claude/launch.json` の `badminton-analyzer`（ポート 5175）。画面に出る変更は、ここで動かして確かめてから報告する
+- 記録が入った状態で確かめたいときは、アドレスの最後に `?test` を付けて開く（`testMode.js`）。本物の記録とは別の保存場所に、テスト用の試合（`testData.js`）が入った状態で始まる。iPhone でも同じ
 - iPhone だけで起きる不具合がある（押した合図が届かない、全画面の形が違う など）。PC で動いても、iPhone で確かめたかどうかを報告で分けて書く
 
 ## ファイルの分け方
@@ -26,7 +27,7 @@
   - 記録のルール（どの項目を出すか・必須か）：`rules.js`
   - 数字の調整値：`settings.js`
   - 集計の項目：`stats.js` の `SECTIONS`、弱点のひとこととテーマの文：`weakness.js` の `RULES`
-  - 画面の文：`stepGuideData.js`（手順の案内）、`prepHelpData.js`（記録の準備の説明）、`sampleData.js`（サンプル）
+  - 画面の文：`stepGuideData.js`（手順の案内）、`prepHelpData.js`（記録の準備の説明）、`sampleData.js`（サンプル）、`testData.js`（`?test` で入るテスト用の試合）
 - `index.html` で `<script>` を並べた順に読み込む（モジュールは使っていない）。新しいファイルは、使う側より前に足す
 
 ## このアプリで決めたこと（変えるときはユーザーに聞く）
@@ -49,5 +50,6 @@
 ## Git
 - 1つの PR＝1つの話題。ブランチは `feature/〜`（直しも同じ）
 - コミットと PR の文は日本語で、「何をしたか」と「なぜ」を書く
+- 画面に出る変更の PR は、説明のいちばん上に iPhone で確かめるリンクを書く：`https://badminton-analyzer-git-<ブランチ名の / を - にしたもの>-nobu-chines-projects.vercel.app/?test`（例：`feature/test-mode` → `...-git-feature-test-mode-...`）。メールの［Preview］から開くと `?test` が付かず、テスト用の試合が入らないため（使ってみた感想から）
 - PowerShell では `git commit -F -` にヒアストリングを渡すと失敗する。文は一時ファイルに書いて `git commit -F <ファイル>`、`gh pr create --body-file <ファイル>` を使う
 - マージしたら、聞かずにブランチ（手元と GitHub）を消し、その PR の GitHub 通知メールを Gmail のゴミ箱へ移す（完全には消さない）
