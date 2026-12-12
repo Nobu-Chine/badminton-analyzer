@@ -34,10 +34,11 @@ const ThemeView = (() => {
     }
     const now = nowLabel + '：' + r.now.hits + '回（失点 ' + r.now.losses + '点のうち ' + pct(r.now.rate) + '）';
     if (r.verdict === 'first') return [now, '比べられる前の試合はまだありません。次の試合で、この試合と比べられます'];
-    const prev = '前の試合（' + dateOf(r.prev) + '・' + pct(r.prev.rate) + '）';
-    if (r.verdict === 'down') return [now, prev + 'より ' + (-r.diff) + 'ポイント減りました。練習の成果が出ています'];
-    if (r.verdict === 'up') return [now, prev + 'より ' + r.diff + 'ポイント増えました。もう一度、意識してみましょう'];
-    return [now, prev + 'と同じくらいです'];
+    // 差は「○ポイント」と言わず、前と今の割合を並べる（ポイントが得点に読めるため）
+    const fromTo = '前の試合（' + dateOf(r.prev) + '）の ' + pct(r.prev.rate) + ' → ' + pct(r.now.rate);
+    if (r.verdict === 'down') return [now, fromTo + ' に減りました。練習の成果が出ています'];
+    if (r.verdict === 'up') return [now, fromTo + ' に増えました。もう一度、意識してみましょう'];
+    return [now, fromTo + '。同じくらいです'];
   }
 
   // テーマの欄（見出し・テーマの文・結果）を作る
