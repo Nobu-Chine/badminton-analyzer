@@ -50,5 +50,6 @@
 ## Git
 - 1つの PR＝1つの話題。ブランチは `feature/〜`（直しも同じ）
 - コミットと PR の文は日本語で、「何をしたか」と「なぜ」を書く
+- 画面に出る変更の PR は、説明のいちばん上に iPhone で確かめるリンクを書く：`https://badminton-analyzer-git-<ブランチ名の / を - にしたもの>-nobu-chines-projects.vercel.app/?test`（例：`feature/test-mode` → `...-git-feature-test-mode-...`）。メールの［Preview］から開くと `?test` が付かず、テスト用の試合が入らないため（使ってみた感想から）
 - PowerShell では `git commit -F -` にヒアストリングを渡すと失敗する。文は一時ファイルに書いて `git commit -F <ファイル>`、`gh pr create --body-file <ファイル>` を使う
 - マージしたら、聞かずにブランチ（手元と GitHub）を消し、その PR の GitHub 通知メールを Gmail のゴミ箱へ移す（完全には消さない）
