@@ -52,6 +52,8 @@
       <span id="undoText"></span>
       <button type="button" id="undoBtn">元に戻す</button>
     </div>
+    <!-- 練習テーマ（themeView.js）：ホームのいちばん上に、いちばん新しい試合で前より良くなったかを出す -->
+    <div class="theme-card" id="themeHome" hidden></div>
     <div class="past-matches" id="pastMatches" hidden></div>
     <!-- 最近削除した項目（trash.js / trashView.js）：ホームの一番下。消した試合・動画・記録を30日取っておき、いつでも戻せる -->
     <p class="trash-status" id="trashStatus" role="status" hidden></p>
@@ -194,6 +196,8 @@
         </select>
       </div>
       <p class="tab-note">棒を押すと、その場面だけを順に再生します（記録一覧にも絞り込んで出ます）</p>
+      <!-- 練習テーマ（themeView.js）：今の試合で、前の試合より良くなったか -->
+      <div class="theme-card" id="themeStats" hidden></div>
       <div id="stats"></div>
     </div>
   </section>
@@ -294,6 +298,8 @@
 <dialog class="step-guide" id="finishedDialog">
   <div class="step-head">記録をおわりました</div>
   <p class="step-text" id="finishedText"></p>
+  <!-- 練習テーマの結果（themeView.js）。テーマがあるときだけ -->
+  <p class="finished-theme" id="finishedTheme" hidden></p>
   <!-- 動画を残さなくても、記録と集計は残ることを伝える（スマホの容量を空けてもらうため） -->
   <p class="finished-note">続きを記録しないなら、スマホの動画は消しても大丈夫です。記録と集計は、このアプリに残ります</p>
   <div class="finished-buttons">
@@ -421,7 +427,10 @@
 <script src="js/videoList.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/weakness.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/progress.js"></script>
 <script src="js/statsView.js"></script>
+<script src="js/themeView.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/recordFilter.js"></script>

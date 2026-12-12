@@ -18,14 +18,14 @@
 `js/` は1つの部品＝1ファイル。各ファイルの1行目に役割が書いてあるので、直す前にそこを読む。
 
 - **つなぐだけ**：`main.js`。部品どうしをつなぐだけにする。すでに大きいので、処理を足すときは新しい部品のファイルを作って、main.js にはつなぐ行だけ足す
-- **表示だけ**：`player.js` `list.js` `statsView.js` `pastMatches.js` `finishView.js` `endNotice.js` `undoBar.js` `trashView.js` `voiceInput.js` `stepGuide.js` `focusMode.js` など
-- **計算だけ（画面に触らない）**：`stats.js` `weakness.js` `homography.js` `courtPoints.js` `cutDetect.js` `voiceParse.js`
-- **データ**：`matches.js`（試合と記録）、`clips.js`（開いている動画）、`trash.js`（最近削除した項目）、`storage.js`（保存の仕組みだけ）
+- **表示だけ**：`player.js` `list.js` `statsView.js` `pastMatches.js` `finishView.js` `endNotice.js` `undoBar.js` `trashView.js` `voiceInput.js` `themeView.js` `stepGuide.js` `focusMode.js` など
+- **計算だけ（画面に触らない）**：`stats.js` `weakness.js` `homography.js` `courtPoints.js` `cutDetect.js` `voiceParse.js` `progress.js`（練習テーマを前の試合と比べる）
+- **データ**：`matches.js`（試合と記録）、`clips.js`（開いている動画）、`trash.js`（最近削除した項目）、`theme.js`（練習テーマ）、`storage.js`（保存の仕組みだけ）
 - **設定（増やす・変えるときはここだけ直す）**
   - 選択肢：`options.js`（声で選ぶときの別の言い方は `voiceWords.js`）
   - 記録のルール（どの項目を出すか・必須か）：`rules.js`
   - 数字の調整値：`settings.js`
-  - 集計の項目：`stats.js` の `SECTIONS`、弱点のひとこと：`weakness.js` の `RULES`
+  - 集計の項目：`stats.js` の `SECTIONS`、弱点のひとこととテーマの文：`weakness.js` の `RULES`
   - 画面の文：`stepGuideData.js`（手順の案内）、`prepHelpData.js`（記録の準備の説明）、`sampleData.js`（サンプル）
 - `index.html` で `<script>` を並べた順に読み込む（モジュールは使っていない）。新しいファイルは、使う側より前に足す
 
@@ -35,6 +35,7 @@
 - **確認の画面は出さず、元に戻せるようにする**。消した試合・動画・記録は「最近削除した項目」（`trash.js`）に30日取っておき、直後は8秒の［元に戻す］、あとからはホームの一番下から戻せる。新しく「消す」操作を足すときも、ここに入れる。取り消せない［完全に削除］だけは2回押してもらう
 - **記録は1点ごとに自動で保存**。［記録をおわる］で保存するのは試合名だけ
 - 「誰が」「ショット」は、いつも最後にシャトルを打った人とその球（`rules.js` の冒頭）
+- **動画は残さない。残すのは記録と集計だけ**（スマホの容量を食うため。YouTube に上げる案はやめた。作りはブランチ `feature/youtube-upload` に残っている）。このアプリの特徴は「練習テーマで、前の試合より良くなったかが分かる」こと。テーマは1つだけ、回数ではなく割合で比べる
 
 ## 不具合を直すとき
 - 推測で直さず、先に原因を確かめる。画面に「押した合図がどこに届いたか」などを一時的に出して調べる（iPhone の不具合を推測で10回以上直そうとして、調べたら2回で分かった失敗から）

@@ -477,6 +477,13 @@ const Matches = (() => {
       return m ? m.records : [];
     },
 
+    // 試合ごとの記録（練習テーマの比べる用）：[{ id, name, created, records }]（古い試合から）
+    byMatch() {
+      return data.matches
+        .map((m) => ({ id: m.id, name: m.name, created: createdOf(m), records: m.records }))
+        .sort((a, b) => (a.created || 0) - (b.created || 0));
+    },
+
     // 全試合の記録をまとめたもの（集計用）
     allRecords() {
       return data.matches.flatMap((m) => m.records);

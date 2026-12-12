@@ -576,3 +576,21 @@ body.prep-open { overflow: hidden; }
 .finished-backup[hidden] { display: none; }
 .finished-backup-text { margin: 0 0 4px; font-size: 12px; line-height: 1.6; color: #666; }
 .finished-backup .link-btn { font-size: 13px; }
+
+/* 練習テーマ（themeView.js / statsView.js の［練習のテーマにする］） */
+.theme-card { margin: 12px 0; padding: 10px 12px; background: #eef6f1; border: 1px solid #b9dcc8; border-radius: 10px; }
+.theme-card[hidden] { display: none; }
+.theme-head { display: flex; align-items: center; gap: 8px; }
+.theme-title { font-size: 13px; font-weight: bold; color: #1f6f4a; }
+.theme-verdict { font-size: 12px; font-weight: bold; padding: 1px 8px; border-radius: 999px; }
+.theme-verdict.good { background: #1f6f4a; color: #fff; }
+.theme-verdict.same { background: #e3e6ea; color: #444; }
+.theme-verdict.bad { background: #d9443b; color: #fff; }
+.theme-text { margin: 4px 0; font-size: 15px; font-weight: bold; color: #222; }
+.theme-line { margin: 2px 0 0; font-size: 13px; line-height: 1.6; color: #444; }
+.theme-set { color: #1f6f4a; font-weight: bold; }
+.weakness-theme { display: inline-block; margin: 0 0 6px; padding: 4px 10px; border: 1px solid #1f6f4a; border-radius: 999px;
+  background: #fff; color: #1f6f4a; font-size: 12px; cursor: pointer; }
+.weakness-theme:disabled { border-color: #1f6f4a; background: #1f6f4a; color: #fff; cursor: default; }
+.finished-theme { margin: -4px 0 12px; padding: 8px 10px; background: #eef6f1; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #1f4f36; }
+.finished-theme[hidden] { display: none; }

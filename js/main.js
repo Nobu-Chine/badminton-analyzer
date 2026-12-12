@@ -21,6 +21,7 @@ function refresh() {
   // 集計を「全試合」で見ていても、一覧に出せるのは今の試合の記録だけ
   RecordFilter.render(shown.length, StatsView.scope() === 'all' ? '※この試合の分だけ表示' : '', Playlist.isPlaying());
   refreshStats();
+  syncTheme();
   syncSide();
   syncMemo();
   syncRally();
@@ -146,7 +147,21 @@ function playRecord(record) {
 function refreshStats() {
   const records = StatsView.scope() === 'all' ? Matches.allRecords() : Matches.records();
   const summary = Stats.summarize(records, { scoreOf: Rules.score, zoneOf: Rules.zone });
-  StatsView.render(summary, Weakness.find(summary), emptyText());
+  StatsView.render(summary, Weakness.find(summary), emptyText(), (choice) => Theme.keyOf(choice) === Theme.currentKey());
+}
+
+// 練習テーマ：試合ごとにテーマに当てはまる失点の割合を出し、前の試合と比べて見せる（計算は progress.js）
+function syncTheme() {
+  const theme = Theme.current();
+  const rows = theme ? Progress.perMatch(Matches.byMatch(), theme.choice, { scoreOf: Rules.score, zoneOf: Rules.zone }) : [];
+  const id = Matches.currentId();
+  ThemeView.render({
+    theme,
+    isHome: !id,
+    hasMatches: Matches.list().length > 0,
+    home: theme ? Progress.latest(rows) : null,
+    match: theme && id ? Progress.compare(rows, id) : null,
+  });
 }
 
 // 記録一覧・集計が空のときの文。起動直後（試合を選んでいない）なら、前の試合の一覧から選べることを書く
@@ -168,6 +183,7 @@ function syncClips(preferKey) {
 
 saved(Matches.init(Rules.upgrade));
 saved(Trash.init()); // 最近削除した項目（期限が過ぎたものはここで消える）
+Theme.init(); // 練習テーマ
 
 Player.init({ isBlocked: () => RecordDialog.isOpen() });
 PlaybackTools.init(); // 速さ・細かいバー・1コマ送り
@@ -297,6 +313,13 @@ Backup.init({
 });
 StatsView.init({
   onScopeChange: refresh,
+  // 弱点のひとことの［練習のテーマにする］：テーマを決めて、集計の上のテーマの欄を見せる
+  onPickTheme(line) {
+    saved(Theme.set(line.choice, line.theme));
+    ThemeView.markJustSet();
+    refresh();
+    ThemeView.reveal();
+  },
   // 集計の棒を押したら、その場面だけに絞り込んで、すぐに順に再生する（動画まで移動）
   //   動画がまだ選ばれていないときは、絞り込んだ記録一覧を見せる
   onSelect(choice) {
