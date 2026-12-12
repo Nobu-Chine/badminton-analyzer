@@ -143,8 +143,10 @@ const Matches = (() => {
           im.records.filter((r) => !ids.has(r.id)).forEach((r) => { same.records.push(r); added++; });
           sortRecords(same);
         } else {
-          data.matches.push({ id: im.id || String(Date.now()), name: im.name || '読み込んだ試合',
-                              autoName: im.autoName, videos: im.videos, records: im.records });
+          const m = { id: im.id || String(Date.now()), name: im.name || '読み込んだ試合',
+                      autoName: im.autoName, videos: im.videos, records: im.records };
+          if (im.sample) m.sample = true; // 見本の試合の印（sampleMatches.js）
+          data.matches.push(m);
           added += im.records.length;
         }
       });
@@ -480,7 +482,7 @@ const Matches = (() => {
     // 試合ごとの記録（練習テーマの比べる用）：[{ id, name, created, records }]（古い試合から）
     byMatch() {
       return data.matches
-        .map((m) => ({ id: m.id, name: m.name, created: createdOf(m), records: m.records }))
+        .map((m) => ({ id: m.id, name: m.name, created: createdOf(m), sample: !!m.sample, records: m.records }))
         .sort((a, b) => (a.created || 0) - (b.created || 0));
     },
 

@@ -2,7 +2,7 @@
 // 試合ごとに「テーマに当てはまる失点が、失点の何%か」を出し、前の試合と比べる。
 // 試合ごとに記録した点の数が違うので、回数ではなく割合で比べる。何点あれば比べるかなどは settings.js の theme。
 const Progress = (() => {
-  // matches：[{ id, name, created, records }]（古い試合から）/ choice：テーマ（集計の棒と同じ形）
+  // matches：[{ id, name, created, sample, records }]（古い試合から）/ choice：テーマ（集計の棒と同じ形）
   // scoreOf・zoneOf：集計と同じ判定
   // 戻り値：[{ id, name, created, losses, hits, rate }]（古い試合から）
   //   rate は 0〜1。失点が少なすぎて比べられない試合は null
@@ -12,7 +12,7 @@ const Progress = (() => {
       const lost = m.records.filter((r) => scoreOf(r) === '失点');
       const hits = lost.filter(hit).length;
       return {
-        id: m.id, name: m.name, created: m.created,
+        id: m.id, name: m.name, created: m.created, sample: !!m.sample,
         losses: lost.length, hits,
         rate: lost.length >= opt.minLosses ? hits / lost.length : null,
       };
@@ -20,6 +20,7 @@ const Progress = (() => {
   }
 
   // その試合を、それより前でいちばん新しい「比べられる試合」と比べる
+  //   見本の試合（sampleMatches.js）は見本どうし、自分の試合は自分の試合どうしで比べる（混ぜると結果が意味をなさないため）
   // 戻り値：{ now, prev, verdict, diff, need }
   //   verdict：'down'（減った）/ 'same'（同じくらい）/ 'up'（増えた）/ 'first'（比べる試合がまだない）
   //            / 'few'（この試合の失点が少なくて比べられない。need があと何点か）
@@ -29,7 +30,7 @@ const Progress = (() => {
     if (i < 0) return null;
     const now = rows[i];
     if (now.rate === null) return { now, prev: null, verdict: 'few', diff: 0, need: opt.minLosses - now.losses };
-    const prev = rows.slice(0, i).reverse().find((r) => r.rate !== null) || null;
+    const prev = rows.slice(0, i).reverse().find((r) => r.rate !== null && r.sample === now.sample) || null;
     if (!prev) return { now, prev: null, verdict: 'first', diff: 0, need: 0 };
     const diff = Math.round((now.rate - prev.rate) * 100);
     const verdict = Math.abs(diff) < opt.samePoints ? 'same' : diff < 0 ? 'down' : 'up';

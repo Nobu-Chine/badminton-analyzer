@@ -833,6 +833,7 @@ Sample.init({
       });
     }
     SampleData.rallies.forEach((t) => { ok = Matches.addRallyStart(key, t); });
+    ok = Matches.importData(SampleMatches.build(), Rules.upgrade).ok && ok; // 見本の試合（動画なし）も前の試合の一覧に入れる
     saved(ok);
     refresh();
   },

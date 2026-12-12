@@ -50,9 +50,10 @@ const RecordList = (() => {
       // 動画が選ばれていない記録は薄く表示する
       li.classList.toggle('no-video', !handlers.isPlayable(r));
       li.classList.toggle('active', r.id === activeId);
+      // どの動画にも付いていない記録（見本の試合など）は、時間を出さない（見る動画がなく、意味がないため）
       li.innerHTML =
         '<span class="time">' + (no ? '<span class="clip-no">動画' + no + '</span>' : '') +
-          Player.formatTime(r.time) + '</span>' +
+          (r.videoKey ? Player.formatTime(r.time) : '') + '</span>' +
         '<span class="tag ' + (score === '得点' ? 'point' : 'miss') + '">' + score + '</span>' +
         '<span class="rec-text"></span>' +
         '<span class="rec-actions"><button class="edit-btn">直す</button><button class="del-btn">削除</button></span>';

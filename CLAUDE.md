@@ -26,7 +26,7 @@
   - 記録のルール（どの項目を出すか・必須か）：`rules.js`
   - 数字の調整値：`settings.js`
   - 集計の項目：`stats.js` の `SECTIONS`、弱点のひとこととテーマの文：`weakness.js` の `RULES`
-  - 画面の文：`stepGuideData.js`（手順の案内）、`prepHelpData.js`（記録の準備の説明）、`sampleData.js`（サンプル）
+  - 画面の文：`stepGuideData.js`（手順の案内）、`prepHelpData.js`（記録の準備の説明）、`sampleData.js`（サンプル。見本の試合の記録もここ。試合の形にするのは `sampleMatches.js`）
 - `index.html` で `<script>` を並べた順に読み込む（モジュールは使っていない）。新しいファイルは、使う側より前に足す
 
 ## このアプリで決めたこと（変えるときはユーザーに聞く）
