@@ -29,6 +29,11 @@ const Settings = {
   // 記録画面の［🎤 声で選ぶ］を出すか（voiceInput.js）。false で出さない（12/10 いったん止めた。戻すときは true）
   voiceInput: false,
 
+  // このアドレスの終わりで開いたら、?test がなくてもテスト用の入口にする（testMode.js）
+  //   Vercel のプレビュー（PR ごとのアドレス）。メールの［Preview］から開くと ?test が付かないため
+  //   本番（badminton-analyzer-delta.vercel.app）はこの形ではないので、本物の記録のまま
+  previewHostEnd: '-nobu-chines-projects.vercel.app',
+
   // 練習テーマ（progress.js）：試合ごとに、テーマに当てはまる失点の割合を前の試合と比べる
   theme: {
     minLosses: 5,   // 失点がこれだけない試合は比べない（少ないと、たまたまの1点で大きく動いてしまうため）

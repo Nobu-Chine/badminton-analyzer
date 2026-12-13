@@ -2,8 +2,10 @@
 // テスト用の試合（testData.js）が最初から入った状態で始まる。動作確認のたびに、サンプルを開いて1点ずつ記録しなくていいように。
 // 保存場所の切り替えは Store.prefix（storage.js）。画面のいちばん上に、テスト中だと分かる帯を出す。
 // ?test を付けずに開けば、いつもの記録に戻る（テスト用のデータは消えずに残る）。
+// Vercel のプレビュー（settings.js の previewHostEnd）では、?test がなくてもいつもテスト用になる。
 const TestMode = (() => {
-  const on = new URLSearchParams(location.search).has('test');
+  const preview = location.hostname.endsWith(Settings.previewHostEnd);
+  const on = preview || new URLSearchParams(location.search).has('test');
   if (on) Store.prefix = 'test:'; // ほかのファイルが保存を読む前に切り替える（index.html で storage.js のすぐあとに読み込む）
 
   // testData.js の試合を、Matches.importData に渡せる形にする
@@ -56,7 +58,8 @@ const TestMode = (() => {
     back.type = 'button';
     back.textContent = 'ふだんの記録にもどる';
     back.onclick = leave;
-    bar.append(again, back);
+    bar.append(again);
+    if (!preview) bar.append(back); // プレビューはいつもテスト用なので、戻る先がない
     document.body.prepend(bar);
   }
 
