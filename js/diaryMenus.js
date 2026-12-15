@@ -18,6 +18,7 @@ const DiaryMenus = {
   reflectionQuestion: '今日の練習はどうだった？',
   reflections: [
     { key: 'taught', label: '教えてもらったこと', short: '教えてもらった' },
+    { key: 'pointed', label: '指摘・注意されたこと', short: '指摘・注意された' },
     { key: 'noticed', label: '初めて気づいたこと', short: '初めて気づいた' },
     { key: 'improved', label: 'できるようになったこと', short: 'できるようになった' },
     { key: 'imitate', label: '真似したいプレー', short: '真似したい' },
