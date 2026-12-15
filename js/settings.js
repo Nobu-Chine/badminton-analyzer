@@ -34,6 +34,10 @@ const Settings = {
   //   本番（badminton-analyzer-delta.vercel.app）はこの形ではないので、本物の記録のまま
   previewHostEnd: '-nobu-chines-projects.vercel.app',
 
+  // 練習日記の「やった練習」（メニューのボタン）を出すか（diaryForm.js / diaryList.js）。false で出さない
+  //   12/15 隠した：メニューは毎日ほぼ同じで、記録しても気づきが生まれにくいため。戻すときは true（書いた記録は残っている）
+  diaryMenus: false,
+
   // 練習テーマ（progress.js）：試合ごとに、テーマに当てはまる失点の割合を前の試合と比べる
   theme: {
     minLosses: 5,   // 失点がこれだけない試合は比べない（少ないと、たまたまの1点で大きく動いてしまうため）

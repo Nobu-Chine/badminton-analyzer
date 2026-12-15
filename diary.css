@@ -4,6 +4,7 @@ main.diary { grid-template-columns: 1fr; max-width: 640px; }
 .diary-date { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: bold; }
 .diary-date input { padding: 6px 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
 .diary-block { margin-top: 16px; }
+.diary-block[hidden] { display: none; }
 .diary-block h2 { margin: 0 0 8px; font-size: 15px; }
 /* 前の練習の目標：いちばん上で目に入るように、薄い緑の地にする */
 .diary-check { padding: 10px 12px; background: #eef6f1; border: 1px solid #b9dcc8; border-radius: 10px; }
@@ -29,5 +30,5 @@ main.diary { grid-template-columns: 1fr; max-width: 640px; }
 .diary-item-now { font-size: 12px; color: #1f6f4a; }
 .diary-item-head .link-btn { font-size: 13px; }
 /* 左に項目の名前、右に中身。中身が折り返しても、名前の下に回り込まないように */
-.diary-line { display: grid; grid-template-columns: 6.5em 1fr; gap: 4px; margin: 2px 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+.diary-line { display: grid; grid-template-columns: 7.5em 1fr; gap: 4px; margin: 2px 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
 .diary-line-name { font-size: 12px; color: #666; line-height: 1.95; }
