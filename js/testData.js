@@ -96,17 +96,17 @@ const TestData = {
   //   今日の日記は入れない（今日を書くと、1日前の目標が「前の練習の目標」に出る）
   diary: [
     { daysAgo: 1, menus: ['ステップワーク', '縄跳び', '基礎打ち', 'ノック', 'ゲーム練習'],
-      note: 'ノックで後ろに下がるのが遅れた',
+      reflections: { noticed: 'ノックで後ろに下がるのが遅れた', taught: '先生に「ラケットを早く上げる」と言われた' },
       trouble: 'ゲームでロブが浅くなって、打たれてしまう',
       goal: 'ロブを打ったらすぐ真ん中に戻る',
       check: { goal: '前傾姿勢を意識する', remembered: true, done: '少しできた' } },
     { daysAgo: 3, menus: ['シャトルラン', 'インターバル', '素振り', 'パターン練習', '階段ダッシュ'],
-      note: '持久走の最後でペースが落ちた',
+      reflections: { improved: 'インターバルを最後まで同じペースで走れた', happy: 'ゲーム練習で先輩から1ゲーム取れた' },
       trouble: 'オールロングで、後ろの球を奥まで返せない',
       goal: '前傾姿勢を意識する',
       check: { goal: '構えを低くする', remembered: false, done: null } },
     { daysAgo: 5, menus: ['ステップワーク', '基礎打ち', 'ゲーム練習'],
-      note: '', goal: '構えを低くする', check: null },
+      goal: '構えを低くする', check: null },
   ],
   diaryExtraMenus: ['階段ダッシュ'],
 };

@@ -48,7 +48,10 @@ const DiaryList = (() => {
         item.appendChild(head);
         if (e.check) item.appendChild(line('前の目標', e.check.goal + ' → ' + checkText(e.check)));
         if (Settings.diaryMenus && e.menus.length) item.appendChild(line('練習', e.menus.join('・')));
-        if (e.note.trim()) item.appendChild(line('気づいたこと', e.note));
+        DiaryMenus.reflections.forEach((o) => {
+          const t = String(e.reflections[o.key] || '');
+          if (t.trim()) item.appendChild(line(o.short, t));
+        });
         if (e.trouble.trim()) item.appendChild(line('困っていること', e.trouble));
         if (e.goal.trim()) item.appendChild(line('次の目標', e.goal));
         return item;

@@ -1,4 +1,4 @@
-// 練習日記の入力欄の表示だけを持つ（日付・前の練習の目標・やった練習・気づいたこと・困っていること・次の目標）。
+// 練習日記の入力欄の表示だけを持つ（日付・前の練習の目標・やった練習・ふり返りの観点・困っていること・次の目標）。
 // やった練習は settings.js の diaryMenus が false のあいだは出さない。
 // 保存は Diary（diary.js）に任せる。変えたらすぐ onChange で知らせる（保存ボタンはなく、1つ変えるごとに自動で保存）。
 // 選択肢は DiaryMenus（diaryMenus.js）。選んでいる状態の見た目は、試合の記録の選択肢（.choices）と同じ。
@@ -7,6 +7,7 @@ const DiaryForm = (() => {
   let entry = null;     // 今書いている日の日記（Diary.get の形）
   let prevGoal = null;  // 前の練習の目標を書いた日記（なければ null）
   let extras = [];      // 自分で足したメニュー
+  let opened = new Set(); // ふり返りの観点で、書く欄を開いているもの（key）。書いてある観点はいつも開く
   let on = {};          // onChange(changes) / onAddMenu(name) → 足した名前 / onDate(date)
 
   function button(label, selected, onclick) {
@@ -55,6 +56,48 @@ const DiaryForm = (() => {
     if (!entry.menus.includes(label)) toggleMenu(label); else renderMenus();
   }
 
+  // ふり返りの観点：ボタンを押すと、その観点の書く欄が開く（観点の並びは diaryMenus.js の順）
+  //   書いてある観点のボタンは ✓。もう一度押すと、空なら欄を閉じる。書いてあれば欄に移るだけ（書いた文は消さない）
+  function renderReflections(focusKey) {
+    const text = (key) => String(entry.reflections[key] || ''); // 入力のたびに entry.reflections が入れ替わるので、いつも今のものを読む
+    const isOpen = (o) => opened.has(o.key) || text(o.key).trim() !== '';
+    $('diaryReflectButtons').replaceChildren(...DiaryMenus.reflections.map((o) =>
+      button(o.label, isOpen(o), () => {
+        if (isOpen(o) && !text(o.key).trim()) { opened.delete(o.key); renderReflections(); return; }
+        opened.add(o.key);
+        renderReflections(o.key);
+      })));
+    $('diaryReflectFields').replaceChildren(...DiaryMenus.reflections.filter(isOpen).map((o) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'diary-reflect';
+      const label = document.createElement('label');
+      label.className = 'group-label';
+      label.htmlFor = 'diaryReflect-' + o.key;
+      label.textContent = o.label;
+      const area = document.createElement('textarea');
+      area.id = 'diaryReflect-' + o.key;
+      area.rows = 2;
+      area.value = text(o.key);
+      area.addEventListener('input', () => {
+        entry.reflections = Object.assign({}, entry.reflections, { [o.key]: area.value });
+        on.onChange({ reflections: entry.reflections });
+        // ✓ の付き方だけ直す（欄は描き直さない。打っている途中で欄が消えないように）
+        const b = [...$('diaryReflectButtons').children][DiaryMenus.reflections.indexOf(o)];
+        const shown = area.value.trim() !== '' || opened.has(o.key);
+        b.classList.toggle('selected', shown);
+        b.setAttribute('aria-pressed', shown ? 'true' : 'false');
+      });
+      // 書いて消した欄は、開いたまま残す（打ち直せるように）
+      area.addEventListener('focus', () => opened.add(o.key));
+      wrap.append(label, area);
+      return wrap;
+    }));
+    if (focusKey) {
+      const a = $('diaryReflect-' + focusKey);
+      if (a) a.focus();
+    }
+  }
+
   // 前の練習の目標：覚えていたか → 覚えていたなら、できたか。もう一度押すと選んでいないに戻る
   function renderCheck() {
     $('diaryCheck').hidden = !prevGoal;
@@ -77,7 +120,7 @@ const DiaryForm = (() => {
   return {
     init(handlers) {
       on = handlers;
-      $('diaryNote').addEventListener('input', (e) => { entry.note = e.target.value; on.onChange({ note: entry.note }); });
+      $('diaryReflectQuestion').textContent = DiaryMenus.reflectionQuestion;
       $('diaryTrouble').addEventListener('input', (e) => { entry.trouble = e.target.value; on.onChange({ trouble: entry.trouble }); });
       $('diaryMenuBlock').hidden = !Settings.diaryMenus;
       $('diaryGoal').addEventListener('input', (e) => { entry.goal = e.target.value; on.onChange({ goal: entry.goal }); });
@@ -95,13 +138,14 @@ const DiaryForm = (() => {
       extras = data.extras;
       $('diaryDate').value = entry.date;
       $('diaryDate').max = data.today;
-      $('diaryNote').value = entry.note;
       $('diaryTrouble').value = entry.trouble;
       $('diaryGoal').value = entry.goal;
       $('diaryStatus').classList.remove('error');
       $('diaryStatus').textContent = '書くと自動で保存';
+      opened = new Set();
       renderCheck();
       renderMenus();
+      renderReflections();
     },
 
     // 保存できたかを、いちばん上の帯の右に出す
