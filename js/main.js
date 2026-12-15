@@ -58,6 +58,7 @@ function syncPast() {
   PastMatches.render({ history: Matches.history(), currentId: Matches.currentId(), hasVideo: Player.hasVideo(), canResume: canResume() });
   // 試合を開いているときだけ［🏠 ホーム］を出す
   document.getElementById('backToListBtn').hidden = !Matches.currentId();
+  document.getElementById('diaryLink').hidden = !!Matches.currentId(); // 練習日記へは、ホームのときだけ移れる
 }
 
 // 記録を足した・直した・消した試合の id（［記録をおわる］で保存するまで。なければ null）

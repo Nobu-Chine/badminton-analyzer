@@ -16,6 +16,9 @@ header h1 { margin: 0; font-size: 18px; min-width: 0; }
 .home-btn { flex-shrink: 0; padding: 8px 12px; border: 1px solid #fff; border-radius: 18px; background: #fff;
   color: #1f6f4a; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 .home-btn[hidden] { display: none; }
+a.home-btn { text-decoration: none; }
+/* いちばん上の右のボタン（ホーム・練習日記・試合の分析）を並べる */
+.header-btns { display: flex; flex-shrink: 0; gap: 6px; }
 #storageWarn { display: none; padding: 10px 16px; background: #fff3cd; color: #7a5a00; font-size: 13px; }
 main {
   display: grid;
