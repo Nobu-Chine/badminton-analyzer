@@ -1,0 +1,16 @@
+/* 入口（index.html）だけの見た目。日記と分析の2枚のカード。毎日使う日記を主役（濃い緑・大きい）にする */
+/* minmax(0, 1fr)：長い目標の文でカードが画面の外に広がらないように */
+main.entry { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+.entry-lead { margin: 4px 0 0; font-size: 14px; color: #555; text-align: center; }
+.entry-card { min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 2px solid #1f6f4a; border-radius: 14px;
+  background: #fff; color: #222; text-decoration: none; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.entry-card.main { padding: 22px 18px; background: #1f6f4a; color: #fff; }
+.entry-title { font-size: 20px; font-weight: bold; }
+.entry-card.main .entry-title { font-size: 24px; }
+.entry-status { font-size: 14px; line-height: 1.6; color: #444; }
+.entry-card.main .entry-status { color: #e6f4ec; font-size: 15px; }
+.entry-result { display: inline-block; margin-top: 2px; font-size: 18px; }
+.entry-result.down { color: #1f6f4a; }
+.entry-result.up { color: #c0392b; }
+.entry-go { align-self: flex-end; font-size: 15px; font-weight: bold; color: #1f6f4a; }
+.entry-card.main .entry-go { color: #fff; }

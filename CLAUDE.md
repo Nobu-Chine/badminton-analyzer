@@ -29,7 +29,8 @@
   - 数字の調整値：`settings.js`
   - 集計の項目：`stats.js` の `SECTIONS`、弱点のひとこととテーマの文：`weakness.js` の `RULES`
   - 画面の文：`stepGuideData.js`（手順の案内）、`prepHelpData.js`（記録の準備の説明）、`sampleData.js`（サンプル）、`testData.js`（`?test` で入るテスト用の試合と練習日記）
-- `index.html` で `<script>` を並べた順に読み込む（モジュールは使っていない）。新しいファイルは、使う側より前に足す
+- ページは3つ：入口 `index.html`（日記か分析かを選ぶ）、試合の分析 `analysis.html`、練習日記 `diary.html`。入口は `entryView.js`（表示）・`entryMain.js`（つなぐだけ）・`entry.css`
+- 各ページで `<script>` を並べた順に読み込む（モジュールは使っていない）。新しいファイルは、使う側より前に足す
 
 ## このアプリで決めたこと（変えるときはユーザーに聞く）
 - **動画を開いている＝記録できる**。動画を開いていないとき（ホーム・前の試合を見ているとき）は見るだけ。再生・ここで記録・直す・削除は出さない（`body.no-video`）。「閲覧中／編集中」の切り替えボタンは作らない

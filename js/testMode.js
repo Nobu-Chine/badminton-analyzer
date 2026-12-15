@@ -6,7 +6,7 @@
 const TestMode = (() => {
   const preview = location.hostname.endsWith(Settings.previewHostEnd);
   const on = preview || new URLSearchParams(location.search).has('test');
-  if (on) Store.prefix = 'test:'; // ほかのファイルが保存を読む前に切り替える（index.html で storage.js のすぐあとに読み込む）
+  if (on) Store.prefix = 'test:'; // ほかのファイルが保存を読む前に切り替える（どのページでも storage.js のすぐあとに読み込む）
 
   // testData.js の試合を、Matches.importData に渡せる形にする
   //   試合の id は試合の日の時刻（一覧の並びと日付に使われる）。記録の id もいつも同じにする
