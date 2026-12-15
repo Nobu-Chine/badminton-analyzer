@@ -18,6 +18,8 @@ main.diary { grid-template-columns: 1fr; max-width: 640px; }
 .diary-add button { flex: none; padding: 8px 12px; border: 1px solid #1f6f4a; border-radius: 8px; background: #fff; color: #1f6f4a; font-size: 14px; cursor: pointer; }
 .diary-form textarea, #diaryGoal { width: 100%; }
 .diary-hint { margin: 4px 0 0; font-size: 12px; color: #666; }
+.diary-goal-picks { margin-top: 10px; }
+.diary-goal-picks[hidden] { display: none; }
 /* いちばん上の帯：スクロールしても上に残す。左に［← 戻る］、右に保存の状態 */
 header.diary-head { position: sticky; top: 0; z-index: 30; }
 .diary-head h1 { flex: 1; }
@@ -46,3 +48,17 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 .diary-reflect { margin-top: 10px; }
 .diary-reflect .group-label { display: block; font-weight: bold; color: #1f6f4a; }
 .diary-reflect textarea { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; font-family: inherit; }
+/* 目標のふり返り（goalStatsView.js）：目標ごとに、立てた回数を大きな数字と棒で */
+.goal-stats[hidden] { display: none; }
+.gs-row { padding: 10px 0; border-top: 1px solid #eee; }
+.gs-row:first-child { border-top: none; padding-top: 0; }
+.gs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.gs-goal { min-width: 0; font-size: 15px; font-weight: bold; overflow-wrap: anywhere; }
+.gs-count { flex: none; font-size: 13px; color: #555; }
+.gs-count b { font-size: 22px; color: #1f6f4a; margin-right: 1px; }
+.gs-bar { height: 8px; margin: 4px 0 6px; background: #eef2ef; border-radius: 4px; overflow: hidden; }
+.gs-bar span { display: block; height: 100%; background: #1f6f4a; border-radius: 4px; }
+.gs-detail { font-size: 13px; color: #555; }
+.gs-tag { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: bold; }
+.gs-tag.improved { background: #e6f4ec; color: #1f6f4a; border: 1px solid #1f6f4a; }
+.gs-tag.split { background: #fff6dd; color: #7a5a00; border: 1px solid #e0b84d; }

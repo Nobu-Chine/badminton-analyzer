@@ -7,6 +7,7 @@ const DiaryForm = (() => {
   let entry = null;     // 今書いている日の日記（Diary.get の形）
   let prevGoal = null;  // 前の練習の目標を書いた日記（なければ null）
   let extras = [];      // 自分で足したメニュー
+  let pastGoals = [];   // 前に立てた目標（新しい順。GoalStats.recentGoals）
   let opened = new Set(); // ふり返りの観点で、書く欄を開いているもの（key）。書いてある観点はいつも開く
   let on = {};          // onChange(changes) / onAddMenu(name) → 足した名前 / onDate(date)
 
@@ -98,6 +99,18 @@ const DiaryForm = (() => {
     }
   }
 
+  // 前に立てた目標のボタン：押すとその文が目標の欄に入る（もう一度押すと空にする）。同じ文にそろえて、ふり返りで数えられるように
+  function renderGoalPicks() {
+    $('diaryGoalPicks').hidden = !pastGoals.length;
+    $('diaryGoalPickButtons').replaceChildren(...pastGoals.map((g) =>
+      button(g, entry.goal.trim() === g, () => {
+        entry.goal = entry.goal.trim() === g ? '' : g;
+        $('diaryGoal').value = entry.goal;
+        renderGoalPicks();
+        on.onChange({ goal: entry.goal });
+      })));
+  }
+
   // 前の練習の目標：覚えていたか → 覚えていたなら、できたか。もう一度押すと選んでいないに戻る
   function renderCheck() {
     $('diaryCheck').hidden = !prevGoal;
@@ -123,7 +136,7 @@ const DiaryForm = (() => {
       $('diaryReflectQuestion').textContent = DiaryMenus.reflectionQuestion;
       $('diaryTrouble').addEventListener('input', (e) => { entry.trouble = e.target.value; on.onChange({ trouble: entry.trouble }); });
       $('diaryMenuBlock').hidden = !Settings.diaryMenus;
-      $('diaryGoal').addEventListener('input', (e) => { entry.goal = e.target.value; on.onChange({ goal: entry.goal }); });
+      $('diaryGoal').addEventListener('input', (e) => { entry.goal = e.target.value; renderGoalPicks(); on.onChange({ goal: entry.goal }); });
       $('diaryGoal').placeholder = DiaryMenus.goalExample;
       $('diaryGoalHint').textContent = DiaryMenus.goalHint;
       $('diaryAddBtn').onclick = addMenu;
@@ -131,11 +144,13 @@ const DiaryForm = (() => {
       $('diaryDate').addEventListener('change', (e) => { if (e.target.value) on.onDate(e.target.value); });
     },
 
-    // 日記を出す（entry：Diary.get / prevGoal：Diary.previousGoal / extras：Diary.extraMenus / today：今日の日付）
+    // 日記を出す（entry：Diary.get / prevGoal：Diary.previousGoal / extras：Diary.extraMenus / today：今日の日付
+    //            pastGoals：前に立てた目標。GoalStats.recentGoals）
     show(data) {
       entry = data.entry;
       prevGoal = data.prevGoal;
       extras = data.extras;
+      pastGoals = data.pastGoals || [];
       $('diaryDate').value = entry.date;
       $('diaryDate').max = data.today;
       $('diaryTrouble').value = entry.trouble;
@@ -146,6 +161,7 @@ const DiaryForm = (() => {
       renderCheck();
       renderMenus();
       renderReflections();
+      renderGoalPicks();
     },
 
     // 保存できたかを、いちばん上の帯の右に出す

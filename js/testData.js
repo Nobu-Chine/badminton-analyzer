@@ -94,6 +94,10 @@ const TestData = {
 
   // 練習日記（diary.html）。daysAgo：今日から何日前か（開いた日に合わせて日付を決める）
   //   今日の日記は入れない（今日を書くと、1日前の目標が「前の練習の目標」に出る）
+  //   目標のふり返りで、全部の出方が見られるように：
+  //     「前傾姿勢を意識する」3回・できた 0（少し 2）→「目標を小さく分けてみる」
+  //     「シャトルの下に早く入る」2回・続けてできた →「できるようになった」
+  //     「ロブを打ったらすぐ真ん中に戻る」1回・まだふり返っていない
   diary: [
     { daysAgo: 1, menus: ['ステップワーク', '縄跳び', '基礎打ち', 'ノック', 'ゲーム練習'],
       reflections: { noticed: 'ノックで後ろに下がるのが遅れた', taught: '先生に「ラケットを早く上げる」と言われた' },
@@ -104,9 +108,16 @@ const TestData = {
       reflections: { improved: 'インターバルを最後まで同じペースで走れた', happy: 'ゲーム練習で先輩から1ゲーム取れた' },
       trouble: 'オールロングで、後ろの球を奥まで返せない',
       goal: '前傾姿勢を意識する',
-      check: { goal: '構えを低くする', remembered: false, done: null } },
+      check: { goal: '前傾姿勢を意識する', remembered: true, done: '少しできた' } },
     { daysAgo: 5, menus: ['ステップワーク', '基礎打ち', 'ゲーム練習'],
-      goal: '構えを低くする', check: null },
+      goal: '前傾姿勢を意識する',
+      check: { goal: '前傾姿勢を意識する', remembered: false, done: null } },
+    { daysAgo: 7, reflections: { pointed: '構えたときに体が起きている' },
+      goal: '前傾姿勢を意識する',
+      check: { goal: 'シャトルの下に早く入る', remembered: true, done: 'できた' } },
+    { daysAgo: 9, goal: 'シャトルの下に早く入る',
+      check: { goal: 'シャトルの下に早く入る', remembered: true, done: 'できた' } },
+    { daysAgo: 11, goal: 'シャトルの下に早く入る' },
   ],
   diaryExtraMenus: ['階段ダッシュ'],
 };

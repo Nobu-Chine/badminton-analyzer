@@ -65,8 +65,19 @@
       <h2><label for="diaryGoal">次の練習の目標</label></h2>
       <input type="text" id="diaryGoal">
       <p class="diary-hint" id="diaryGoalHint"></p>
+      <!-- 前に立てた目標（diaryForm.js）。押すとその文が入る。同じ文にそろうので、目標のふり返りで数えられる -->
+      <div class="group diary-goal-picks" id="diaryGoalPicks" hidden>
+        <div class="group-label">前に立てた目標</div>
+        <div class="choices" id="diaryGoalPickButtons"></div>
+      </div>
     </div>
 
+  </section>
+
+  <!-- 目標のふり返り（goalStatsView.js）：同じ目標を何回立てたか・覚えていたか・できたか。自分だけで見る -->
+  <section class="card goal-stats" id="goalStats" hidden>
+    <h2>目標のふり返り</h2>
+    <div id="goalStatsRows"></div>
   </section>
 
   <!-- 前の日記（diaryList.js） -->
@@ -83,8 +94,10 @@
 <script src="js/testMode.js"></script>
 <script src="js/diaryMenus.js"></script>
 <script src="js/diary.js"></script>
+<script src="js/goalStats.js"></script>
 <script src="js/diaryForm.js"></script>
 <script src="js/diaryList.js"></script>
+<script src="js/goalStatsView.js"></script>
 <script src="js/doneTyping.js"></script>
 <script src="js/diaryMain.js"></script>
 <script src="js/pageLinks.js"></script>
