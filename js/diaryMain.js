@@ -26,4 +26,7 @@ DiaryForm.init({
   onDate: pickDiaryDate,
 });
 
+DoneTyping.attach(document.querySelector('.diary-form')); // 文字を打っている間、欄の下に［書きおわる］
+
 showDiary();
+
