@@ -30,5 +30,9 @@ main.diary { grid-template-columns: 1fr; max-width: 640px; }
 .diary-item-now { font-size: 12px; color: #1f6f4a; }
 .diary-item-head .link-btn { font-size: 13px; }
 /* 左に項目の名前、右に中身。中身が折り返しても、名前の下に回り込まないように */
-.diary-line { display: grid; grid-template-columns: 7.5em 1fr; gap: 4px; margin: 2px 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+.diary-line { display: grid; grid-template-columns: 8em 1fr; gap: 4px; margin: 2px 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
 .diary-line-name { font-size: 12px; color: #666; line-height: 1.95; }
+/* ふり返りの観点：ボタンの下に、押した観点の書く欄が並ぶ */
+.diary-reflect { margin-top: 10px; }
+.diary-reflect .group-label { display: block; font-weight: bold; color: #1f6f4a; }
+.diary-reflect textarea { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; font-family: inherit; }
