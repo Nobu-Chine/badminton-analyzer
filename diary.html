@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>練習日記</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="diary.css">
+</head>
+<body>
+<header>
+  <h1>📓 練習日記</h1>
+  <!-- 試合の分析（index.html）へ。?test などはそのまま引き継ぐ（pageLinks.js） -->
+  <div class="header-btns">
+    <a class="home-btn" href="index.html" data-keep-query>🏸 試合の分析</a>
+  </div>
+</header>
+
+<main class="diary">
+  <!-- 選手が自分で考えて振り返るための日記。保護者・コーチにも見せないので、どこにも送らないことを伝える -->
+  <p class="diary-private">🔒 この日記はこのスマホの中だけに保存され、だれにも送られません</p>
+
+  <!-- 入力欄（diaryForm.js）。1つ変えるごとに自動で保存する -->
+  <section class="card diary-form">
+    <label class="diary-date">日付 <input type="date" id="diaryDate"></label>
+
+    <!-- 前の練習で立てた目標を、覚えていたか・できたか。前の日記に目標があるときだけ -->
+    <div class="diary-block diary-check" id="diaryCheck" hidden>
+      <h2>前の練習の目標</h2>
+      <p class="diary-prev-goal" id="diaryPrevGoal"></p>
+      <div class="group">
+        <div class="group-label">覚えていた？</div>
+        <div class="choices" id="diaryRemembered"></div>
+      </div>
+      <div class="group" id="diaryDoneRow" hidden>
+        <div class="group-label">できた？</div>
+        <div class="choices" id="diaryDone"></div>
+      </div>
+    </div>
+
+    <div class="diary-block">
+      <h2>やった練習</h2>
+      <div id="diaryMenus"></div>
+      <div class="diary-add">
+        <input type="text" id="diaryAddInput" placeholder="ほかの練習の名前" aria-label="ほかの練習の名前">
+        <button type="button" id="diaryAddBtn">＋ 練習を足す</button>
+      </div>
+    </div>
+
+    <div class="diary-block">
+      <h2><label for="diaryNote">気づいたこと・悩み・やりたい練習</label></h2>
+      <textarea id="diaryNote" rows="4"></textarea>
+    </div>
+
+    <div class="diary-block">
+      <h2><label for="diaryGoal">次の練習の目標</label></h2>
+      <input type="text" id="diaryGoal">
+      <p class="diary-hint" id="diaryGoalHint"></p>
+    </div>
+
+    <p class="diary-status" id="diaryStatus" role="status"></p>
+  </section>
+
+  <!-- 前の日記（diaryList.js） -->
+  <section class="card">
+    <h2>前の日記</h2>
+    <div id="diaryList"></div>
+  </section>
+</main>
+
+<script src="js/settings.js"></script>
+<script src="js/storage.js"></script>
+<!-- テスト用の入口（?test・PR のプレビュー）：storage.js のすぐあとに読み込み、保存場所を切り替える -->
+<script src="js/testData.js"></script>
+<script src="js/testMode.js"></script>
+<script src="js/diaryMenus.js"></script>
+<script src="js/diary.js"></script>
+<script src="js/diaryForm.js"></script>
+<script src="js/diaryList.js"></script>
+<script src="js/diaryMain.js"></script>
+<script src="js/pageLinks.js"></script>
+</body>
+</html>

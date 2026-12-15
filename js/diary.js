@@ -1,0 +1,97 @@
+// 練習日記（データ）：1日に1つの日記を持つ。保存の仕組みは Store（storage.js）に任せる。
+// 日記はこのスマホの中だけに置き、どこにも送らない（保護者・コーチにも見せない。選手が自分で考えて振り返るためのもの）。
+//
+// 日記の形：{ date: '2026-12-15', menus: ['基礎打ち', ...], note: '気づいたこと・悩み・やりたい練習',
+//            goal: '次の練習の目標', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null } / null,
+//            updatedAt }
+//   check は「前の練習の目標」を、この日に覚えていたか・できたか
+// 自分で足したメニュー（たまにやる練習）は extraMenus に覚えておき、次から選べるようにする
+const Diary = (() => {
+  const KEY = 'badminton-diary';
+  let data = { entries: [], extraMenus: [] };
+
+  function save() {
+    data.entries.sort((a, b) => (a.date < b.date ? 1 : -1)); // 新しい日から
+    return Store.save(KEY, data);
+  }
+
+  // その日の日付の文字（'2026-12-15'）。toISOString は世界時間なので、日本の朝に前の日になってしまうため使わない
+  function dateStr(d = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function blank(date) {
+    return { date, menus: [], note: '', goal: '', check: null, updatedAt: 0 };
+  }
+
+  // 何も書いていない日記（選んだメニューを全部外した など）は、残さない
+  function isEmpty(e) {
+    const checked = e.check && (e.check.remembered !== null || e.check.done);
+    return !e.menus.length && !e.note.trim() && !e.goal.trim() && !checked;
+  }
+
+  function find(date) {
+    return data.entries.find((e) => e.date === date) || null;
+  }
+
+  return {
+    init() {
+      data = Store.load(KEY, data);
+      if (!Array.isArray(data.entries)) data.entries = [];
+      if (!Array.isArray(data.extraMenus)) data.extraMenus = [];
+    },
+
+    today: () => dateStr(),
+    dateStr,
+
+    // その日の日記（なければ空の日記。まだ保存はしない）
+    get(date) {
+      const e = find(date);
+      return e ? JSON.parse(JSON.stringify(e)) : blank(date);
+    },
+
+    // 日記の一覧（新しい日から）
+    list: () => data.entries.map((e) => JSON.parse(JSON.stringify(e))),
+
+    // その日より前で、目標を書いたいちばん新しい日記（「前の練習の目標」に出す）。なければ null
+    previousGoal(date) {
+      return data.entries.find((e) => e.date < date && e.goal.trim()) || null;
+    },
+
+    // その日の日記を書き換えて保存する（changes：{ menus, note, goal, check } のうち変えたものだけ）
+    // 戻り値：保存できたか
+    update(date, changes) {
+      let e = find(date);
+      if (!e) {
+        e = blank(date);
+        data.entries.push(e);
+      }
+      Object.assign(e, changes, { updatedAt: Date.now() });
+      if (isEmpty(e)) data.entries = data.entries.filter((x) => x !== e);
+      return save();
+    },
+
+    extraMenus: () => data.extraMenus.slice(),
+
+    // たまにやる練習を足す（同じ名前は足さない）。戻り値：足した名前（空なら null）
+    addExtraMenu(name) {
+      const label = String(name || '').trim();
+      if (!label) return null;
+      const known = DiaryMenus.groups.some((g) => g.items.includes(label));
+      if (!known && !data.extraMenus.includes(label)) {
+        data.extraMenus.push(label);
+        save();
+      }
+      return label;
+    },
+
+    // テスト用の入口（testMode.js）で、日記を最初から入れる。何か書いてあれば入れない
+    seed(entries, extraMenus) {
+      if (data.entries.length) return;
+      data.entries = entries.map((e) => Object.assign(blank(e.date), e));
+      data.extraMenus = extraMenus.slice();
+      save();
+    },
+  };
+})();

@@ -34,6 +34,13 @@ const TestMode = (() => {
     matches.select(null);
   }
 
+  // テスト用の入口のときで、日記が1つもなければ、テスト用の日記を入れる（diary：Diary）
+  function seedDiaryIfEmpty(diary) {
+    if (!on) return;
+    const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return diary.dateStr(d); };
+    diary.seed(TestData.diary.map(({ daysAgo, ...e }) => Object.assign({ date: day(daysAgo) }, e)), TestData.diaryExtraMenus);
+  }
+
   // テスト用のデータを全部消して、開き直す（開き直すと seedIfEmpty でまた入る）
   function reset() {
     Store.clearPrefixed();
@@ -65,5 +72,5 @@ const TestMode = (() => {
 
   if (on) showBanner();
 
-  return { on, seedIfEmpty, build };
+  return { on, seedIfEmpty, seedDiaryIfEmpty, build };
 })();

@@ -1,0 +1,33 @@
+/* 練習日記のページ（diary.html）だけの見た目。ボタン・選択肢・カードは style.css と同じものを使う */
+main.diary { grid-template-columns: 1fr; max-width: 640px; }
+.diary-private { margin: 0; font-size: 13px; color: #555; }
+.diary-date { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: bold; }
+.diary-date input { padding: 6px 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+.diary-block { margin-top: 16px; }
+.diary-block h2 { margin: 0 0 8px; font-size: 15px; }
+/* 前の練習の目標：いちばん上で目に入るように、薄い緑の地にする */
+.diary-check { padding: 10px 12px; background: #eef6f1; border: 1px solid #b9dcc8; border-radius: 10px; }
+.diary-check[hidden] { display: none; }
+.diary-check .group[hidden] { display: none; }
+.diary-prev-goal { margin: 0 0 10px; font-size: 17px; font-weight: bold; color: #1f6f4a; }
+.diary-add { display: flex; gap: 6px; margin-top: 4px; }
+/* iPhone で文字を入れるときに画面が拡大されないよう、入力欄の文字は 16px 以上にする */
+.diary-add input, .diary-form textarea, #diaryGoal { min-width: 0; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; font-family: inherit; }
+.diary-add input { flex: 1; }
+.diary-add button { flex: none; padding: 8px 12px; border: 1px solid #1f6f4a; border-radius: 8px; background: #fff; color: #1f6f4a; font-size: 14px; cursor: pointer; }
+.diary-form textarea, #diaryGoal { width: 100%; }
+.diary-hint { margin: 4px 0 0; font-size: 12px; color: #666; }
+.diary-status { min-height: 1.2em; margin: 12px 0 0; font-size: 13px; color: #1f6f4a; }
+.diary-status.error { color: #d9443b; }
+/* 前の日記の一覧 */
+.diary-empty { margin: 0; font-size: 13px; color: #666; }
+.diary-item { padding: 10px 0; border-top: 1px solid #eee; }
+.diary-item:first-child { border-top: none; padding-top: 0; }
+.diary-item.current { background: #f6faf8; }
+.diary-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.diary-item-date { font-weight: bold; font-size: 15px; }
+.diary-item-now { font-size: 12px; color: #1f6f4a; }
+.diary-item-head .link-btn { font-size: 13px; }
+/* 左に項目の名前、右に中身。中身が折り返しても、名前の下に回り込まないように */
+.diary-line { display: grid; grid-template-columns: 6.5em 1fr; gap: 4px; margin: 2px 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+.diary-line-name { font-size: 12px; color: #666; line-height: 1.95; }
