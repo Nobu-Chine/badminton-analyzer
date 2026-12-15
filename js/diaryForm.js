@@ -140,18 +140,19 @@ const DiaryForm = (() => {
       $('diaryDate').max = data.today;
       $('diaryTrouble').value = entry.trouble;
       $('diaryGoal').value = entry.goal;
-      $('diaryStatus').textContent = '';
+      $('diaryStatus').classList.remove('error');
+      $('diaryStatus').textContent = '書くと自動で保存';
       opened = new Set();
       renderCheck();
       renderMenus();
       renderReflections();
     },
 
-    // 保存できたかを、入力欄のいちばん下に出す
+    // 保存できたかを、いちばん上の帯の右に出す
     saved(ok) {
       const s = $('diaryStatus');
       s.classList.toggle('error', !ok);
-      s.textContent = ok ? '✓ 自動で保存しました' : '保存できませんでした。ブラウザの容量がいっぱいか、保存できない開き方です';
+      s.textContent = ok ? '✓ 保存しました' : '⚠ 保存できません（容量がいっぱい）';
     },
   };
 })();

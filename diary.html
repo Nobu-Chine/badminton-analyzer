@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="diary.css">
 </head>
 <body>
-<header>
+<!-- いちばん上の帯：スクロールしても、キーボードが出ていても上に残す（diary.css）
+     左：入口（index.html）へ戻る。右：保存の状態（1つ変えるごとに自動で保存しているので、［保存］ボタンは置かず、保存できたことを見せる） -->
+<header class="diary-head">
+  <a class="back-btn" href="index.html" data-keep-query>← 戻る</a>
   <h1>📓 練習日記</h1>
-  <!-- 試合の分析（analysis.html）へ。?test などはそのまま引き継ぐ（pageLinks.js） -->
-  <div class="header-btns">
-    <a class="home-btn" href="analysis.html" data-keep-query>🏸 試合の分析</a>
-  </div>
+  <p class="diary-status" id="diaryStatus" role="status"></p>
 </header>
 
 <main class="diary">
@@ -67,7 +67,6 @@
       <p class="diary-hint" id="diaryGoalHint"></p>
     </div>
 
-    <p class="diary-status" id="diaryStatus" role="status"></p>
   </section>
 
   <!-- 前の日記（diaryList.js） -->
@@ -86,6 +85,7 @@
 <script src="js/diary.js"></script>
 <script src="js/diaryForm.js"></script>
 <script src="js/diaryList.js"></script>
+<script src="js/doneTyping.js"></script>
 <script src="js/diaryMain.js"></script>
 <script src="js/pageLinks.js"></script>
 </body>
