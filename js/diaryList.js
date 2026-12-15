@@ -31,7 +31,7 @@ const DiaryList = (() => {
     // entries：Diary.list / current：入力欄で書いている日 / onPick(date)：［この日を直す］
     render(entries, current, onPick) {
       if (!entries.length) {
-        box.replaceChildren(el('p', 'diary-empty', 'まだ日記はありません。上で今日やった練習を選ぶと、ここに残ります'));
+        box.replaceChildren(el('p', 'diary-empty', 'まだ日記はありません。上に書くと、ここに残ります'));
         return;
       }
       box.replaceChildren(...entries.map((e) => {
@@ -47,8 +47,9 @@ const DiaryList = (() => {
         }
         item.appendChild(head);
         if (e.check) item.appendChild(line('前の目標', e.check.goal + ' → ' + checkText(e.check)));
-        if (e.menus.length) item.appendChild(line('練習', e.menus.join('・')));
+        if (Settings.diaryMenus && e.menus.length) item.appendChild(line('練習', e.menus.join('・')));
         if (e.note.trim()) item.appendChild(line('気づいたこと', e.note));
+        if (e.trouble.trim()) item.appendChild(line('困っていること', e.trouble));
         if (e.goal.trim()) item.appendChild(line('次の目標', e.goal));
         return item;
       }));

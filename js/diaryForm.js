@@ -1,4 +1,5 @@
-// 練習日記の入力欄の表示だけを持つ（日付・前の練習の目標・やった練習・気づいたこと・次の目標）。
+// 練習日記の入力欄の表示だけを持つ（日付・前の練習の目標・やった練習・気づいたこと・困っていること・次の目標）。
+// やった練習は settings.js の diaryMenus が false のあいだは出さない。
 // 保存は Diary（diary.js）に任せる。変えたらすぐ onChange で知らせる（保存ボタンはなく、1つ変えるごとに自動で保存）。
 // 選択肢は DiaryMenus（diaryMenus.js）。選んでいる状態の見た目は、試合の記録の選択肢（.choices）と同じ。
 const DiaryForm = (() => {
@@ -77,6 +78,8 @@ const DiaryForm = (() => {
     init(handlers) {
       on = handlers;
       $('diaryNote').addEventListener('input', (e) => { entry.note = e.target.value; on.onChange({ note: entry.note }); });
+      $('diaryTrouble').addEventListener('input', (e) => { entry.trouble = e.target.value; on.onChange({ trouble: entry.trouble }); });
+      $('diaryMenuBlock').hidden = !Settings.diaryMenus;
       $('diaryGoal').addEventListener('input', (e) => { entry.goal = e.target.value; on.onChange({ goal: entry.goal }); });
       $('diaryGoal').placeholder = DiaryMenus.goalExample;
       $('diaryGoalHint').textContent = DiaryMenus.goalHint;
@@ -93,6 +96,7 @@ const DiaryForm = (() => {
       $('diaryDate').value = entry.date;
       $('diaryDate').max = data.today;
       $('diaryNote').value = entry.note;
+      $('diaryTrouble').value = entry.trouble;
       $('diaryGoal').value = entry.goal;
       $('diaryStatus').textContent = '';
       renderCheck();

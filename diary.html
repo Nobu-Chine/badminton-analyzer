@@ -38,7 +38,8 @@
       </div>
     </div>
 
-    <div class="diary-block">
+    <!-- やった練習：settings.js の diaryMenus が false のあいだは出さない -->
+    <div class="diary-block" id="diaryMenuBlock">
       <h2>やった練習</h2>
       <div id="diaryMenus"></div>
       <div class="diary-add">
@@ -48,8 +49,14 @@
     </div>
 
     <div class="diary-block">
-      <h2><label for="diaryNote">気づいたこと・悩み・やりたい練習</label></h2>
-      <textarea id="diaryNote" rows="4"></textarea>
+      <h2><label for="diaryNote">気づいたこと</label></h2>
+      <textarea id="diaryNote" rows="3"></textarea>
+    </div>
+
+    <!-- 困っていること → 次の練習の目標、の順に考えられるように、目標のすぐ上に置く -->
+    <div class="diary-block">
+      <h2><label for="diaryTrouble">困っていること・克服したいこと</label></h2>
+      <textarea id="diaryTrouble" rows="3"></textarea>
     </div>
 
     <div class="diary-block">

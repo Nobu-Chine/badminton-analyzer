@@ -1,7 +1,7 @@
 // 練習日記（データ）：1日に1つの日記を持つ。保存の仕組みは Store（storage.js）に任せる。
 // 日記はこのスマホの中だけに置き、どこにも送らない（保護者・コーチにも見せない。選手が自分で考えて振り返るためのもの）。
 //
-// 日記の形：{ date: '2026-12-15', menus: ['基礎打ち', ...], note: '気づいたこと・悩み・やりたい練習',
+// 日記の形：{ date: '2026-12-15', menus: ['基礎打ち', ...], note: '気づいたこと', trouble: '困っていること・克服したいこと',
 //            goal: '次の練習の目標', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null } / null,
 //            updatedAt }
 //   check は「前の練習の目標」を、この日に覚えていたか・できたか
@@ -22,13 +22,13 @@ const Diary = (() => {
   }
 
   function blank(date) {
-    return { date, menus: [], note: '', goal: '', check: null, updatedAt: 0 };
+    return { date, menus: [], note: '', trouble: '', goal: '', check: null, updatedAt: 0 };
   }
 
   // 何も書いていない日記（選んだメニューを全部外した など）は、残さない
   function isEmpty(e) {
     const checked = e.check && (e.check.remembered !== null || e.check.done);
-    return !e.menus.length && !e.note.trim() && !e.goal.trim() && !checked;
+    return !e.menus.length && !e.note.trim() && !e.trouble.trim() && !e.goal.trim() && !checked;
   }
 
   function find(date) {
@@ -40,6 +40,8 @@ const Diary = (() => {
       data = Store.load(KEY, data);
       if (!Array.isArray(data.entries)) data.entries = [];
       if (!Array.isArray(data.extraMenus)) data.extraMenus = [];
+      // 12/15 より前の日記には「困っていること」がない（前は「気づいたこと・悩み・やりたい練習」を1つの欄に書いていた。その文は気づいたことに残す）
+      data.entries = data.entries.map((e) => Object.assign(blank(e.date), e));
     },
 
     today: () => dateStr(),
