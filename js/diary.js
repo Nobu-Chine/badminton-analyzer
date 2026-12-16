@@ -3,7 +3,7 @@
 //
 // 日記の形：{ date: '2026-12-15', menus: ['基礎打ち', ...],
 //            reflections: { advice: 'アドバイスされたこと', good: 'うまくいったこと', bad: 'うまくいかなかったこと' }（diaryMenus.js）,
-//            goal: '次の練習の目標', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null } / null,
+//            action: 'どうしたら直るか（A）', goal: '次の練習の目標（P）', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null } / null,
 //            updatedAt }
 //   check は「前の練習の目標」を、この日に覚えていたか・できたか
 // 自分で足したメニュー（たまにやる練習）は extraMenus に覚えておき、次から選べるようにする
@@ -23,7 +23,7 @@ const Diary = (() => {
   }
 
   function blank(date) {
-    return { date, menus: [], reflections: {}, goal: '', check: null, updatedAt: 0 };
+    return { date, menus: [], reflections: {}, action: '', goal: '', check: null, updatedAt: 0 };
   }
 
   // 12/16 に、ふり返りを3つに絞った。前の観点と「困っていること」に書いた文は、近い項目へ移す（同じ項目に2つあれば改行でつなぐ）
@@ -48,7 +48,7 @@ const Diary = (() => {
   function isEmpty(e) {
     const checked = e.check && (e.check.remembered !== null || e.check.done);
     const reflected = Object.values(e.reflections).some((t) => String(t).trim());
-    return !e.menus.length && !reflected && !e.goal.trim() && !checked;
+    return !e.menus.length && !reflected && !e.action.trim() && !e.goal.trim() && !checked;
   }
 
   function find(date) {
@@ -89,7 +89,7 @@ const Diary = (() => {
       return data.entries.find((e) => e.date < date && e.goal.trim()) || null;
     },
 
-    // その日の日記を書き換えて保存する（changes：{ menus, reflections, goal, check } のうち変えたものだけ）
+    // その日の日記を書き換えて保存する（changes：{ menus, reflections, action, goal, check } のうち変えたものだけ）
     // 戻り値：保存できたか
     update(date, changes) {
       let e = find(date);

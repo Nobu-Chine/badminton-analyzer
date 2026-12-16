@@ -57,9 +57,17 @@
     <!-- 今日の3つ（diaryMenus.js の reflections）。いつも同じ3つを、最初から並べる -->
     <div id="diaryReflectFields"></div>
 
-    <!-- ===== A 次を決める ===== -->
-    <!-- うまくいかなかったこと・アドバイスから、自分で次の目標を決める（これが次の練習の P になる） -->
-    <h2 class="pdca-head"><span class="pdca-letter">A</span>次を決める</h2>
+    <!-- ===== A 直し方を考える ===== -->
+    <!-- うまくいかなかったこと・アドバイスから、どうしたら直るかを自分で考える（長くていい） -->
+    <h2 class="pdca-head"><span class="pdca-letter">A</span>直し方を考える</h2>
+    <div class="diary-block diary-goal-block">
+      <label class="group-label" for="diaryAction" id="diaryActionLabel"></label>
+      <textarea id="diaryAction" rows="3"></textarea>
+    </div>
+
+    <!-- ===== P 次の目標にする ===== -->
+    <!-- A で考えたことを、練習中に思い出せる短い目標にまとめる。これを頭に持って次の練習（D）へ -->
+    <h2 class="pdca-head"><span class="pdca-letter">P</span>次の目標にする</h2>
     <div class="diary-block diary-goal-block">
       <label class="group-label" for="diaryGoal">次の練習の目標</label>
       <input type="text" id="diaryGoal">
