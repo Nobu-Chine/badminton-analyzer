@@ -7,7 +7,7 @@ const GoalStats = (() => {
 
   // entries：Diary.list()（新しい日から）
   // 戻り値：[{ goal, set（立てた回数）, checked（覚えていたかを答えた回数）, remembered, done（できた）, little（少しできた）,
-  //           lastDate, tag: 'improved'（できるようになった）/ 'split'（小さく分けてみる）/ null }]
+  //           lastDate, tag: 'improved'（できるようになった）/ 'shorten'（もっと短い言葉に）/ 'split'（小さく分けてみる）/ null }]
   //   立てた回数の多い順（同じなら新しく立てた順）
   function summarize(entries, opt = Settings.goalStats) {
     const byGoal = new Map();
@@ -38,9 +38,11 @@ const GoalStats = (() => {
       .map((r) => {
         const last = r.results.slice(-opt.improvedStreak);
         const improved = last.length === opt.improvedStreak && last.every(Boolean);
-        const split = !improved && r.set >= opt.splitMinSet && r.checked > 0 && r.done / r.checked < opt.splitDoneRate;
+        // 忘れてばかりなら、まず覚えられる短さに（できたかどうかより先）
+        const shorten = !improved && r.checked >= opt.shortenMinChecked && r.remembered / r.checked < opt.shortenRememberRate;
+        const split = !improved && !shorten && r.set >= opt.splitMinSet && r.checked > 0 && r.done / r.checked < opt.splitDoneRate;
         const { results, ...rest } = r;
-        return Object.assign(rest, { tag: improved ? 'improved' : split ? 'split' : null });
+        return Object.assign(rest, { tag: improved ? 'improved' : shorten ? 'shorten' : split ? 'split' : null });
       })
       .sort((a, b) => (b.set - a.set) || (a.lastDate < b.lastDate ? 1 : -1));
   }

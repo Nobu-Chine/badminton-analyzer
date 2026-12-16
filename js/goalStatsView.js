@@ -6,6 +6,7 @@ const GoalStatsView = (() => {
   // 目安のひとこと（GoalStats の tag）
   const TAGS = {
     improved: { cls: 'improved', text: '✓ できるようになった' },
+    shorten: { cls: 'split', text: 'もっと短い言葉にしてみる' },
     split: { cls: 'split', text: '目標を小さく分けてみる' },
   };
 
