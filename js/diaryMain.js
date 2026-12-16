@@ -1,6 +1,7 @@
 // 練習日記のページ（diary.html）の部品をつなぐだけ。
 // データ：Diary（diary.js）/ 入力欄：DiaryForm（diaryForm.js）/ 一覧：DiaryList（diaryList.js）
 // 目標のふり返り：GoalStats（goalStats.js。数える）・GoalStatsView（goalStatsView.js。出す）
+// 自分で回す PDCA：Pdca（pdca.js。数える）・PdcaView（pdcaView.js。出す）
 Diary.init();
 TestMode.seedDiaryIfEmpty(Diary); // テスト用の入口（?test・PR のプレビュー）のときだけ、テスト用の日記を入れる
 
@@ -11,6 +12,7 @@ function showDiaryLists() {
   const entries = Diary.list();
   DiaryList.render(entries, diaryDate, pickDiaryDate);
   GoalStatsView.render(GoalStats.summarize(entries));
+  PdcaView.render(Pdca.laps(entries), Pdca.steps(Diary.get(diaryDate)));
 }
 
 function showDiary() {

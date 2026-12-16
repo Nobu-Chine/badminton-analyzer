@@ -1,8 +1,8 @@
 // 練習日記（データ）：1日に1つの日記を持つ。保存の仕組みは Store（storage.js）に任せる。
 // 日記はこのスマホの中だけに置き、どこにも送らない（保護者・コーチにも見せない。選手が自分で考えて振り返るためのもの）。
 //
-// 日記の形：{ date: '2026-12-15', menus: ['基礎打ち', ...], reflections: { taught: '教えてもらったこと', noticed: … }（観点は diaryMenus.js）,
-//            trouble: '困っていること・克服したいこと',
+// 日記の形：{ date: '2026-12-15', menus: ['基礎打ち', ...],
+//            reflections: { advice: 'アドバイスされたこと', good: 'うまくいったこと', bad: 'うまくいかなかったこと' }（diaryMenus.js）,
 //            goal: '次の練習の目標', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null } / null,
 //            updatedAt }
 //   check は「前の練習の目標」を、この日に覚えていたか・できたか
@@ -23,14 +23,32 @@ const Diary = (() => {
   }
 
   function blank(date) {
-    return { date, menus: [], reflections: {}, trouble: '', goal: '', check: null, updatedAt: 0 };
+    return { date, menus: [], reflections: {}, goal: '', check: null, updatedAt: 0 };
+  }
+
+  // 12/16 に、ふり返りを3つに絞った。前の観点と「困っていること」に書いた文は、近い項目へ移す（同じ項目に2つあれば改行でつなぐ）
+  //   「初めて気づいたこと」「真似したいプレー」は移す先がないので、保存したまま残す（画面には出さない）
+  const MOVE = { taught: 'advice', pointed: 'advice', improved: 'good', happy: 'good' };
+  function upgrade(e) {
+    const r = Object.assign({}, e.reflections);
+    const add = (to, text) => {
+      const t = String(text || '').trim();
+      if (t) r[to] = r[to] ? r[to] + '\n' + t : t;
+    };
+    Object.keys(MOVE).forEach((from) => {
+      if (from in r) { add(MOVE[from], r[from]); delete r[from]; }
+    });
+    if (typeof e.trouble === 'string') add('bad', e.trouble);
+    delete e.trouble;
+    e.reflections = r;
+    return e;
   }
 
   // 何も書いていない日記（選んだメニューを全部外した など）は、残さない
   function isEmpty(e) {
     const checked = e.check && (e.check.remembered !== null || e.check.done);
     const reflected = Object.values(e.reflections).some((t) => String(t).trim());
-    return !e.menus.length && !reflected && !e.trouble.trim() && !e.goal.trim() && !checked;
+    return !e.menus.length && !reflected && !e.goal.trim() && !checked;
   }
 
   function find(date) {
@@ -43,14 +61,14 @@ const Diary = (() => {
       if (!Array.isArray(data.entries)) data.entries = [];
       if (!Array.isArray(data.extraMenus)) data.extraMenus = [];
       // 古い形の日記を、今の形にそろえる
-      //   「困っていること」がない日記（12/15 より前）は空にする
-      //   「気づいたこと」（note）に書いた文は、観点の「初めて気づいたこと」に移す（12/15 に観点に置き換えた）
+      //   「気づいたこと」（note）に書いた文は「初めて気づいたこと」に移す（12/15 に観点に置き換えた）
+      //   観点・困っていることは3つの項目へ（upgrade。12/16）
       data.entries = data.entries.map((e) => {
         const u = Object.assign(blank(e.date), e);
         u.reflections = Object.assign({}, u.reflections);
         if (typeof u.note === 'string' && u.note.trim() && !u.reflections.noticed) u.reflections.noticed = u.note;
         delete u.note;
-        return u;
+        return upgrade(u);
       });
     },
 
@@ -71,7 +89,7 @@ const Diary = (() => {
       return data.entries.find((e) => e.date < date && e.goal.trim()) || null;
     },
 
-    // その日の日記を書き換えて保存する（changes：{ menus, note, goal, check } のうち変えたものだけ）
+    // その日の日記を書き換えて保存する（changes：{ menus, reflections, goal, check } のうち変えたものだけ）
     // 戻り値：保存できたか
     update(date, changes) {
       let e = find(date);
@@ -101,7 +119,7 @@ const Diary = (() => {
     // テスト用の入口（testMode.js）で、日記を最初から入れる。何か書いてあれば入れない
     seed(entries, extraMenus) {
       if (data.entries.length) return;
-      data.entries = entries.map((e) => Object.assign(blank(e.date), e));
+      data.entries = entries.map((e) => upgrade(Object.assign(blank(e.date), e)));
       data.extraMenus = extraMenus.slice();
       save();
     },

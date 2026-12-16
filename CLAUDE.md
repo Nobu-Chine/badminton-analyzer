@@ -18,7 +18,7 @@
 ## ファイルの分け方
 `js/` は1つの部品＝1ファイル。各ファイルの1行目に役割が書いてあるので、直す前にそこを読む。
 
-- **練習日記**（`diary.html`・`diary.css`。試合の分析とは別のページ。保存場所は同じ）：データ `diary.js`、表示 `diaryForm.js` `diaryList.js` `goalStatsView.js` `doneTyping.js`、計算 `goalStats.js`（目標を数える）、つなぐだけ `diaryMain.js`、選択肢の設定 `diaryMenus.js`。ページの行き来で `?test` を引き継ぐのは `pageLinks.js`
+- **練習日記**（`diary.html`・`diary.css`。試合の分析とは別のページ。保存場所は同じ）：データ `diary.js`、表示 `diaryForm.js` `diaryList.js` `goalStatsView.js` `pdcaView.js` `doneTyping.js`、計算 `goalStats.js`（目標を数える）`pdca.js`（PDCA を回した数）、つなぐだけ `diaryMain.js`、選択肢の設定 `diaryMenus.js`。ページの行き来で `?test` を引き継ぐのは `pageLinks.js`
 - **つなぐだけ**：`main.js`。部品どうしをつなぐだけにする。すでに大きいので、処理を足すときは新しい部品のファイルを作って、main.js にはつなぐ行だけ足す
 - **表示だけ**：`player.js` `list.js` `statsView.js` `pastMatches.js` `finishView.js` `endNotice.js` `undoBar.js` `trashView.js` `voiceInput.js` `themeView.js` `stepGuide.js` `focusMode.js` など
 - **計算だけ（画面に触らない）**：`stats.js` `weakness.js` `homography.js` `courtPoints.js` `voiceParse.js` `progress.js`（練習テーマを前の試合と比べる）
@@ -39,6 +39,7 @@
 - **記録は1点ごとに自動で保存**。［記録をおわる］で保存するのは試合名だけ
 - 「誰が」「ショット」は、いつも最後にシャトルを打った人とその球（`rules.js` の冒頭）
 - **練習日記は、選手が自分で考えて上達するためのもの。保護者・コーチにも見せない**。スマホの中だけに保存する。AI と話す機能を足すときも、こちらで AI を用意せず、各自が使っている AI に貼ってもらう形にする
+- **練習日記は PDCA を自分で回す習慣を付けるもの**。練習前にスマホを見ない選手が多い（小学生は学校からそのまま練習へ）ので、日記は練習の後に1回だけ開く前提にする。項目はいつも同じ3つ（アドバイスされたこと・うまくいったこと・うまくいかなかったこと）で、目標は頭に持っていける短さに。使う人は中学生が中心（12/16）
 - **アプリは動画を保存しない。動画を消しても記録と集計は残る**（動画を残すかどうかは使う人が決める。残しておけば集計から場面を見返せるので、消すようにはすすめない。12/13 に「動画は消しても大丈夫」の案内をやめた。YouTube に上げる案はやめた。作りはブランチ `feature/youtube-upload` に残っている）。このアプリの特徴は「練習テーマで、前の試合より良くなったかが分かる」こと。テーマは1つだけ、回数ではなく割合で比べる
 
 ## 不具合を直すとき

@@ -94,30 +94,38 @@ const TestData = {
 
   // 練習日記（diary.html）。daysAgo：今日から何日前か（開いた日に合わせて日付を決める）
   //   今日の日記は入れない（今日を書くと、1日前の目標が「前の練習の目標」に出る）
+  //   PDCA は 13日前〜1日前の7日で7周（前の目標をふり返り、次の目標を決めた日）
   //   目標のふり返りで、全部の出方が見られるように：
   //     「前傾姿勢を意識する」3回・できた 0（少し 2）→「目標を小さく分けてみる」
   //     「シャトルの下に早く入る」2回・続けてできた →「できるようになった」
+  //     「スマッシュのあと…」2回・2回とも忘れていた →「もっと短い言葉にしてみる」
   //     「ロブを打ったらすぐ真ん中に戻る」1回・まだふり返っていない
   diary: [
     { daysAgo: 1, menus: ['ステップワーク', '縄跳び', '基礎打ち', 'ノック', 'ゲーム練習'],
-      reflections: { noticed: 'ノックで後ろに下がるのが遅れた', taught: '先生に「ラケットを早く上げる」と言われた' },
-      trouble: 'ゲームでロブが浅くなって、打たれてしまう',
+      reflections: { advice: '先生に「ラケットを早く上げる」と言われた', good: 'ノックで前の球に早く届いた',
+        bad: 'ゲームでロブが浅くなって、打たれてしまう' },
       goal: 'ロブを打ったらすぐ真ん中に戻る',
       check: { goal: '前傾姿勢を意識する', remembered: true, done: '少しできた' } },
     { daysAgo: 3, menus: ['シャトルラン', 'インターバル', '素振り', 'パターン練習', '階段ダッシュ'],
-      reflections: { improved: 'インターバルを最後まで同じペースで走れた', happy: 'ゲーム練習で先輩から1ゲーム取れた' },
-      trouble: 'オールロングで、後ろの球を奥まで返せない',
+      reflections: { good: 'インターバルを最後まで同じペースで走れた\nゲーム練習で先輩から1ゲーム取れた',
+        bad: 'オールロングで、後ろの球を奥まで返せない' },
       goal: '前傾姿勢を意識する',
       check: { goal: '前傾姿勢を意識する', remembered: true, done: '少しできた' } },
     { daysAgo: 5, menus: ['ステップワーク', '基礎打ち', 'ゲーム練習'],
+      reflections: { bad: '疲れると体が起きてしまう' },
       goal: '前傾姿勢を意識する',
       check: { goal: '前傾姿勢を意識する', remembered: false, done: null } },
-    { daysAgo: 7, reflections: { pointed: '構えたときに体が起きている' },
+    { daysAgo: 7, reflections: { advice: '構えたときに体が起きている' },
       goal: '前傾姿勢を意識する',
       check: { goal: 'シャトルの下に早く入る', remembered: true, done: 'できた' } },
     { daysAgo: 9, goal: 'シャトルの下に早く入る',
       check: { goal: 'シャトルの下に早く入る', remembered: true, done: 'できた' } },
-    { daysAgo: 11, goal: 'シャトルの下に早く入る' },
+    { daysAgo: 11, goal: 'シャトルの下に早く入る',
+      check: { goal: 'スマッシュのあとラケットを下げずに次の球にすぐ構える', remembered: false, done: null } },
+    { daysAgo: 13, goal: 'スマッシュのあとラケットを下げずに次の球にすぐ構える',
+      check: { goal: 'スマッシュのあとラケットを下げずに次の球にすぐ構える', remembered: false, done: null } },
+    { daysAgo: 15, reflections: { bad: 'スマッシュのあと、次の球に間に合わない' },
+      goal: 'スマッシュのあとラケットを下げずに次の球にすぐ構える' },
   ],
   diaryExtraMenus: ['階段ダッシュ'],
 };
