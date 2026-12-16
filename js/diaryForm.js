@@ -68,6 +68,7 @@ const DiaryForm = (() => {
       const area = document.createElement('textarea');
       area.id = 'diaryReflect-' + o.key;
       area.rows = 2;
+      area.placeholder = DiaryMenus.reflectionEmpty;
       area.value = String(entry.reflections[o.key] || '');
       area.addEventListener('input', () => {
         entry.reflections = Object.assign({}, entry.reflections, { [o.key]: area.value });
