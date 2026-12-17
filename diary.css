@@ -96,3 +96,5 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 .diary-finish-note { margin: 8px 0 0; font-size: 14px; text-align: center; color: #333; }
 .diary-finish-laps { margin: 6px 0 14px; font-size: 13px; text-align: center; color: #555; }
 .diary-finish-laps b { font-size: 20px; color: #1f6f4a; margin: 0 2px; }
+/* Action と Plan のあいだ：Action の中から1つ選ぶ、とつながりを見せる */
+.pdca-bridge { margin: 14px 0 -10px; font-size: 14px; font-weight: bold; color: #1f6f4a; text-align: center; }

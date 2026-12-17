@@ -1,4 +1,4 @@
-// 練習日記の入力欄の表示だけを持つ。並びは PDCA の順：C ふり返る（前の練習の目標・今日の3つ）→ A 直し方を考える → P 次の目標にする（次の練習の目標）。
+// 練習日記の入力欄の表示だけを持つ。並びは PDCA の順：Check ふり返る（前の練習の目標・今日の3つ）→ Action 考えを出す（いくつでも）→ Plan 1つにしぼる（次の練習の目標）。
 // やった練習は settings.js の diaryMenus が false のあいだは出さない。
 // 保存は Diary（diary.js）に任せる。変えたらすぐ onChange で知らせる（保存ボタンはなく、1つ変えるごとに自動で保存）。
 // 選択肢は DiaryMenus（diaryMenus.js）。選んでいる状態の見た目は、試合の記録の選択肢（.choices）と同じ。
@@ -136,7 +136,11 @@ const DiaryForm = (() => {
       on = handlers;
       $('diaryReflectQuestion').textContent = DiaryMenus.reflectionQuestion;
       $('diaryMenuBlock').hidden = !Settings.diaryMenus;
+      $('diaryActionTitle').textContent = DiaryMenus.actionTitle;
       $('diaryActionLabel').textContent = DiaryMenus.actionLabel;
+      $('diaryActionToPlan').textContent = DiaryMenus.actionToPlan;
+      $('diaryPlanTitle').textContent = DiaryMenus.planTitle;
+      $('diaryPlanLabel').textContent = DiaryMenus.planLabel;
       $('diaryAction').placeholder = DiaryMenus.actionHint;
       $('diaryAction').addEventListener('input', (e) => { entry.action = e.target.value; on.onChange({ action: entry.action }); });
       $('diaryGoal').addEventListener('input', (e) => { entry.goal = e.target.value; renderGoalPicks(); on.onChange({ goal: entry.goal }); });

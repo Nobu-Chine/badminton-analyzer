@@ -61,19 +61,22 @@
       <div id="diaryReflectFields"></div>
     </div>
 
-    <!-- ===== A 次を考える ===== -->
-    <!-- 今日の目標・うまくいかなかったこと・気になることから、次にどうするかを自分で考える（長くていい） -->
-    <h2 class="pdca-head"><span class="pdca-letter">Action</span>次を考える</h2>
+    <!-- ===== A 考えを出す（広げる）===== -->
+    <!-- 今日の目標・うまくいかなかったこと・気になることから、次にどうするかを思いつくだけ書く（いくつでも） -->
+    <h2 class="pdca-head"><span class="pdca-letter">Action</span><span id="diaryActionTitle"></span></h2>
     <div class="diary-block diary-goal-block">
       <label class="group-label" for="diaryAction" id="diaryActionLabel"></label>
       <textarea id="diaryAction" rows="3"></textarea>
     </div>
 
-    <!-- ===== P 次の目標にする ===== -->
-    <!-- A で考えたことを、練習中に思い出せる短い目標にまとめる。これを頭に持って次の練習（D）へ -->
-    <h2 class="pdca-head"><span class="pdca-letter">Plan</span>次の目標にする</h2>
+    <!-- Action と Plan は同じではない：Action の中から1つ選んで短くしたものが Plan。あいだに一行置いて、つながりと違いを見せる -->
+    <p class="pdca-bridge" id="diaryActionToPlan"></p>
+
+    <!-- ===== P 1つにしぼる ===== -->
+    <!-- Action の中から1つ選び、練習中に思い出せる短い目標にする。これを頭に持って次の練習（Do）へ -->
+    <h2 class="pdca-head"><span class="pdca-letter">Plan</span><span id="diaryPlanTitle"></span></h2>
     <div class="diary-block diary-goal-block">
-      <label class="group-label" for="diaryGoal">次の練習の目標</label>
+      <label class="group-label" for="diaryGoal" id="diaryPlanLabel"></label>
       <input type="text" id="diaryGoal">
       <p class="diary-hint" id="diaryGoalHint"></p>
       <!-- 前に立てた目標（diaryForm.js）。押すとその文が入る。同じ文にそろうので、目標のふり返りで数えられる -->
