@@ -106,9 +106,12 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
   font-size: 15px; line-height: 1.6; white-space: pre-line; }
 .diary-share-status { margin: 0; font-size: 14px; font-weight: bold; color: #1f6f4a; text-align: center; }
 .diary-share-status:empty { display: none; }
-/* この日の日記を消す（diaryDeleteView.js）：［今日の日記をおえる］から離し、小さい文字のボタンにする */
-.diary-delete-row { margin-top: 28px; text-align: center; }
-.diary-delete-btn { padding: 8px 12px; border: none; background: none; color: #c0392b; font-size: 13px; text-decoration: underline; cursor: pointer; }
+/* この日の日記を消す（diaryDeleteView.js）：［今日の日記をおえる］から離して置く。
+   ボタンと分かるよう赤い枠で、押せる高さ（44px）を取る。塗りつぶさないので、主役の［今日の日記をおえる］より目立たない
+   （前は小さい下線の文字で、ボタンに見えず見つからなかった。使ってみた感想から） */
+.diary-delete-row { margin-top: 32px; padding-top: 16px; border-top: 1px solid #eee; text-align: center; }
+.diary-delete-btn { min-height: 44px; padding: 10px 22px; border: 1.5px solid #c0392b; border-radius: 10px; background: #fff;
+  color: #c0392b; font-size: 15px; font-weight: bold; cursor: pointer; }
 .diary-delete-btn[hidden] { display: none; }
 /* 日記を消した直後の［元に戻す］（undoBar.js）：押した場所（ページの下のほう）から見えるよう、画面の下に固定する */
 .undo-bar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; margin: 0;
