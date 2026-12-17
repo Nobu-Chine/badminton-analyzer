@@ -91,7 +91,10 @@
     <button type="button" class="diary-finish-btn" id="diaryFinishBtn"></button>
     <!-- 書きかけてやめたいとき：この日の日記を消して、書かなかったことにする（diaryDeleteView.js）。
          消す操作は、よく押す［今日の日記をおえる］から離して小さく置く。確認は出さず、消したあとに［元に戻す］を出す -->
-    <div class="diary-delete-row"><button type="button" class="diary-delete-btn" id="diaryDeleteBtn" hidden></button></div>
+    <div class="diary-delete-row">
+      <button type="button" class="diary-delete-btn" id="diaryDeleteBtn"></button>
+      <p class="diary-delete-note" id="diaryDeleteNote" hidden></p>
+    </div>
   </section>
 
   <!-- 今日の日記をおえたとき（diaryFinishView.js）：次の練習の目標を大きく出して、頭に入れてもらう -->

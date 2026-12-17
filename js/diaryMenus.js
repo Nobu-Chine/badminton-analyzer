@@ -64,6 +64,7 @@ const DiaryMenus = {
 
   // この日の日記を消す（diaryDeleteView.js）。書きかけてやめたいとき、書かなかったことにする
   deleteLabel: '🗑 この日の日記を消す',
+  deleteEmpty: 'まだ何も書いていないので、消すものはない',
 
   // 書いたことを知らせる（diaryShare.js）。送るのは「書いた」ことと周の数だけ。日記の中身は送らない（12/17 ユーザーが決めた）
   shareLabel: '📣 書いたことを知らせる',

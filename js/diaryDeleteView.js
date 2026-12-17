@@ -4,16 +4,20 @@
 // 文は diaryMenus.js（deleteLabel）。
 const DiaryDeleteView = (() => {
   const btn = document.getElementById('diaryDeleteBtn');
+  const note = document.getElementById('diaryDeleteNote');
 
   return {
     // onDelete()：押したとき
     init({ onDelete }) {
       btn.textContent = DiaryMenus.deleteLabel;
+      note.textContent = DiaryMenus.deleteEmpty;
       btn.onclick = onDelete;
     },
-    // 書いている日の日記が保存されているときだけ出す（まだ何も書いていなければ消すものがない）
+    // ボタンはいつも出す（隠すと、どこにあるか分からないため。使ってみた感想から）。
+    // まだ何も書いていない日は、押せない形にして、その下に理由を1行出す
     show(has) {
-      btn.hidden = !has;
+      btn.disabled = !has;
+      note.hidden = has;
     },
   };
 })();
