@@ -3,7 +3,7 @@
 //
 // 日記の形：{ date: '2026-12-15', menus: ['基礎打ち', ...],
 //            reflections: { advice: 'アドバイスされたこと', good: 'うまくいったこと', bad: 'うまくいかなかったこと' }（diaryMenus.js）,
-//            action: 'どうしたら直るか（A）', goal: '次の練習の目標（P）', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null } / null,
+//            action: '次の練習でどうするか（A）', goal: '次の練習の目標（P）', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null } / null,
 //            updatedAt }
 //   check は「前の練習の目標」を、この日に覚えていたか・できたか
 // 自分で足したメニュー（たまにやる練習）は extraMenus に覚えておき、次から選べるようにする
