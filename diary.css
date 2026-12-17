@@ -99,3 +99,10 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 .diary-finish-laps b { font-size: 20px; color: #1f6f4a; margin: 0 2px; }
 /* Action と Plan のあいだ：Action の中から1つ選ぶ、とつながりを見せる */
 .pdca-bridge { margin: 14px 0 -10px; font-size: 14px; font-weight: bold; color: #1f6f4a; text-align: center; }
+/* 書いたことを知らせる（diaryShare.js）：送る文をそのまま見せ、その下にボタンと、送ったかどうか */
+.diary-share-preview { margin-top: 4px; }
+.diary-share-preview-label { font-size: 13px; color: #555; }
+.diary-share-text { margin: 4px 0 0; padding: 10px 12px; border: 1px dashed #bbb; border-radius: 10px; background: #fafafa;
+  font-size: 15px; line-height: 1.6; white-space: pre-line; }
+.diary-share-status { margin: 0; font-size: 14px; font-weight: bold; color: #1f6f4a; text-align: center; }
+.diary-share-status:empty { display: none; }
