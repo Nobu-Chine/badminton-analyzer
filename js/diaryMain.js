@@ -16,7 +16,10 @@ function showDiaryLists() {
   const entries = Diary.list();
   DiaryList.render(entries, diaryDate, pickDiaryDate);
   GoalStatsView.render(GoalStats.summarize(entries));
-  PdcaView.render(Pdca.laps(entries), Pdca.steps(Diary.get(diaryDate)));
+  const entry = Diary.get(diaryDate);
+  const step = DiaryStep.of(entry, !!Diary.previousGoal(diaryDate));
+  PdcaView.render(Pdca.laps(entries), Pdca.steps(entry), DiaryStep.letter(step.now));
+  DiaryStepView.render(step); // いまはここ
   DiaryDeleteView.show(Diary.has(diaryDate));
   syncTrash();
 }

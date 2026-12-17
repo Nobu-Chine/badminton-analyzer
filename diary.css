@@ -115,3 +115,18 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 .diary-delete-note[hidden] { display: none; }
 /* 書くのをやめたあとの画面 */
 .diary-quit-note { margin: 10px 0 16px; font-size: 14px; text-align: center; color: #333; }
+
+/* 「いまはここ」の印（diaryStepView.js）：各欄のいちばん上の札。いまの欄だけ黄色の札と枠。済んだ欄は ✓
+   札の大きさはどの状態でも同じにする（書いている途中で札が変わっても、下の欄がずれないように）。枠は outline で、場所を取らない */
+.diary-step-badge { display: inline-block; margin-bottom: 6px; padding: 2px 10px; border-radius: 12px;
+  background: #f1f1f1; color: #777; font-size: 13px; font-weight: bold; line-height: 1.6; }
+.diary-step-badge.done { background: #e3f1e9; color: #1f6f4a; }
+.diary-step-badge.now { background: #f2b705; color: #3a2c00; }
+.step-now { outline: 3px solid #f2b705; outline-offset: 4px; border-radius: 10px; }
+.diary-check.step-now { outline-offset: 2px; }
+.diary-finish-step { margin: 22px 0 -14px; text-align: center; font-size: 14px; font-weight: bold; color: #7a5a00; }
+.diary-finish-step[hidden] { display: none; }
+.diary-finish-btn.step-now { outline-offset: 3px; }
+/* 上の PDCA のカード：いま書いている段階に「いまここ」 */
+.pdca-step.now { outline: 3px solid #f2b705; outline-offset: 1px; }
+.pdca-now { margin-top: 2px; padding: 0 6px; border-radius: 8px; background: #f2b705; color: #3a2c00; font-size: 11px; font-weight: bold; }
