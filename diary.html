@@ -100,6 +100,10 @@
     <p class="diary-finish-laps" id="diaryFinishLaps"></p>
     <div class="finished-buttons">
       <button type="button" class="main" id="diaryFinishHomeBtn">入口にもどる</button>
+      <!-- 書いたことを知らせる（diaryShare.js）：スマホの共有の画面から、選手が相手を選んで送る。日記の中身は送らない -->
+      <button type="button" id="diaryShareBtn"></button>
+      <p class="diary-share-note" id="diaryShareNote"></p>
+      <p class="diary-share-status" id="diaryShareStatus" role="status"></p>
       <button type="button" id="diaryFinishBackBtn">日記にもどる</button>
     </div>
   </dialog>
@@ -130,6 +134,7 @@
 <script src="js/diaryList.js"></script>
 <script src="js/goalStatsView.js"></script>
 <script src="js/pdcaView.js"></script>
+<script src="js/diaryShare.js"></script>
 <script src="js/diaryFinishView.js"></script>
 <script src="js/doneTyping.js"></script>
 <script src="js/diaryMain.js"></script>

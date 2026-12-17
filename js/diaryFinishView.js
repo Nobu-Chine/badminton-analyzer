@@ -13,6 +13,7 @@ const DiaryFinishView = (() => {
       $('diaryFinishGoalLabel').textContent = DiaryMenus.finishGoalLabel;
       $('diaryFinishNote').textContent = DiaryMenus.finishNote;
       $('diaryFinishError').textContent = DiaryMenus.finishNeedGoal;
+      DiaryShare.init(); // ポップアップの［書いたことを知らせる］
 
       $('diaryFinishBtn').onclick = () => {
         const goal = getGoal().trim();
@@ -23,7 +24,9 @@ const DiaryFinishView = (() => {
           return;
         }
         $('diaryFinishGoal').textContent = goal;
-        $('diaryFinishLaps').replaceChildren(document.createTextNode('PDCA '), Object.assign(document.createElement('b'), { textContent: String(getLaps()) }), '周');
+        const laps = getLaps();
+        $('diaryFinishLaps').replaceChildren(document.createTextNode('PDCA '), Object.assign(document.createElement('b'), { textContent: String(laps) }), '周');
+        DiaryShare.prepare(laps);
         $('diaryFinish').showModal();
       };
       // 目標を打ちはじめたら、直し方の一行は消す
