@@ -147,15 +147,32 @@
     </details>
   </section>
 
+  <!-- バックアップ（backup.js・backupData.js）：試合の記録と練習日記を1つのファイルに書き出す。ふだん開くのはこのページなので、ここに置く
+       たまにしか使わないので、いちばん下にたたんでおく。分析のページから書き出したファイルには日記を入れない -->
+  <details class="backup">
+    <summary>記録と日記のバックアップ（書き出し・読み込み）</summary>
+    <p class="backup-note">試合の記録と練習日記は、このスマホのブラウザの中にだけ保存されています。端末を替えるときや、念のための保存に使います。ファイルはこのスマホに保存され、どこにも送りません。</p>
+    <div class="backup-row">
+      <button type="button" id="exportBtn">記録と日記を書き出す</button>
+      <label>記録と日記を読み込む<input type="file" id="importInput" accept=".json,application/json"></label>
+    </div>
+    <p class="backup-note" id="backupStatus" role="status"></p>
+  </details>
+
 </main>
 
 <script src="js/settings.js"></script>
+<script src="js/options.js"></script>
+<script src="js/rules.js"></script>
 <script src="js/storage.js"></script>
 <!-- テスト用の入口（?test・PR のプレビュー）：storage.js のすぐあとに読み込み、保存場所を切り替える -->
 <script src="js/testData.js"></script>
 <script src="js/testMode.js"></script>
 <script src="js/diaryMenus.js"></script>
+<script src="js/matches.js"></script>
 <script src="js/diary.js"></script>
+<script src="js/backupData.js"></script>
+<script src="js/backup.js"></script>
 <script src="js/goalStats.js"></script>
 <script src="js/pdca.js"></script>
 <script src="js/diaryForm.js"></script>
