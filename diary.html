@@ -100,9 +100,13 @@
     <p class="diary-finish-laps" id="diaryFinishLaps"></p>
     <div class="finished-buttons">
       <button type="button" class="main" id="diaryFinishHomeBtn">入口にもどる</button>
-      <!-- 書いたことを知らせる（diaryShare.js）：スマホの共有の画面から、選手が相手を選んで送る。日記の中身は送らない -->
+      <!-- 書いたことを知らせる（diaryShare.js）：スマホの共有の画面から、選手が相手を選んで送る。日記の中身は送らない
+           送る文をそのまま見せてから押してもらう（何が送られるか分かるように） -->
+      <div class="diary-share-preview">
+        <div class="diary-share-preview-label" id="diaryShareNote"></div>
+        <p class="diary-share-text" id="diaryShareText"></p>
+      </div>
       <button type="button" id="diaryShareBtn"></button>
-      <p class="diary-share-note" id="diaryShareNote"></p>
       <p class="diary-share-status" id="diaryShareStatus" role="status"></p>
       <button type="button" id="diaryFinishBackBtn">日記にもどる</button>
     </div>
