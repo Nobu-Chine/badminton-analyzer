@@ -89,7 +89,23 @@
 
     <!-- いちばん下：ここで終わりと分かるように。押すと次の練習の目標を大きく出す（diaryFinishView.js）。保存は自動なので、ここでは保存しない -->
     <button type="button" class="diary-finish-btn" id="diaryFinishBtn"></button>
+    <!-- 書きかけてやめたいとき（diaryDeleteView.js）：書いたものを消して、書かなかったことにする。何も書いていなければ、そのまま入口へ。
+         消す操作は、よく押す［今日の日記をおえる］から線で分けて離す。確認は出さず、消したあとの画面から元に戻せる -->
+    <div class="diary-delete-row">
+      <button type="button" class="diary-delete-btn" id="diaryDeleteBtn"></button>
+      <p class="diary-delete-note" id="diaryDeleteNote"></p>
+    </div>
   </section>
+
+  <!-- 書くのをやめて、書いたものを消したとき（diaryDeleteView.js）：空欄だけが残って迷わないよう、次に押すものを出す -->
+  <dialog class="step-guide diary-quit" id="diaryQuit" aria-labelledby="diaryQuitTitle">
+    <div class="step-head" id="diaryQuitTitle"></div>
+    <p class="diary-quit-note" id="diaryQuitNote"></p>
+    <div class="finished-buttons">
+      <button type="button" class="main" id="diaryQuitHomeBtn"></button>
+      <button type="button" id="diaryQuitUndoBtn"></button>
+    </div>
+  </dialog>
 
   <!-- 今日の日記をおえたとき（diaryFinishView.js）：次の練習の目標を大きく出して、頭に入れてもらう -->
   <dialog class="step-guide diary-finish" id="diaryFinish" aria-labelledby="diaryFinishTitle">
@@ -122,7 +138,15 @@
   <section class="card">
     <h2>前の日記</h2>
     <div id="diaryList"></div>
+    <!-- 消した日記（trashView.js）。30日取っておき、ここから戻せる。日記は分析のページの「最近削除した項目」には出さない -->
+    <p class="trash-status" id="trashStatus" role="status" hidden></p>
+    <details class="trash" id="trash" hidden>
+      <summary id="trashSummary"></summary>
+      <p class="trash-note">消した日記は、ここに30日取っておきます。過ぎると自動で消えます</p>
+      <ul class="trash-list" id="trashItems"></ul>
+    </details>
   </section>
+
 </main>
 
 <script src="js/settings.js"></script>
@@ -138,6 +162,9 @@
 <script src="js/diaryList.js"></script>
 <script src="js/goalStatsView.js"></script>
 <script src="js/pdcaView.js"></script>
+<script src="js/trash.js"></script>
+<script src="js/trashView.js"></script>
+<script src="js/diaryDeleteView.js"></script>
 <script src="js/diaryShare.js"></script>
 <script src="js/diaryFinishView.js"></script>
 <script src="js/doneTyping.js"></script>

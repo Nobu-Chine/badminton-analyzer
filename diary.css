@@ -106,3 +106,12 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
   font-size: 15px; line-height: 1.6; white-space: pre-line; }
 .diary-share-status { margin: 0; font-size: 14px; font-weight: bold; color: #1f6f4a; text-align: center; }
 .diary-share-status:empty { display: none; }
+/* 書くのをやめる（diaryDeleteView.js）：［今日の日記をおえる］から線で分けて離して置く。
+   ボタンと分かるよう赤い枠で、押せる高さ（44px）を取る。塗りつぶさないので、主役の［今日の日記をおえる］より目立たない */
+.diary-delete-row { margin-top: 32px; padding-top: 16px; border-top: 1px solid #eee; text-align: center; }
+.diary-delete-btn { min-height: 44px; padding: 10px 22px; border: 1.5px solid #c0392b; border-radius: 10px; background: #fff;
+  color: #c0392b; font-size: 15px; font-weight: bold; cursor: pointer; }
+.diary-delete-note { margin: 6px 0 0; font-size: 12px; color: #666; }
+.diary-delete-note[hidden] { display: none; }
+/* 書くのをやめたあとの画面 */
+.diary-quit-note { margin: 10px 0 16px; font-size: 14px; text-align: center; color: #333; }
