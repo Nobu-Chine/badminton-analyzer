@@ -176,6 +176,7 @@ function syncClips(preferKey) {
 }
 
 saved(Matches.init(Rules.upgrade));
+Diary.init(); // バックアップのファイルに日記が入っていたら、読み込むときに戻すため（日記はこのページには出さない）
 TestMode.seedIfEmpty(Matches, Rules.upgrade); // テスト用の入口（?test）のときだけ、テスト用の試合を入れる
 saved(Trash.init()); // 最近削除した項目（期限が過ぎたものはここで消える）
 Theme.init(); // 練習テーマ
@@ -296,15 +297,16 @@ TrashView.init({
 
 Tabs.init();
 
+// 分析のページから書き出すのは試合の記録だけ（日記は入れない）。読み込みは、ファイルに日記があれば日記も戻す
 Backup.init({
-  getData: () => Matches.exportData(),
+  getData: () => BackupData.build(false),
   onLoad(data) {
-    const result = Matches.importData(data, Rules.upgrade);
+    const result = BackupData.load(data, Rules.upgrade);
     if (!result) { alert('このファイルは読み込めません。書き出した記録のファイルを選んでください'); return; }
     saved(result.ok);
     syncClips(Clips.currentKey()); // 動画が増えたかもしれないので並びを取り直す（今の動画はそのまま）
     refresh();
-    alert('読み込みました（増えた記録：' + result.added + '件）');
+    alert('読み込みました（増えた記録：' + result.records + '件）');
   },
 });
 StatsView.init({

@@ -3,8 +3,11 @@
 // 目標のふり返り：GoalStats（goalStats.js。数える）・GoalStatsView（goalStatsView.js。出す）
 // 自分で回す PDCA：Pdca（pdca.js。数える）・PdcaView（pdcaView.js。出す）/ 今日の日記をおえる：DiaryFinishView（diaryFinishView.js）
 // 書くのをやめる：DiaryDeleteView（diaryDeleteView.js）・最近削除した日記：Trash（trash.js）・TrashView
+// バックアップ：Backup（backup.js。ファイルのやり取り）・BackupData（backupData.js。中身）
 Diary.init();
 TestMode.seedDiaryIfEmpty(Diary); // テスト用の入口（?test・PR のプレビュー）のときだけ、テスト用の日記を入れる
+Matches.init(Rules.upgrade); // バックアップに試合の記録もいっしょに入れるため（試合はこのページには出さない）
+TestMode.seedIfEmpty(Matches, Rules.upgrade);
 
 let diaryDate = Diary.today(); // 入力欄で書いている日（開いたときは今日）
 
@@ -86,6 +89,26 @@ DiaryDeleteView.init({
     DiaryForm.saved(removed.ok && ok);
     showDiary();
     return { dateLabel, undo: () => restoreDiary(id, true) };
+  },
+});
+
+// いちばん下のバックアップ：試合の記録と日記を1つのファイルに書き出す・読み込む。結果はボタンのそばに出す
+const backupStatus = document.getElementById('backupStatus');
+Backup.init({
+  name: '記録と日記',
+  getData: () => BackupData.build(true),
+  onExported() {
+    backupStatus.textContent = 'ファイルに書き出しました。iPhone では「ファイル」アプリの「ダウンロード」に入ります';
+  },
+  onLoad(data) {
+    const result = BackupData.load(data, Rules.upgrade);
+    if (!result) {
+      backupStatus.textContent = 'このファイルは読み込めません。「badminton-記録と日記-日付.json」のような、書き出したファイルを選んでください';
+      return;
+    }
+    DiaryForm.saved(result.ok);
+    showDiary();
+    backupStatus.textContent = '読み込みました（増えた日記：' + result.days + '日分・増えた試合の記録：' + result.records + '件）';
   },
 });
 

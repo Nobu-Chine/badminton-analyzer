@@ -142,6 +142,30 @@ const Diary = (() => {
       return label;
     },
 
+    // バックアップのファイル用（backupData.js）：日記を全部
+    exportData: () => JSON.parse(JSON.stringify(data)),
+
+    // バックアップのファイルの日記を、今の日記に足し合わせる（今ある日記は消さない）
+    //   ない日の日記は足す。同じ日の日記があれば、あとで書き直したほう（updatedAt が新しいほう）を残す
+    //   たまにやる練習は、まだないものだけ足す
+    // 戻り値：{ ok: 保存できたか, added: 増えた日の数 }。形が違えば null
+    importData(imported) {
+      if (!imported || !Array.isArray(imported.entries)) return null;
+      let added = 0;
+      imported.entries.forEach((raw) => {
+        if (!raw || typeof raw.date !== 'string') return;
+        const e = upgrade(Object.assign(blank(raw.date), JSON.parse(JSON.stringify(raw))));
+        if (isEmpty(e)) return;
+        const same = find(e.date);
+        if (!same) { data.entries.push(e); added++; }
+        else if ((e.updatedAt || 0) > (same.updatedAt || 0)) data.entries[data.entries.indexOf(same)] = e;
+      });
+      (Array.isArray(imported.extraMenus) ? imported.extraMenus : []).forEach((m) => {
+        if (typeof m === 'string' && m.trim() && !data.extraMenus.includes(m)) data.extraMenus.push(m);
+      });
+      return { ok: save(), added };
+    },
+
     // テスト用の入口（testMode.js）で、日記を最初から入れる。何か書いてあれば入れない
     seed(entries, extraMenus) {
       if (data.entries.length) return;
