@@ -145,7 +145,6 @@ const DiaryForm = (() => {
       $('diaryAction').addEventListener('input', (e) => { entry.action = e.target.value; on.onChange({ action: entry.action }); });
       $('diaryGoal').addEventListener('input', (e) => { entry.goal = e.target.value; renderGoalPicks(); on.onChange({ goal: entry.goal }); });
       $('diaryGoal').placeholder = DiaryMenus.goalExample;
-      $('diaryGoalHint').textContent = DiaryMenus.goalHint;
       $('diaryAddBtn').onclick = addMenu;
       $('diaryAddInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMenu(); } });
       $('diaryDate').addEventListener('change', (e) => { if (e.target.value) on.onDate(e.target.value); });
