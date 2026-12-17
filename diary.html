@@ -126,6 +126,11 @@
       <p class="diary-share-status" id="diaryShareStatus" role="status"></p>
       <button type="button" id="diaryFinishBackBtn">日記にもどる</button>
     </div>
+    <!-- しばらく日記をファイルに残していないときだけ出す（diaryBackupView.js。日数は settings.js の backupRemindDays） -->
+    <div class="finished-backup" id="diaryBackupNudge" hidden>
+      <p class="finished-backup-text" id="diaryBackupNudgeText" role="status"></p>
+      <button type="button" class="link-btn" id="diaryBackupNudgeBtn"></button>
+    </div>
   </dialog>
 
   <!-- 目標のふり返り（goalStatsView.js）：同じ目標を何回立てたか・覚えていたか・できたか。自分だけで見る -->
@@ -147,14 +152,15 @@
     </details>
   </section>
 
-  <!-- バックアップ（backup.js・backupData.js）：試合の記録と練習日記を1つのファイルに書き出す。ふだん開くのはこのページなので、ここに置く
-       たまにしか使わないので、いちばん下にたたんでおく。分析のページから書き出したファイルには日記を入れない -->
+  <!-- 日記をファイルに残す・戻す（diaryBackupView.js。ファイルのやり取りは backup.js、中身は backupData.js）：試合の記録と練習日記を1つのファイルにする
+       ふだん開くのはこのページなので、ここに置く。たまにしか使わないので、いちばん下にたたんでおく。分析のページから書き出したファイルには日記を入れない
+       文は diaryMenus.js（backup〜・restore〜） -->
   <details class="backup">
-    <summary>記録と日記のバックアップ（書き出し・読み込み）</summary>
-    <p class="backup-note">試合の記録と練習日記は、このスマホのブラウザの中にだけ保存されています。端末を替えるときや、念のための保存に使います。ファイルはこのスマホに保存され、どこにも送りません。</p>
+    <summary id="backupSummary"></summary>
+    <p class="backup-note" id="backupNote"></p>
     <div class="backup-row">
-      <button type="button" id="exportBtn">記録と日記を書き出す</button>
-      <label>記録と日記を読み込む<input type="file" id="importInput" accept=".json,application/json"></label>
+      <button type="button" id="exportBtn"></button>
+      <label><span id="restoreLabel"></span><input type="file" id="importInput" accept=".json,application/json"></label>
     </div>
     <p class="backup-note" id="backupStatus" role="status"></p>
   </details>
@@ -184,6 +190,7 @@
 <script src="js/diaryDeleteView.js"></script>
 <script src="js/diaryShare.js"></script>
 <script src="js/diaryFinishView.js"></script>
+<script src="js/diaryBackupView.js"></script>
 <script src="js/doneTyping.js"></script>
 <script src="js/diaryMain.js"></script>
 <script src="js/pageLinks.js"></script>
