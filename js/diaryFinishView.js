@@ -6,8 +6,8 @@ const DiaryFinishView = (() => {
   const $ = (id) => document.getElementById(id);
 
   return {
-    // getGoal()：今書いている日の次の練習の目標 / getLaps()：PDCA を回した数
-    init({ getGoal, getLaps }) {
+    // getGoal()：今書いている日の次の練習の目標 / getLaps()：PDCA を回した数 / onOpen()：ポップアップを出す前に呼ぶ（なくてもいい）
+    init({ getGoal, getLaps, onOpen }) {
       $('diaryFinishBtn').textContent = DiaryMenus.finishLabel;
       $('diaryFinishTitle').textContent = DiaryMenus.finishTitle;
       $('diaryFinishGoalLabel').textContent = DiaryMenus.finishGoalLabel;
@@ -27,6 +27,7 @@ const DiaryFinishView = (() => {
         const laps = getLaps();
         $('diaryFinishLaps').replaceChildren(document.createTextNode('PDCA '), Object.assign(document.createElement('b'), { textContent: String(laps) }), '周');
         DiaryShare.prepare(laps);
+        if (onOpen) onOpen();
         $('diaryFinish').showModal();
       };
       // 目標を打ちはじめたら、直し方の一行は消す
