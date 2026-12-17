@@ -1,0 +1,45 @@
+// 今日の日記をおえる：いちばん下の［今日の日記をおえる］と、おえたときに次の練習の目標を大きく出すポップアップの表示だけを持つ。
+// 日記は1つ変えるごとに自動で保存しているので、ここで保存はしない。「どこで終わりか」を分かるようにし、目標を頭に入れてもらうためのもの。
+// 次の練習の目標（Plan）が空なら、ポップアップは出さず、目標の欄のそばに直し方を出して、その欄へ移る。
+// 文は diaryMenus.js（finish〜）。
+const DiaryFinishView = (() => {
+  const $ = (id) => document.getElementById(id);
+
+  return {
+    // getGoal()：今書いている日の次の練習の目標 / getLaps()：PDCA を回した数
+    init({ getGoal, getLaps }) {
+      $('diaryFinishBtn').textContent = DiaryMenus.finishLabel;
+      $('diaryFinishTitle').textContent = DiaryMenus.finishTitle;
+      $('diaryFinishGoalLabel').textContent = DiaryMenus.finishGoalLabel;
+      $('diaryFinishNote').textContent = DiaryMenus.finishNote;
+      $('diaryFinishError').textContent = DiaryMenus.finishNeedGoal;
+
+      $('diaryFinishBtn').onclick = () => {
+        const goal = getGoal().trim();
+        if (!goal) {
+          $('diaryFinishError').hidden = false;
+          $('diaryGoal').focus();
+          $('diaryGoal').scrollIntoView({ block: 'center', behavior: 'smooth' });
+          return;
+        }
+        $('diaryFinishGoal').textContent = goal;
+        $('diaryFinishLaps').replaceChildren(document.createTextNode('PDCA '), Object.assign(document.createElement('b'), { textContent: String(getLaps()) }), '周');
+        $('diaryFinish').showModal();
+      };
+      // 目標を打ちはじめたら、直し方の一行は消す
+      $('diaryGoal').addEventListener('input', () => { if ($('diaryGoal').value.trim()) $('diaryFinishError').hidden = true; });
+      $('diaryFinishHomeBtn').onclick = () => { location.href = 'index.html' + location.search; };
+      $('diaryFinishBackBtn').onclick = () => $('diaryFinish').close();
+    },
+
+    // 別の日の日記に変えたとき：直し方の一行は消す
+    reset() {
+      $('diaryFinishError').hidden = true;
+    },
+
+    // 前に立てた目標のボタンなど、打たずに目標が入ったとき
+    goalChanged(goal) {
+      if (goal.trim()) $('diaryFinishError').hidden = true;
+    },
+  };
+})();

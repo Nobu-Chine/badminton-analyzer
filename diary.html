@@ -28,7 +28,7 @@
     <label class="diary-date">日付 <input type="date" id="diaryDate"></label>
 
     <!-- ===== C ふり返る（練習の後）===== -->
-    <h2 class="pdca-head"><span class="pdca-letter">C</span>ふり返る</h2>
+    <h2 class="pdca-head"><span class="pdca-letter">Check</span>ふり返る</h2>
 
     <!-- 前の練習で立てた目標（P）を、覚えていたか・できたか。前の日記に目標があるときだけ -->
     <div class="diary-block diary-check" id="diaryCheck" hidden>
@@ -54,12 +54,16 @@
       </div>
     </div>
 
-    <!-- 今日の3つ（diaryMenus.js の reflections）。いつも同じ3つを、最初から並べる -->
-    <div id="diaryReflectFields"></div>
+    <!-- 今日の3つ（diaryMenus.js の reflections）。今日あったものだけボタンを押すと、下に書く欄が開く -->
+    <div class="diary-block">
+      <div class="group-label diary-reflect-question" id="diaryReflectQuestion"></div>
+      <div class="choices" id="diaryReflectButtons"></div>
+      <div id="diaryReflectFields"></div>
+    </div>
 
-    <!-- ===== A 直し方を考える ===== -->
-    <!-- うまくいかなかったこと・アドバイスから、どうしたら直るかを自分で考える（長くていい） -->
-    <h2 class="pdca-head"><span class="pdca-letter">A</span>直し方を考える</h2>
+    <!-- ===== A 次を考える ===== -->
+    <!-- 今日の目標・うまくいかなかったこと・気になることから、次にどうするかを自分で考える（長くていい） -->
+    <h2 class="pdca-head"><span class="pdca-letter">Action</span>次を考える</h2>
     <div class="diary-block diary-goal-block">
       <label class="group-label" for="diaryAction" id="diaryActionLabel"></label>
       <textarea id="diaryAction" rows="3"></textarea>
@@ -67,7 +71,7 @@
 
     <!-- ===== P 次の目標にする ===== -->
     <!-- A で考えたことを、練習中に思い出せる短い目標にまとめる。これを頭に持って次の練習（D）へ -->
-    <h2 class="pdca-head"><span class="pdca-letter">P</span>次の目標にする</h2>
+    <h2 class="pdca-head"><span class="pdca-letter">Plan</span>次の目標にする</h2>
     <div class="diary-block diary-goal-block">
       <label class="group-label" for="diaryGoal">次の練習の目標</label>
       <input type="text" id="diaryGoal">
@@ -77,9 +81,26 @@
         <div class="group-label">前に立てた目標</div>
         <div class="choices" id="diaryGoalPickButtons"></div>
       </div>
+      <!-- 目標が空のまま［今日の日記をおえる］を押したときだけ出す（diaryFinishView.js） -->
+      <p class="diary-finish-error" id="diaryFinishError" role="alert" hidden></p>
     </div>
 
+    <!-- いちばん下：ここで終わりと分かるように。押すと次の練習の目標を大きく出す（diaryFinishView.js）。保存は自動なので、ここでは保存しない -->
+    <button type="button" class="diary-finish-btn" id="diaryFinishBtn"></button>
   </section>
+
+  <!-- 今日の日記をおえたとき（diaryFinishView.js）：次の練習の目標を大きく出して、頭に入れてもらう -->
+  <dialog class="step-guide diary-finish" id="diaryFinish" aria-labelledby="diaryFinishTitle">
+    <div class="step-head" id="diaryFinishTitle"></div>
+    <div class="diary-finish-goal-label" id="diaryFinishGoalLabel"></div>
+    <p class="diary-finish-goal" id="diaryFinishGoal"></p>
+    <p class="diary-finish-note" id="diaryFinishNote"></p>
+    <p class="diary-finish-laps" id="diaryFinishLaps"></p>
+    <div class="finished-buttons">
+      <button type="button" class="main" id="diaryFinishHomeBtn">入口にもどる</button>
+      <button type="button" id="diaryFinishBackBtn">日記にもどる</button>
+    </div>
+  </dialog>
 
   <!-- 目標のふり返り（goalStatsView.js）：同じ目標を何回立てたか・覚えていたか・できたか。自分だけで見る -->
   <section class="card goal-stats" id="goalStats" hidden>
@@ -107,6 +128,7 @@
 <script src="js/diaryList.js"></script>
 <script src="js/goalStatsView.js"></script>
 <script src="js/pdcaView.js"></script>
+<script src="js/diaryFinishView.js"></script>
 <script src="js/doneTyping.js"></script>
 <script src="js/diaryMain.js"></script>
 <script src="js/pageLinks.js"></script>

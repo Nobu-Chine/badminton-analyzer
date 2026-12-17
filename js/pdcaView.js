@@ -22,8 +22,8 @@ const PdcaView = (() => {
       const ring = el('ol', 'pdca-ring');
       DiaryMenus.pdcaSteps.forEach((s) => {
         const done = !!steps[s.letter.toLowerCase()];
-        const li = el('li', 'pdca-step' + (done ? ' done' : '') + (s.letter === 'D' ? ' practice' : ''));
-        li.append(el('span', 'pdca-letter', s.letter), el('span', 'pdca-label', s.label + (done ? ' ✓' : '')));
+        const li = el('li', 'pdca-step' + (done ? ' done' : ''));
+        li.append(el('span', 'pdca-letter', s.word), el('span', 'pdca-label', s.label + (done ? ' ✓' : '')));
         ring.appendChild(li);
       });
 

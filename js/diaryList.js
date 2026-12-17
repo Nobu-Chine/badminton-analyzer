@@ -52,7 +52,7 @@ const DiaryList = (() => {
           const t = String(e.reflections[o.key] || '');
           if (t.trim()) item.appendChild(line(o.short, t));
         });
-        if (e.action.trim()) item.appendChild(line('直し方', e.action));
+        if (e.action.trim()) item.appendChild(line('次にどうする', e.action));
         if (e.goal.trim()) item.appendChild(line('次の目標', e.goal));
         return item;
       }));
