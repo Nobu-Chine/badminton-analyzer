@@ -55,7 +55,7 @@
     </div>
 
     <!-- 今日の3つ（diaryMenus.js の reflections）。今日あったものだけボタンを押すと、下に書く欄が開く -->
-    <div class="diary-block">
+    <div class="diary-block" id="diaryReflectBlock">
       <div class="group-label diary-reflect-question" id="diaryReflectQuestion"></div>
       <div class="choices" id="diaryReflectButtons"></div>
       <div id="diaryReflectFields"></div>
@@ -64,7 +64,7 @@
     <!-- ===== A 考えを出す（広げる）===== -->
     <!-- 今日の目標・うまくいかなかったこと・気になることから、次にどうするかを思いつくだけ書く（いくつでも） -->
     <h2 class="pdca-head"><span class="pdca-letter">Action</span><span id="diaryActionTitle"></span></h2>
-    <div class="diary-block diary-goal-block">
+    <div class="diary-block diary-goal-block" id="diaryActionBlock">
       <label class="group-label" for="diaryAction" id="diaryActionLabel"></label>
       <textarea id="diaryAction" rows="3"></textarea>
     </div>
@@ -75,7 +75,7 @@
     <!-- ===== P 1つにしぼる ===== -->
     <!-- Action の中から1つ選び、練習中に思い出せる短い目標にする。これを頭に持って次の練習（Do）へ -->
     <h2 class="pdca-head"><span class="pdca-letter">Plan</span><span id="diaryPlanTitle"></span></h2>
-    <div class="diary-block diary-goal-block">
+    <div class="diary-block diary-goal-block" id="diaryPlanBlock">
       <label class="group-label" for="diaryGoal" id="diaryPlanLabel"></label>
       <input type="text" id="diaryGoal">
       <!-- 前に立てた目標（diaryForm.js）。押すとその文が入る。同じ文にそろうので、目標のふり返りで数えられる -->
@@ -88,6 +88,8 @@
     </div>
 
     <!-- いちばん下：ここで終わりと分かるように。押すと次の練習の目標を大きく出す（diaryFinishView.js）。保存は自動なので、ここでは保存しない -->
+    <!-- 「いまはここ」の印（diaryStepView.js）：各欄のいちばん上に、何番目かの札を出し、いまの欄だけ「👉 ここから」と枠。全部書いたら、このボタンの上に一行 -->
+    <p class="diary-finish-step" id="diaryFinishStep" hidden></p>
     <button type="button" class="diary-finish-btn" id="diaryFinishBtn"></button>
     <!-- 書きかけてやめたいとき（diaryDeleteView.js）：書いたものを消して、書かなかったことにする。何も書いていなければ、そのまま入口へ。
          消す操作は、よく押す［今日の日記をおえる］から線で分けて離す。確認は出さず、消したあとの画面から元に戻せる -->
@@ -181,10 +183,12 @@
 <script src="js/backup.js"></script>
 <script src="js/goalStats.js"></script>
 <script src="js/pdca.js"></script>
+<script src="js/diaryStep.js"></script>
 <script src="js/diaryForm.js"></script>
 <script src="js/diaryList.js"></script>
 <script src="js/goalStatsView.js"></script>
 <script src="js/pdcaView.js"></script>
+<script src="js/diaryStepView.js"></script>
 <script src="js/trash.js"></script>
 <script src="js/trashView.js"></script>
 <script src="js/diaryDeleteView.js"></script>
