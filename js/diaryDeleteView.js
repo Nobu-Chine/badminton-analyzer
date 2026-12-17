@@ -1,23 +1,37 @@
-// ［この日の日記を消す］の表示だけを持つ（日記の入力欄のいちばん下。［今日の日記をおえる］から線で分けて離し、赤い枠のボタンで置く）。
-// 書きかけてやめたいとき、書いたものを消して「書かなかったこと」にするためのもの。確認の画面は出さない
-// （消したあとは［元に戻す］の帯と、ページの一番下の「最近削除した日記」から戻せる）。消す処理は呼び出し側（diaryMain.js）。
-// 文は diaryMenus.js（deleteLabel）。
+// ［書くのをやめる］の表示だけを持つ（日記の入力欄のいちばん下。［今日の日記をおえる］から線で分けて離し、赤い枠のボタンで置く）。
+// 書きかけてやめたいとき、書いたものを消して「書かなかったこと」にする。確認の画面は出さない。
+// 消したあとは空欄だけが残って何を押せばいいか分からなくなるので、［入口にもどる］［元に戻して続きを書く］の画面を出す（使ってみた感想から）。
+// 何も書いていなければ、消すものはないので、そのまま入口へもどる。消す・戻す処理は呼び出し側（diaryMain.js）。文は diaryMenus.js（delete〜・quit〜）。
 const DiaryDeleteView = (() => {
-  const btn = document.getElementById('diaryDeleteBtn');
-  const note = document.getElementById('diaryDeleteNote');
+  const $ = (id) => document.getElementById(id);
+  const home = () => { location.href = 'index.html' + location.search; }; // ?test を引き継ぐ
+  let undo = null;
 
   return {
-    // onDelete()：押したとき
+    // onDelete()：書いたものを消す。戻り値：{ dateLabel, undo() } / 消すものがなければ null
     init({ onDelete }) {
-      btn.textContent = DiaryMenus.deleteLabel;
-      note.textContent = DiaryMenus.deleteEmpty;
-      btn.onclick = onDelete;
+      $('diaryDeleteBtn').textContent = DiaryMenus.deleteLabel;
+      $('diaryDeleteNote').textContent = DiaryMenus.deleteNote;
+      $('diaryQuitNote').textContent = DiaryMenus.quitNote;
+      $('diaryQuitHomeBtn').textContent = DiaryMenus.quitHome;
+      $('diaryQuitUndoBtn').textContent = DiaryMenus.quitUndo;
+      $('diaryDeleteBtn').onclick = () => {
+        const done = onDelete();
+        if (!done) { home(); return; }
+        undo = done.undo;
+        $('diaryQuitTitle').textContent = DiaryMenus.quitTitle(done.dateLabel);
+        $('diaryQuit').showModal();
+      };
+      $('diaryQuitHomeBtn').onclick = home;
+      $('diaryQuitUndoBtn').onclick = () => {
+        $('diaryQuit').close();
+        if (undo) undo();
+        undo = null;
+      };
     },
-    // ボタンはいつも出す（隠すと、どこにあるか分からないため。使ってみた感想から）。
-    // まだ何も書いていない日は、押せない形にして、その下に理由を1行出す
+    // 書いている日の日記があるか：あれば「書いたものは消える」の一行を出す
     show(has) {
-      btn.disabled = !has;
-      note.hidden = has;
+      $('diaryDeleteNote').hidden = !has;
     },
   };
 })();

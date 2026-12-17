@@ -62,9 +62,13 @@ const DiaryMenus = {
   finishNote: '頭に入れて、練習へ',
   finishNeedGoal: '次の練習の目標を書くと、おえられる',
 
-  // この日の日記を消す（diaryDeleteView.js）。書きかけてやめたいとき、書かなかったことにする
-  deleteLabel: '🗑 この日の日記を消す',
-  deleteEmpty: 'まだ何も書いていないので、消すものはない',
+  // 書くのをやめる（diaryDeleteView.js）。書きかけてやめたいとき、書いたものを消して書かなかったことにする
+  deleteLabel: '書くのをやめる',
+  deleteNote: '書いたものは消える（30日は一番下から戻せる）',
+  quitTitle: (dateLabel) => dateLabel + 'の日記を消しました',
+  quitNote: '書かなかったことになりました',
+  quitHome: '入口にもどる',
+  quitUndo: '元に戻して続きを書く',
 
   // 書いたことを知らせる（diaryShare.js）。送るのは「書いた」ことと周の数だけ。日記の中身は送らない（12/17 ユーザーが決めた）
   shareLabel: '📣 書いたことを知らせる',

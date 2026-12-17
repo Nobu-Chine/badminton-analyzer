@@ -2,7 +2,7 @@
 // データ：Diary（diary.js）/ 入力欄：DiaryForm（diaryForm.js）/ 一覧：DiaryList（diaryList.js）
 // 目標のふり返り：GoalStats（goalStats.js。数える）・GoalStatsView（goalStatsView.js。出す）
 // 自分で回す PDCA：Pdca（pdca.js。数える）・PdcaView（pdcaView.js。出す）/ 今日の日記をおえる：DiaryFinishView（diaryFinishView.js）
-// この日の日記を消す：DiaryDeleteView（diaryDeleteView.js）・最近削除した日記：Trash（trash.js）・TrashView・UndoBar
+// 書くのをやめる：DiaryDeleteView（diaryDeleteView.js）・最近削除した日記：Trash（trash.js）・TrashView
 Diary.init();
 TestMode.seedDiaryIfEmpty(Diary); // テスト用の入口（?test・PR のプレビュー）のときだけ、テスト用の日記を入れる
 
@@ -23,7 +23,7 @@ function syncTrash() {
   TrashView.render(Trash.list().filter((i) => i.kind === 'diary'), { visible: true, daysLeft: Trash.daysLeft });
 }
 
-// 消した日記を戻す。select：戻した日を入力欄に出すか（8秒の帯からは出す。一番下の一覧からは出さない）
+// 消した日記を戻す。select：戻した日を入力欄に出すか（消した直後の画面からは出す。一番下の一覧からは出さない）
 function restoreDiary(id, select) {
   const item = Trash.get(id);
   if (!item) return;
@@ -67,7 +67,7 @@ DiaryForm.init({
 
 DoneTyping.attach(document.querySelector('.diary-form')); // 文字を打っている間、欄の下に［書きおわる］
 
-// ［この日の日記を消す］：書かなかったことにする。確認は出さず、最近削除した項目に入れて8秒の［元に戻す］を出す
+// ［書くのをやめる］：書いたものを消して、書かなかったことにする。確認は出さず、最近削除した項目に入れる（消した直後の画面からも戻せる）
 Trash.init();
 TrashView.init({
   onRestore: (id) => restoreDiary(id, false),
@@ -80,12 +80,12 @@ TrashView.init({
 DiaryDeleteView.init({
   onDelete() {
     const removed = Diary.remove(diaryDate);
-    if (!removed) return;
-    const label = Diary.dateLabel(diaryDate) + 'の練習日記';
-    const { ok, id } = Trash.add({ kind: 'diary', label, payload: removed.payload });
+    if (!removed) return null; // 何も書いていない：そのまま入口へ
+    const dateLabel = Diary.dateLabel(diaryDate);
+    const { ok, id } = Trash.add({ kind: 'diary', label: dateLabel + 'の練習日記', payload: removed.payload });
     DiaryForm.saved(removed.ok && ok);
     showDiary();
-    UndoBar.show(label + 'を削除しました', () => restoreDiary(id, true));
+    return { dateLabel, undo: () => restoreDiary(id, true) };
   },
 });
 
