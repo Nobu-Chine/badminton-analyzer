@@ -1,11 +1,12 @@
-// 最近削除した項目：消した試合・動画・記録を、すぐには消さずに取っておく（データだけ。画面は trashView.js、戻す処理は main.js）。
+// 最近削除した項目：消した試合・動画・記録・練習日記を、すぐには消さずに取っておく（データだけ。画面は trashView.js、戻す処理は main.js・diaryMain.js）。
+// 練習日記（kind: 'diary'）は日記のページだけに出す（保護者・コーチにも見せないため、試合の分析のページには出さない）。
 // この端末に保存し、Settings.trashDays 日たったら自動で消す（iPhone の写真の「最近削除した項目」と同じ考え方）。
 // 中身（payload）は Matches の remove〜 が返す「元に戻すための控え」をそのまま持つ。
 // 動画ファイルは保存できないので、戻したときに選び直さなくていいよう、ページを開いている間だけ覚えておく（memo）。
 const Trash = (() => {
   const KEY = 'badminton-trash';
   const DAY = 24 * 60 * 60 * 1000;
-  let items = [];          // [{ id, kind: 'match' | 'video' | 'record', label, matchName, removedAt, payload }]（新しい順）
+  let items = [];          // [{ id, kind: 'match' | 'video' | 'record' | 'diary', label, matchName, removedAt, payload }]（新しい順）
   const memos = new Map(); // id → { key, file, wasShown }（このページを開いている間だけ）
 
   const save = () => Store.save(KEY, items);

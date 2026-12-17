@@ -2,6 +2,7 @@
 // データ：Diary（diary.js）/ 入力欄：DiaryForm（diaryForm.js）/ 一覧：DiaryList（diaryList.js）
 // 目標のふり返り：GoalStats（goalStats.js。数える）・GoalStatsView（goalStatsView.js。出す）
 // 自分で回す PDCA：Pdca（pdca.js。数える）・PdcaView（pdcaView.js。出す）/ 今日の日記をおえる：DiaryFinishView（diaryFinishView.js）
+// この日の日記を消す：DiaryDeleteView（diaryDeleteView.js）・最近削除した日記：Trash（trash.js）・TrashView・UndoBar
 Diary.init();
 TestMode.seedDiaryIfEmpty(Diary); // テスト用の入口（?test・PR のプレビュー）のときだけ、テスト用の日記を入れる
 
@@ -13,6 +14,30 @@ function showDiaryLists() {
   DiaryList.render(entries, diaryDate, pickDiaryDate);
   GoalStatsView.render(GoalStats.summarize(entries));
   PdcaView.render(Pdca.laps(entries), Pdca.steps(Diary.get(diaryDate)));
+  DiaryDeleteView.show(Diary.has(diaryDate));
+  syncTrash();
+}
+
+// 最近削除した日記（日記だけ。試合・動画・記録は分析のページに出す）
+function syncTrash() {
+  TrashView.render(Trash.list().filter((i) => i.kind === 'diary'), { visible: true, daysLeft: Trash.daysLeft });
+}
+
+// 消した日記を戻す。select：戻した日を入力欄に出すか（8秒の帯からは出す。一番下の一覧からは出さない）
+function restoreDiary(id, select) {
+  const item = Trash.get(id);
+  if (!item) return;
+  const { ok, restored, reason } = Diary.restore(item.payload);
+  DiaryForm.saved(ok);
+  if (!restored) {
+    TrashView.setError(id, reason);
+    syncTrash();
+    return;
+  }
+  DiaryForm.saved(Trash.remove(id));
+  if (select) diaryDate = item.payload.date;
+  else TrashView.showStatus(item.label + 'を元に戻しました');
+  showDiary();
 }
 
 function showDiary() {
@@ -41,6 +66,28 @@ DiaryForm.init({
 });
 
 DoneTyping.attach(document.querySelector('.diary-form')); // 文字を打っている間、欄の下に［書きおわる］
+
+// ［この日の日記を消す］：書かなかったことにする。確認は出さず、最近削除した項目に入れて8秒の［元に戻す］を出す
+Trash.init();
+TrashView.init({
+  onRestore: (id) => restoreDiary(id, false),
+  // 完全に削除（取り消せない。trashView.js で2回押してもらう）
+  onPurge(id) {
+    DiaryForm.saved(Trash.remove(id));
+    syncTrash();
+  },
+});
+DiaryDeleteView.init({
+  onDelete() {
+    const removed = Diary.remove(diaryDate);
+    if (!removed) return;
+    const label = Diary.dateLabel(diaryDate) + 'の練習日記';
+    const { ok, id } = Trash.add({ kind: 'diary', label, payload: removed.payload });
+    DiaryForm.saved(removed.ok && ok);
+    showDiary();
+    UndoBar.show(label + 'を削除しました', () => restoreDiary(id, true));
+  },
+});
 
 // いちばん下の［今日の日記をおえる］：次の練習の目標を大きく出す
 DiaryFinishView.init({

@@ -75,6 +75,15 @@ const Diary = (() => {
     today: () => dateStr(),
     dateStr,
 
+    // '2026-12-15' → '12/15（火）'（一覧・消したときの名前に使う）
+    dateLabel(date) {
+      const [y, m, d] = date.split('-').map(Number);
+      return m + '/' + d + '（' + '日月火水木金土'[new Date(y, m - 1, d).getDay()] + '）';
+    },
+
+    // その日の日記が保存されているか（［この日の日記を消す］を出すか）
+    has: (date) => !!find(date),
+
     // その日の日記（なければ空の日記。まだ保存はしない）
     get(date) {
       const e = find(date);
@@ -100,6 +109,23 @@ const Diary = (() => {
       Object.assign(e, changes, { updatedAt: Date.now() });
       if (isEmpty(e)) data.entries = data.entries.filter((x) => x !== e);
       return save();
+    },
+
+    // その日の日記を消す（書かなかったことにする）。戻り値：{ ok: 保存できたか, payload: 元に戻すための控え } / 日記がなければ null
+    //   控えは最近削除した項目（trash.js）に入れて、30日のあいだ戻せるようにする
+    remove(date) {
+      const e = find(date);
+      if (!e) return null;
+      data.entries = data.entries.filter((x) => x !== e);
+      return { ok: save(), payload: JSON.parse(JSON.stringify(e)) };
+    },
+
+    // 消した日記を戻す（payload：remove の控え）。戻り値：{ ok, restored, reason }
+    //   消したあとに同じ日の日記をまた書いていたら、上書きしないで戻さない（reason: 'diaryExists'）
+    restore(payload) {
+      if (find(payload.date)) return { ok: true, restored: false, reason: 'diaryExists' };
+      data.entries.push(upgrade(Object.assign(blank(payload.date), payload)));
+      return { ok: save(), restored: true };
     },
 
     extraMenus: () => data.extraMenus.slice(),

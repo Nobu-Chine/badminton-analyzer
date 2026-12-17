@@ -18,7 +18,7 @@
 ## ファイルの分け方
 `js/` は1つの部品＝1ファイル。各ファイルの1行目に役割が書いてあるので、直す前にそこを読む。
 
-- **練習日記**（`diary.html`・`diary.css`。試合の分析とは別のページ。保存場所は同じ）：データ `diary.js`、表示 `diaryForm.js` `diaryList.js` `goalStatsView.js` `pdcaView.js` `diaryFinishView.js` `diaryShare.js` `doneTyping.js`、計算 `goalStats.js`（目標を数える）`pdca.js`（PDCA を回した数）、つなぐだけ `diaryMain.js`、選択肢の設定 `diaryMenus.js`。ページの行き来で `?test` を引き継ぐのは `pageLinks.js`
+- **練習日記**（`diary.html`・`diary.css`。試合の分析とは別のページ。保存場所は同じ）：データ `diary.js`、表示 `diaryForm.js` `diaryList.js` `goalStatsView.js` `pdcaView.js` `diaryFinishView.js` `diaryShare.js` `diaryDeleteView.js` `doneTyping.js`、計算 `goalStats.js`（目標を数える）`pdca.js`（PDCA を回した数）、つなぐだけ `diaryMain.js`、選択肢の設定 `diaryMenus.js`。ページの行き来で `?test` を引き継ぐのは `pageLinks.js`
 - **つなぐだけ**：`main.js`。部品どうしをつなぐだけにする。すでに大きいので、処理を足すときは新しい部品のファイルを作って、main.js にはつなぐ行だけ足す
 - **表示だけ**：`player.js` `list.js` `statsView.js` `pastMatches.js` `finishView.js` `endNotice.js` `undoBar.js` `trashView.js` `voiceInput.js` `themeView.js` `stepGuide.js` `focusMode.js` など
 - **計算だけ（画面に触らない）**：`stats.js` `weakness.js` `homography.js` `courtPoints.js` `voiceParse.js` `progress.js`（練習テーマを前の試合と比べる）
@@ -35,7 +35,7 @@
 ## このアプリで決めたこと（変えるときはユーザーに聞く）
 - **動画を開いている＝記録できる**。動画を開いていないとき（ホーム・前の試合を見ているとき）は見るだけ。再生・ここで記録・直す・削除は出さない（`body.no-video`）。「閲覧中／編集中」の切り替えボタンは作らない
 - **［記録をおわる］は、開いてから記録を足した・直した・消したときだけ出す**。保存したら動画を閉じて、［集計を見る］［続きを記録する］［ホームにもどる］を選んでもらう
-- **確認の画面は出さず、元に戻せるようにする**。消した試合・動画・記録は「最近削除した項目」（`trash.js`）に30日取っておき、直後は8秒の［元に戻す］、あとからはホームの一番下から戻せる。新しく「消す」操作を足すときも、ここに入れる。取り消せない［完全に削除］だけは2回押してもらう
+- **確認の画面は出さず、元に戻せるようにする**。消した試合・動画・記録は「最近削除した項目」（`trash.js`）に30日取っておき、直後は8秒の［元に戻す］、あとからはホームの一番下から戻せる。練習日記（［この日の日記を消す］）も同じ `trash.js` に入れるが、日記のページの一番下だけに出す（分析のページには出さない）。新しく「消す」操作を足すときも、ここに入れる。取り消せない［完全に削除］だけは2回押してもらう
 - **記録は1点ごとに自動で保存**。［記録をおわる］で保存するのは試合名だけ
 - 「誰が」「ショット」は、いつも最後にシャトルを打った人とその球（`rules.js` の冒頭）
 - **練習日記は、選手が自分で考えて上達するためのもの。保護者・コーチにも見せない**。スマホの中だけに保存する。人に知らせるのは「書いた」ことと PDCA の周の数だけで、選手が自分で［書いたことを知らせる］を押して相手を選ぶ（`diaryShare.js`。自動で送る形・中身を送る形は作らない。12/17）。AI と話す機能を足すときも、こちらで AI を用意せず、各自が使っている AI に貼ってもらう形にする

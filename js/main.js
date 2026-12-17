@@ -282,7 +282,8 @@ function restoreFromTrash(id, select) {
 
 // 最近削除した項目は、ホーム（動画を開いていないとき）だけ出す
 function syncTrash() {
-  TrashView.render(Trash.list(), { visible: !Player.hasVideo(), daysLeft: Trash.daysLeft });
+  // 練習日記は出さない（保護者・コーチにも見せないため。日記のページの一番下に出す）
+  TrashView.render(Trash.list().filter((i) => i.kind !== 'diary'), { visible: !Player.hasVideo(), daysLeft: Trash.daysLeft });
 }
 TrashView.init({
   onRestore: (id) => restoreFromTrash(id, false),

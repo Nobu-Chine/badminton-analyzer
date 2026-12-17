@@ -1,13 +1,7 @@
 // 前の練習日記の一覧の表示だけを持つ（新しい日から）。押すと、その日の日記を入力欄で直せる。
 const DiaryList = (() => {
   const box = document.getElementById('diaryList');
-  const WEEK = '日月火水木金土';
-
-  // '2026-12-15' → '12/15（火）'
-  function label(date) {
-    const [y, m, d] = date.split('-').map(Number);
-    return m + '/' + d + '（' + WEEK[new Date(y, m - 1, d).getDay()] + '）';
-  }
+  const label = (date) => Diary.dateLabel(date); // '2026-12-15' → '12/15（火）'
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
