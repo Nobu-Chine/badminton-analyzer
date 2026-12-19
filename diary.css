@@ -11,6 +11,8 @@ main.diary { grid-template-columns: 1fr; max-width: 640px; }
 .diary-check[hidden] { display: none; }
 .diary-check .group[hidden] { display: none; }
 .diary-prev-goal { margin: 0 0 10px; font-size: 17px; font-weight: bold; color: #1f6f4a; }
+/* 「なぜ？」の一問：考えるところなので、ほかの小さな見出しより目立たせる（12/20） */
+.diary-why .group-label { font-size: 15px; font-weight: bold; color: #1f6f4a; }
 .diary-add { display: flex; gap: 6px; margin-top: 4px; }
 /* iPhone で文字を入れるときに画面が拡大されないよう、入力欄の文字は 16px 以上にする */
 .diary-add input, .diary-form textarea, #diaryGoal { min-width: 0; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; font-family: inherit; }

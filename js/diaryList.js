@@ -29,6 +29,7 @@ const DiaryList = (() => {
       const items = entries.map((e) => {
         const lines = [];
         if (e.check) lines.push(line('前の目標', e.check.goal + ' → ' + checkText(e.check)));
+        if (e.check && String(e.check.why || '').trim()) lines.push(line(DiaryMenus.whyShort, e.check.why));
         if (Settings.diaryMenus && e.menus.length) lines.push(line('練習', e.menus.join('・')));
         DiaryMenus.reflections.forEach((o) => {
           const t = String(e.reflections[o.key] || '');
