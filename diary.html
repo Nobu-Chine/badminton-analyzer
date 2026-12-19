@@ -29,6 +29,8 @@
 
     <!-- ===== C ふり返る（練習の後）===== -->
     <h2 class="pdca-head"><span class="pdca-letter">Check</span>ふり返る</h2>
+    <!-- 前の目標がない日だけ（diaryFirstView.js）：前の目標の欄が出ない理由と、ふり返りは次の日記からだと伝える -->
+    <p class="diary-first-note" id="diaryFirstCheck" hidden></p>
 
     <!-- 前の練習で立てた目標（P）を、覚えていたか・できたか。前の日記に目標があるときだけ -->
     <div class="diary-block diary-check" id="diaryCheck" hidden>
@@ -78,6 +80,8 @@
     <div class="diary-block diary-goal-block" id="diaryPlanBlock">
       <label class="group-label" for="diaryGoal" id="diaryPlanLabel"></label>
       <input type="text" id="diaryGoal">
+      <!-- 前の目標がない日だけ（diaryFirstView.js）：書いた目標が、次の練習・次の日記につながると伝える -->
+      <p class="diary-first-note" id="diaryFirstPlan" hidden></p>
       <!-- 前に立てた目標（diaryForm.js）。押すとその文が入る。同じ文にそろうので、目標のふり返りで数えられる -->
       <div class="group diary-goal-picks" id="diaryGoalPicks" hidden>
         <div class="group-label">前に立てた目標</div>
@@ -189,6 +193,7 @@
 <script src="js/goalStatsView.js"></script>
 <script src="js/pdcaView.js"></script>
 <script src="js/diaryStepView.js"></script>
+<script src="js/diaryFirstView.js"></script>
 <script src="js/trash.js"></script>
 <script src="js/trashView.js"></script>
 <script src="js/diaryDeleteView.js"></script>

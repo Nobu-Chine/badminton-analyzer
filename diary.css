@@ -130,3 +130,7 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 /* 上の PDCA のカード：いま書いている段階に「いまここ」 */
 .pdca-step.now { outline: 3px solid #f2b705; outline-offset: 1px; }
 .pdca-now { margin-top: 2px; padding: 0 6px; border-radius: 8px; background: #f2b705; color: #3a2c00; font-size: 11px; font-weight: bold; }
+
+/* 初めての人への一言（diaryFirstView.js）：前の目標がない日だけ、迷う所のそばに一行 */
+.diary-first-note { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #555; }
+.diary-first-note[hidden] { display: none; }
