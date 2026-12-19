@@ -11,8 +11,12 @@ main.diary { grid-template-columns: 1fr; max-width: 640px; }
 .diary-check[hidden] { display: none; }
 .diary-check .group[hidden] { display: none; }
 .diary-prev-goal { margin: 0 0 10px; font-size: 17px; font-weight: bold; color: #1f6f4a; }
-/* 「なぜ？」の一問：考えるところなので、ほかの小さな見出しより目立たせる（12/20） */
-.diary-why .group-label { font-size: 15px; font-weight: bold; color: #1f6f4a; }
+/* 「なぜ？」の一問：ここが自分で考えるところ。Check の中でいちばん目立つ白い囲みにする（12/20。使ってみた感想から）
+   黄色は「いまはここ」の印、赤は［書くのをやめる］に使っているので、緑の太い枠にする */
+.diary-check .diary-why { margin-top: 14px; padding: 12px; background: #fff; border: 3px solid #1f6f4a; border-radius: 12px; }
+.diary-why-title { font-size: 26px; font-weight: bold; color: #1f6f4a; line-height: 1.2; }
+.diary-why-question { display: block; margin-top: 4px; font-size: 18px; font-weight: bold; color: #222; }
+.diary-why-note { margin: 2px 0 8px; font-size: 13px; color: #555; }
 .diary-add { display: flex; gap: 6px; margin-top: 4px; }
 /* iPhone で文字を入れるときに画面が拡大されないよう、入力欄の文字は 16px 以上にする */
 .diary-add input, .diary-form textarea, #diaryGoal { min-width: 0; padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; font-family: inherit; }

@@ -162,6 +162,8 @@ const DiaryForm = (() => {
       $('diaryPlanTitle').textContent = DiaryMenus.planTitle;
       $('diaryPlanLabel').textContent = DiaryMenus.planLabel;
       $('diaryAction').placeholder = DiaryMenus.actionHint;
+      $('diaryWhyTitle').textContent = DiaryMenus.whyTitle;
+      $('diaryWhyNote').textContent = DiaryMenus.whyNote;
       $('diaryWhy').addEventListener('input', (e) => setWhy(e.target.value));
       $('diaryAction').addEventListener('input', (e) => { entry.action = e.target.value; on.onChange({ action: entry.action }); });
       $('diaryGoal').addEventListener('input', (e) => { entry.goal = e.target.value; renderGoalPicks(); on.onChange({ goal: entry.goal }); });
