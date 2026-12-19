@@ -131,6 +131,12 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 .pdca-step.now { outline: 3px solid #f2b705; outline-offset: 1px; }
 .pdca-now { margin-top: 2px; padding: 0 6px; border-radius: 8px; background: #f2b705; color: #3a2c00; font-size: 11px; font-weight: bold; }
 
-/* 初めての人への一言（diaryFirstView.js）：前の目標がない日だけ、迷う所のそばに一行 */
+/* 初めての人への案内（diaryFirstView.js）：初めての日だけ PDCA の図の代わりに出すカードと、前の目標がない日の一言 */
+.diary-first-card { border: 2px solid #1f6f4a; }
+.diary-first-card[hidden], .pdca-card[hidden] { display: none; }
+.diary-first-card h2 { margin: 0; font-size: 17px; color: #1f6f4a; }
+.diary-first-lead { margin: 8px 0 0; font-size: 15px; font-weight: bold; }
+.diary-first-steps { margin: 8px 0 0; padding-left: 1.6em; font-size: 15px; line-height: 1.8; }
+.diary-first-after { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid #e3e3e3; font-size: 14px; line-height: 1.6; color: #333; }
 .diary-first-note { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #555; }
 .diary-first-note[hidden] { display: none; }
