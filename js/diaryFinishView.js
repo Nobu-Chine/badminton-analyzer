@@ -25,7 +25,9 @@ const DiaryFinishView = (() => {
         }
         $('diaryFinishGoal').textContent = goal;
         const laps = getLaps();
-        $('diaryFinishLaps').replaceChildren(document.createTextNode('PDCA '), Object.assign(document.createElement('b'), { textContent: String(laps) }), '周');
+        // まだ0周（初めての日など）なら、何をすると1周になるかを出す
+        if (laps === 0) $('diaryFinishLaps').textContent = DiaryMenus.finishFirstLap;
+        else $('diaryFinishLaps').replaceChildren(document.createTextNode('PDCA '), Object.assign(document.createElement('b'), { textContent: String(laps) }), '周');
         DiaryShare.prepare(laps);
         if (onOpen) onOpen();
         $('diaryFinish').showModal();

@@ -12,13 +12,13 @@
 
 ## 動かして確かめる
 - 確認用のサーバーは `.claude/launch.json` の `badminton-analyzer`（ポート 5175）。画面に出る変更は、ここで動かして確かめてから報告する
-- 記録が入った状態で確かめたいときは、アドレスの最後に `?test` を付けて開く（`testMode.js`）。本物の記録とは別の保存場所に、テスト用の試合（`testData.js`）が入った状態で始まる。iPhone でも同じ。PR のプレビュー（Vercel が PR ごとに作るアドレス）は、`?test` がなくてもいつもテスト用になる（`settings.js` の `previewHostEnd`）
+- 記録が入った状態で確かめたいときは、アドレスの最後に `?test` を付けて開く（`testMode.js`）。本物の記録とは別の保存場所に、テスト用の試合（`testData.js`）が入った状態で始まる。iPhone でも同じ。PR のプレビュー（Vercel が PR ごとに作るアドレス）は、`?test` がなくてもいつもテスト用になる（`settings.js` の `previewHostEnd`）。日記を書いたことがない人の画面は、日記のページのテスト用の帯の［日記を空にして試す］で確かめる
 - iPhone だけで起きる不具合がある（押した合図が届かない、全画面の形が違う など）。PC で動いても、iPhone で確かめたかどうかを報告で分けて書く
 
 ## ファイルの分け方
 `js/` は1つの部品＝1ファイル。各ファイルの1行目に役割が書いてあるので、直す前にそこを読む。
 
-- **練習日記**（`diary.html`・`diary.css`。試合の分析とは別のページ。保存場所は同じ）：データ `diary.js`、表示 `diaryForm.js` `diaryList.js` `goalStatsView.js` `pdcaView.js` `diaryFinishView.js` `diaryShare.js` `diaryDeleteView.js` `diaryBackupView.js`（日記をファイルに残す） `diaryStepView.js`（いまはここの印） `doneTyping.js`、計算 `goalStats.js`（目標を数える）`pdca.js`（PDCA を回した数）`diaryStep.js`（いまどの欄を書くか）、つなぐだけ `diaryMain.js`、選択肢の設定 `diaryMenus.js`。ページの行き来で `?test` を引き継ぐのは `pageLinks.js`
+- **練習日記**（`diary.html`・`diary.css`。試合の分析とは別のページ。保存場所は同じ）：データ `diary.js`、表示 `diaryForm.js` `diaryList.js` `goalStatsView.js` `pdcaView.js` `diaryFinishView.js` `diaryShare.js` `diaryDeleteView.js` `diaryBackupView.js`（日記をファイルに残す） `diaryStepView.js`（いまはここの印） `diaryFirstView.js`（初めての人への案内） `doneTyping.js`、計算 `goalStats.js`（目標を数える）`pdca.js`（PDCA を回した数）`diaryStep.js`（いまどの欄を書くか）、つなぐだけ `diaryMain.js`、選択肢の設定 `diaryMenus.js`。ページの行き来で `?test` を引き継ぐのは `pageLinks.js`
 - **つなぐだけ**：`main.js`。部品どうしをつなぐだけにする。すでに大きいので、処理を足すときは新しい部品のファイルを作って、main.js にはつなぐ行だけ足す
 - **表示だけ**：`player.js` `list.js` `statsView.js` `pastMatches.js` `finishView.js` `endNotice.js` `undoBar.js` `trashView.js` `voiceInput.js` `themeView.js` `stepGuide.js` `focusMode.js` など
 - **計算だけ（画面に触らない）**：`stats.js` `weakness.js` `homography.js` `courtPoints.js` `voiceParse.js` `progress.js`（練習テーマを前の試合と比べる）

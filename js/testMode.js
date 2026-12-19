@@ -34,9 +34,12 @@ const TestMode = (() => {
     matches.select(null);
   }
 
+  // 帯の［日記を空にして試す］を押したあと（初めての人の画面を確かめるため）。［テスト用のデータを入れ直す］で消える
+  const NO_DIARY_KEY = 'badminton-test-no-diary';
+
   // テスト用の入口のときで、日記が1つもなければ、テスト用の日記を入れる（diary：Diary）
   function seedDiaryIfEmpty(diary) {
-    if (!on) return;
+    if (!on || Store.load(NO_DIARY_KEY, false)) return;
     const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return diary.dateStr(d); };
     diary.seed(TestData.diary.map(({ daysAgo, ...e }) => Object.assign({ date: day(daysAgo) }, e)), TestData.diaryExtraMenus);
   }
@@ -44,6 +47,14 @@ const TestMode = (() => {
   // テスト用のデータを全部消して、開き直す（開き直すと seedIfEmpty でまた入る）
   function reset() {
     Store.clearPrefixed();
+    location.reload();
+  }
+
+  // テスト用の日記だけを消して、日記を書いたことがない状態で開き直す（日記のページだけ。本物の日記は消えない）
+  //   'badminton-diary' は diary.js の保存の名前
+  function emptyDiary() {
+    Store.remove('badminton-diary');
+    Store.save(NO_DIARY_KEY, true);
     location.reload();
   }
 
@@ -66,6 +77,13 @@ const TestMode = (() => {
     back.textContent = 'ふだんの記録にもどる';
     back.onclick = leave;
     bar.append(again);
+    if (location.pathname.endsWith('diary.html')) {
+      const empty = document.createElement('button');
+      empty.type = 'button';
+      empty.textContent = TestData.emptyDiaryLabel;
+      empty.onclick = emptyDiary;
+      bar.append(empty);
+    }
     if (!preview) bar.append(back); // プレビューはいつもテスト用なので、戻る先がない
     document.body.prepend(bar);
   }
