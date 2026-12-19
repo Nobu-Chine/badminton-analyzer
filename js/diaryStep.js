@@ -7,7 +7,8 @@ const DiaryStep = (() => {
 
   // 欄ごとに、済んだか
   const DONE = {
-    remember: (e) => !!e.check && (e.check.remembered === false || (e.check.remembered === true && !!e.check.done)),
+    // 結果を答えて、「なぜ？」も書いたら済み（なぜ？が考えるところなので、答えただけでは次へ進めない。12/20）
+    remember: (e) => !!e.check && (e.check.remembered === false || (e.check.remembered === true && !!e.check.done)) && text(e.check.why),
     reflect: (e) => Object.values(e.reflections || {}).some(text),
     action: (e) => text(e.action),
     plan: (e) => text(e.goal),

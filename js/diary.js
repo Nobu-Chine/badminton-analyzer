@@ -3,9 +3,9 @@
 //
 // 日記の形：{ date: '2026-12-15', menus: ['基礎打ち', ...],
 //            reflections: { advice: 'アドバイスされたこと', good: 'うまくいったこと', bad: 'うまくいかなかったこと' }（diaryMenus.js）,
-//            action: '次の練習でどうするか（A）', goal: '次の練習の目標（P）', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null } / null,
+//            action: '次の練習でどうするか（A）', goal: '次の練習の目標（P）', check: { goal: '前の目標', remembered: true / false / null, done: 'できた' など / null, why: 'なぜそうなったか' } / null,
 //            updatedAt }
-//   check は「前の練習の目標」を、この日に覚えていたか・できたか
+//   check は「前の練習の目標」を、この日に覚えていたか・できたか。why はその結果の「なぜ？」への答え（12/20。前の日記にはない）
 // 自分で足したメニュー（たまにやる練習）は extraMenus に覚えておき、次から選べるようにする
 const Diary = (() => {
   const KEY = 'badminton-diary';
@@ -46,7 +46,7 @@ const Diary = (() => {
 
   // 何も書いていない日記（選んだメニューを全部外した など）は、残さない
   function isEmpty(e) {
-    const checked = e.check && (e.check.remembered !== null || e.check.done);
+    const checked = e.check && (e.check.remembered !== null || e.check.done || String(e.check.why || '').trim());
     const reflected = Object.values(e.reflections).some((t) => String(t).trim());
     return !e.menus.length && !reflected && !e.action.trim() && !e.goal.trim() && !checked;
   }

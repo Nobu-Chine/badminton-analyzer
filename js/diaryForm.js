@@ -123,11 +123,31 @@ const DiaryForm = (() => {
     $('diaryDoneRow').hidden = c.remembered !== true;
     $('diaryDone').replaceChildren(...DiaryMenus.done.map((label) =>
       button(label, c.done === label, () => setCheck(true, c.done === label ? null : label))));
+    renderWhy(c);
+  }
+
+  // 「なぜ？」の一問：結果を答えたら、その結果に合わせた問いを出す（diaryMenus.js の whyQuestions）
+  //   欄は diary.html に1つだけ置き、問いの文だけ入れ替える（打っている途中で欄が消えないように）。結果を選び直しても、書いた文は消さない
+  function renderWhy(c) {
+    const q = c.remembered === false ? DiaryMenus.whyQuestions.forgot : DiaryMenus.whyQuestions[c.done];
+    $('diaryWhyRow').hidden = !q;
+    if (!q) return;
+    $('diaryWhyLabel').textContent = q.label;
+    $('diaryWhy').placeholder = q.hint;
+    if (document.activeElement !== $('diaryWhy')) $('diaryWhy').value = c.why || '';
   }
 
   function setCheck(remembered, done) {
-    entry.check = remembered === null && !done ? null : { goal: prevGoal.goal, remembered, done: remembered ? done : null };
+    const why = (entry.check && entry.check.why) || '';
+    entry.check = remembered === null && !done && !why.trim() ? null
+      : { goal: prevGoal.goal, remembered, done: remembered ? done : null, why };
     renderCheck();
+    on.onChange({ check: entry.check });
+  }
+
+  function setWhy(why) {
+    if (!entry.check) return; // 結果を答えるまで欄は出ないので、ここには来ない
+    entry.check = Object.assign({}, entry.check, { why });
     on.onChange({ check: entry.check });
   }
 
@@ -142,6 +162,9 @@ const DiaryForm = (() => {
       $('diaryPlanTitle').textContent = DiaryMenus.planTitle;
       $('diaryPlanLabel').textContent = DiaryMenus.planLabel;
       $('diaryAction').placeholder = DiaryMenus.actionHint;
+      $('diaryWhyTitle').textContent = DiaryMenus.whyTitle;
+      $('diaryWhyNote').textContent = DiaryMenus.whyNote;
+      $('diaryWhy').addEventListener('input', (e) => setWhy(e.target.value));
       $('diaryAction').addEventListener('input', (e) => { entry.action = e.target.value; on.onChange({ action: entry.action }); });
       $('diaryGoal').addEventListener('input', (e) => { entry.goal = e.target.value; renderGoalPicks(); on.onChange({ goal: entry.goal }); });
       $('diaryGoal').placeholder = DiaryMenus.goalExample;
