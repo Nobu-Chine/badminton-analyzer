@@ -11,6 +11,9 @@ main.diary { grid-template-columns: 1fr; max-width: 640px; }
 .diary-check[hidden] { display: none; }
 .diary-check .group[hidden] { display: none; }
 .diary-prev-goal { margin: 0 0 10px; font-size: 17px; font-weight: bold; color: #1f6f4a; }
+/* 前の目標の下の「この目標は○回目」（12/20） */
+.diary-goal-count { margin: -6px 0 10px; font-size: 14px; font-weight: bold; color: #444; }
+.diary-goal-count[hidden] { display: none; }
 /* 「なぜ？」の一問：ここが自分で考えるところ。Check の中でいちばん目立つ白い囲みにする（12/20。使ってみた感想から）
    黄色は「いまはここ」の印、赤は［書くのをやめる］に使っているので、緑の太い枠にする */
 .diary-check .diary-why { margin-top: 14px; padding: 12px; background: #fff; border: 3px solid #1f6f4a; border-radius: 12px; }

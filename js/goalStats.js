@@ -57,5 +57,17 @@ const GoalStats = (() => {
     return seen.slice(0, n);
   }
 
-  return { summarize, recentGoals };
+  // その日より前に、この目標を何回立てたかと、前回ふり返ったときの結果（Check の「この目標は○回目」に出す。12/20）
+  //   entries：Diary.list() / goal：前の練習の目標 / date：いま書いている日（この日のふり返りは数えない）
+  //   戻り値：{ count: 立てた回数, last: 'できた' / '少しできた' / 'できなかった' / '忘れていた' / null（まだふり返っていない） }
+  function history(entries, goal, date) {
+    const g = norm(goal);
+    const before = entries.filter((e) => e.date < date); // 新しい日から
+    const count = before.filter((e) => norm(e.goal) === g).length;
+    const c = (before.find((e) => e.check && norm(e.check.goal) === g && e.check.remembered !== null && e.check.remembered !== undefined) || {}).check;
+    const last = !c ? null : c.remembered ? (c.done || null) : '忘れていた';
+    return { count, last };
+  }
+
+  return { summarize, recentGoals, history };
 })();

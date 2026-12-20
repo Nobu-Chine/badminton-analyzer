@@ -6,6 +6,7 @@ const DiaryForm = (() => {
   const $ = (id) => document.getElementById(id);
   let entry = null;     // 今書いている日の日記（Diary.get の形）
   let prevGoal = null;  // 前の練習の目標を書いた日記（なければ null）
+  let prevHistory = null; // 前の目標を何回立てたか・前回の結果（GoalStats.history。なければ null）
   let extras = [];      // 自分で足したメニュー
   let pastGoals = [];   // 前に立てた目標（新しい順。GoalStats.recentGoals）
   let opened = new Set(); // 今日の3つで、書く欄を開いているもの（key）。書いてあるものはいつも開く
@@ -118,6 +119,9 @@ const DiaryForm = (() => {
     if (!prevGoal) return;
     const c = entry.check || { remembered: null, done: null };
     $('diaryPrevGoal').textContent = prevGoal.goal;
+    const repeated = !!prevHistory && prevHistory.count >= Settings.goalStats.repeatFrom;
+    $('diaryGoalCount').hidden = !repeated;
+    if (repeated) $('diaryGoalCount').textContent = DiaryMenus.goalCount(prevHistory.count, prevHistory.last);
     $('diaryRemembered').replaceChildren(...DiaryMenus.remembered.map((o) =>
       button(o.label, c.remembered === o.value, () => setCheck(c.remembered === o.value ? null : o.value, o.value ? c.done : null))));
     $('diaryDoneRow').hidden = c.remembered !== true;
@@ -174,10 +178,11 @@ const DiaryForm = (() => {
     },
 
     // 日記を出す（entry：Diary.get / prevGoal：Diary.previousGoal / extras：Diary.extraMenus / today：今日の日付
-    //            pastGoals：前に立てた目標。GoalStats.recentGoals）
+    //            pastGoals：前に立てた目標。GoalStats.recentGoals / prevHistory：前の目標の回数と前回の結果。GoalStats.history）
     show(data) {
       entry = data.entry;
       prevGoal = data.prevGoal;
+      prevHistory = data.prevHistory || null;
       extras = data.extras;
       pastGoals = data.pastGoals || [];
       $('diaryDate').value = entry.date;
