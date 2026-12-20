@@ -42,8 +42,9 @@ const Settings = {
   //   記録の準備（四隅）・小さな画像の読み取りはまだできない。やめるときは false（記録は残る）
   youtubeLink: true,
   // YouTube の動画が縦長かを、小さな画像（480×360）から見分ける目安（youtubeShape.js）。縦長なら縦の枠で出す
-  //   左右で同じ位置の縦の線が、ほかの所の edgeRatio 倍くっきりしていたら縦長（試したら縦長 34倍〜・横長 6倍以下）
-  youtubeShape: { edgeRatio: 15, searchFrom: 60, searchTo: 200, skipRows: 50 },
+  //   左右で同じ位置の縦の線が、ほかの所の edgeRatio 倍くっきりしていて、上から下までの straight の割合でまっすぐ続いていたら縦長
+  //   試したら：くっきり具合は縦長 13倍〜・横長 2.4倍以下、まっすぐ続く割合は縦長 0.41〜・横長 0.2以下（12/20）
+  youtubeShape: { edgeRatio: 6, straight: 0.3, minDiff: 6, searchFrom: 60, searchTo: 200, skipRows: 50 },
 
   // 練習日記の印（レベル。diaryLevel.js）：PDCA を回した数（周）が from 以上になると、その印になる（12/20）
   //   書いたことを知らせる文に足して、選手同士の励みにする。段階を増やす・変えるときはここだけ直す
