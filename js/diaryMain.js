@@ -51,7 +51,8 @@ function showDiary() {
   const pastGoals = GoalStats.recentGoals(Diary.list().filter((e) => e.date !== diaryDate));
   DiaryFinishView.reset();
   const prevGoal = Diary.previousGoal(diaryDate);
-  DiaryForm.show({ entry: Diary.get(diaryDate), prevGoal, extras: Diary.extraMenus(), today: Diary.today(), pastGoals });
+  const prevHistory = prevGoal ? GoalStats.history(Diary.list(), prevGoal.goal, diaryDate) : null;
+  DiaryForm.show({ entry: Diary.get(diaryDate), prevGoal, prevHistory, extras: Diary.extraMenus(), today: Diary.today(), pastGoals });
   // 前の目標がない日だけ、初めての人への一言（ほかの日の日記が1つもなければ「はじめての日記」）
   DiaryFirstView.render({ hasPrevGoal: !!prevGoal, first: !Diary.list().some((e) => e.date !== diaryDate) });
   showDiaryLists();
