@@ -11,10 +11,12 @@ const StepGuideData = {
       number: 1,
       title: '動画を選ぶ',
       text: '試合の動画を選んでください',
-      tip: '何本かに分けて撮った試合は、まとめて選べます',
+      // 12/20：4つのボタンは同じ白にそろえ、「何本かに分けて撮った試合は、まとめて選べます」の一言は消した（ごちゃごちゃするため。使ってみた感想から）
       buttons: [
-        { label: '動画を選ぶ', action: 'chooseVideo', main: true },
-        // needs：その状態のときだけ出す（hasPast：前に記録した試合がある）
+        { label: '動画を選ぶ', action: 'chooseVideo' },
+        // needs：その状態のときだけ出す（hasPast：前に記録した試合がある / youtube：YouTube のリンクから開ける。試作 12/20）
+        //   最初の画面はこの案内でほかが隠れるので、YouTube に動画を置いている人が気づけるようにここにも出す
+        { label: 'YouTube のリンクから開く', action: 'youtube', needs: 'youtube' },
         { label: '前の試合の続きをする', action: 'pastMatches', needs: 'hasPast' },
         { label: 'サンプルで試す', action: 'sample' },
       ],
@@ -64,10 +66,12 @@ const StepGuideData = {
       title: '記録のしかた',
       text: 'シャトルが落ちた所を、どこでタップして記録しますか？',
       buttons: [
-        { label: '動画の上でタップする（最初にコートの四隅を合わせる）', action: 'prepMethod', main: true },
+        // canPrep：記録の準備ができる動画のときだけ（YouTube の動画は絵を読み取れないので、まだできない。試作 12/20）
+        { label: '動画の上でタップする（最初にコートの四隅を合わせる）', action: 'prepMethod', main: true, needs: 'canPrep' },
         { label: 'コート図でタップする', action: 'courtMethod' },
       ],
       tip: '四隅は、いちばん外側（ダブルス）の線の角です。動画ごとに最初の1回だけ',
+      tipNeeds: 'canPrep', // 四隅の話なので、記録の準備ができる動画のときだけ
     },
     {
       id: 'record',

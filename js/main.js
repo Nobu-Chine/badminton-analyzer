@@ -78,7 +78,8 @@ function syncFinish() {
 // 記録の準備のボタン：動画があるときだけ出す。コートの向きが「横」のときは、まだ使えないことを出して押せなくする
 function syncPrep() {
   const key = Clips.currentKey();
-  document.getElementById('prepRow').hidden = !Player.hasVideo() || !key;
+  // YouTube の動画は絵を読み取れないので、記録の準備（四隅を押す）はまだできない（試作）
+  document.getElementById('prepRow').hidden = !Player.hasVideo() || !key || Player.isYouTube();
   if (!key) return;
   const horizontal = CourtView.get().orientation === 'horizontal';
   const done = !!Matches.calibOf(key);
@@ -101,9 +102,11 @@ function syncGuide() {
     hidden: PrepView.isOpen(),
     sample: isSample ? { hints: SampleData.hints, mission: SampleData.mission } : null,
     hasPast: Matches.history().some((m) => m.count > 0), // 前に記録した試合があるか（ステップ1に「前の試合の続きをする」を出す）
+    youtube: Settings.youtubeLink, // ステップ1に「YouTube のリンクから開く」を出す（試作）
     sideCount: key ? Matches.sideChanges(key).length : 0,
     recordCount: key ? Matches.records().filter((r) => r.videoKey === key).length : 0,
     calibrated: !!(key && Matches.calibOf(key)),
+    canPrep: !Player.isYouTube(), // YouTube の動画は記録の準備（四隅）がまだできない（試作）
     setup: Object.assign({ calibrated: !!(key && Matches.calibOf(key)) },
       CourtView.describe()),
   });
@@ -181,7 +184,11 @@ TestMode.seedIfEmpty(Matches, Rules.upgrade); // テスト用の入口（?test�
 saved(Trash.init()); // 最近削除した項目（期限が過ぎたものはここで消える）
 Theme.init(); // 練習テーマ
 
-Player.init({ isBlocked: () => RecordDialog.isOpen() });
+Player.init({
+  isBlocked: () => RecordDialog.isOpen(),
+  // YouTube の動画が再生を始めなかったとき（iPhone の最初の1回など。試作）
+  onNeedTap: () => alert('動画そのものを1回タップして再生してください（YouTube の動画は、最初の1回だけ必要なことがあります）'),
+});
 PlaybackTools.init(); // 速さ・細かいバー・1コマ送り
 
 Clips.init({
@@ -213,7 +220,7 @@ Clips.init({
     FinishView.hideDone();
     LandingMark.hide();
     VideoTap.stop(); // 別の動画に切り替えたら、落ちた所のタップを待つのはやめる
-    if (file) { Player.load(file); firstPlayDone = false; syncGuide(); syncPrep(); syncPast(); syncRecordArea(); return; }
+    if (file) { Player.load(file); rememberYouTubeLook(file); firstPlayDone = false; syncGuide(); syncPrep(); syncPast(); syncRecordArea(); return; }
     // この試合の動画がまだ選ばれていないときは、どの動画を選べばいいかを前の試合の所に出す（pastMatches.js）
     Player.clear();
     syncPast();
@@ -495,13 +502,12 @@ EndNotice.init({
   onNext: () => document.getElementById('nextClipBtn').click(),
   onFinish: () => document.getElementById('finishBtn').click(),
 });
-const videoEl = document.getElementById('video');
-videoEl.addEventListener('ended', () => {
+Player.on('ended', () => {
   if (Playlist.isPlaying()) return;
   const next = document.getElementById('nextClipBtn');
   EndNotice.show({ hasNext: !document.getElementById('clipNav').hidden && !next.disabled, count: Matches.records().length });
 });
-['play', 'seeking', 'emptied'].forEach((t) => videoEl.addEventListener(t, EndNotice.hide));
+Player.on(['play', 'seeking', 'emptied'], EndNotice.hide);
 
 Court.init((x, y) => {
   if (!Player.hasVideo()) { alert('先に動画を選んでください'); return; }
@@ -601,6 +607,7 @@ RecordList.init({
 StepGuide.init((button) => {
   if (button.action === 'chooseVideo') document.getElementById('fileInput').click();
   if (button.action === 'pastMatches') PastMatches.reveal(); // 前の試合の一覧まで動かす
+  if (button.action === 'youtube') YouTubeOpen.focus(); // YouTube のリンクの欄まで動かして、貼れるようにする（試作）
   if (button.action === 'sample') Sample.load();
   if (button.action === 'orientation') CourtView.setOrientation(button.orientation);
   if (button.action === 'side') {
@@ -671,6 +678,15 @@ function rememberLook() {
   if (thumb) saved(Matches.setVideoLook(key, { thumb, duration: mainVideo.duration || null }));
 }
 ['timeupdate', 'seeked'].forEach((t) => mainVideo.addEventListener(t, rememberLook));
+// YouTube の動画は絵を読み取れないので、YouTube が用意している小さな画像を覚える（試作）
+function rememberYouTubeLook(file) {
+  const key = Clips.currentKey();
+  if (!file.youtube || !key || Matches.hasVideoLook(key)) return;
+  saved(Matches.setVideoLook(key, { thumb: YouTubeLink.thumbOf(file.youtube), duration: null }));
+}
+
+// YouTube のリンクから開く（youtubeOpen.js。試作）：ファイルを選んだときと同じく、その動画の試合を開く
+YouTubeOpen.init((id) => Clips.openYouTube(id));
 
 // 記録をおわる：試合名を付けて保存し、集計を見せる（記録そのものは1点ごとに保存ずみ）
 document.getElementById('finishBtn').onclick = () => {
