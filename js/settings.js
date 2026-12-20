@@ -38,6 +38,10 @@ const Settings = {
   //   12/15 隠した：メニューは毎日ほぼ同じで、記録しても気づきが生まれにくいため。戻すときは true（書いた記録は残っている）
   diaryMenus: false,
 
+  // YouTube のリンクを貼って動画を開く（試作 12/20。youtubeLink.js・ytMedia.js・youtubeOpen.js）。限定公開の動画で分析したいという声から
+  //   記録の準備（四隅）・小さな画像の読み取りはまだできない。やめるときは false（記録は残る）
+  youtubeLink: true,
+
   // 練習日記の目標のふり返り（goalStats.js）
   goalStats: {
     recentCount: 6,      // 目標の欄の下に出す「前に立てた目標」のボタンの数

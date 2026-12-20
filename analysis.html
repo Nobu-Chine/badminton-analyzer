@@ -30,6 +30,15 @@
     </label>
     <!-- 動画がなくても操作を試せるように（sample.js / sampleData.js） -->
     <button class="sample-btn" id="sampleBtn">サンプルで試す</button>
+    <!-- YouTube のリンクを貼って開く（youtubeOpen.js。試作）。限定公開の動画もリンクがあれば流せる -->
+    <div class="yt-open" id="ytOpen" hidden>
+      <label class="yt-open-label" for="ytInput">または、YouTube の動画のリンクを貼る（限定公開でもいい）</label>
+      <div class="yt-open-row">
+        <input type="url" id="ytInput" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…">
+        <button type="button" id="ytOpenBtn">YouTube の動画を開く</button>
+      </div>
+      <p class="yt-error" id="ytError" role="alert" hidden></p>
+    </div>
     <!-- 「次から案内を出さない」を選んだときだけ出す（stepGuide.js）。押すとまた手順の案内が出る -->
     <button class="link-btn show-guide" id="showGuideBtn" hidden>使い方の案内を出す</button>
     <!-- サンプルの使い方。サンプルを読み込んだときだけ出す。文は sampleData.js（動画と一緒に差し替える） -->
@@ -69,6 +78,8 @@
     <!-- iPhone などの標準の操作（10秒送りのアイコンが重なって出る）は使わず、アプリの操作だけにする。
          動画をタップすると再生・停止。全画面もアプリの操作ボタンのまま（focusMode.js） -->
     <video id="video" playsinline></video>
+    <!-- YouTube の動画はここに埋め込んで流す（ytMedia.js。試作） -->
+    <div class="yt-box" id="ytBox" hidden></div>
     <!-- 動画の最後まで来たときの知らせ（endNotice.js）。全画面でも見えるよう画面の上に固定して出す -->
     <div class="end-notice" id="endNotice" role="status" hidden>
       <p class="end-notice-text" id="endNoticeText"></p>
@@ -382,9 +393,11 @@
 <script src="js/matches.js"></script>
 <script src="js/diaryMenus.js"></script>
 <script src="js/diary.js"></script>
+<script src="js/youtubeLink.js"></script>
 <script src="js/clips.js"></script>
 <script src="js/videoTap.js"></script>
 <script src="js/landingMark.js"></script>
+<script src="js/ytMedia.js"></script>
 <script src="js/player.js"></script>
 <script src="js/holdRepeat.js"></script>
 <script src="js/focusMode.js"></script>
@@ -430,6 +443,7 @@
 <script src="js/prepHelpData.js"></script>
 <script src="js/prepHelp.js"></script>
 <script src="js/prepView.js"></script>
+<script src="js/youtubeOpen.js"></script>
 <script src="js/main.js"></script>
 <script src="js/pageLinks.js"></script>
 </body>

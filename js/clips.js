@@ -1,10 +1,12 @@
 // 選んだ動画ファイルの管理：どのファイルを読み込んだか、今の試合での並び、今どれを再生しているか。
 // 動画の中身はブラウザの中で一時的に読むだけ（どこにも保存しない）。ページを閉じると選び直しになる。
+// YouTube の動画（試作 12/20）は、ファイルの代わりに YouTubeLink.source を持つ。key に動画の ID が入っているので、選び直さなくても開ける。
 const Clips = (() => {
   const files = new Map(); // key → File（このページを開いている間だけ）
   let order = [];          // 今の試合の動画 key（撮影順）
   let index = -1;          // order の中で、今再生している位置
   let onClipChange = null;
+  let onChosen = null;     // onFilesChosen（YouTube のリンクから開いたときも同じように知らせる）
 
   // 動画ファイルの見分け方：同じ名前の別動画と混ざらないよう、名前と大きさで見分ける
   function keyOf(file) {
@@ -45,6 +47,7 @@ const Clips = (() => {
   // onChange(file)：再生する動画が変わったとき（なくなったら null）
   function init({ onFilesChosen, onChange }) {
     onClipChange = onChange;
+    onChosen = onFilesChosen;
     [['fileInput', 'open'], ['addVideoInput', 'add']].forEach(([id, mode]) => {
       const input = document.getElementById(id);
       input.addEventListener('change', () => {
@@ -71,6 +74,11 @@ const Clips = (() => {
   function setOrder(keys, preferKey) {
     const before = index < 0 ? null : order[index];
     order = keys;
+    // YouTube の動画は、選び直さなくても開けるようにする
+    order.forEach((k) => {
+      const id = YouTubeLink.idOfKey(k);
+      if (id && !files.has(k)) files.set(k, YouTubeLink.source(id));
+    });
     let i = preferKey && files.has(preferKey) ? order.indexOf(preferKey) : -1;
     if (i < 0) i = findLoaded(-1, 1);
     // 同じ動画のままなら読み込み直さない（再生位置がリセットされないように）
@@ -96,8 +104,17 @@ const Clips = (() => {
     return true;
   }
 
+  // YouTube のリンクから開く（mode：'open' か 'add'。ファイルを選んだときと同じ）
+  function openYouTube(id, mode = 'open') {
+    const key = YouTubeLink.keyOf(id);
+    const source = YouTubeLink.source(id);
+    files.set(key, source);
+    onChosen([{ key, name: source.name, lastModified: 0 }], mode);
+  }
+
   return {
     init,
+    openYouTube,
     setOrder,
     show,
     close,

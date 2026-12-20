@@ -101,7 +101,7 @@ const StepGuide = (() => {
       btn.onclick = () => press(Object.assign({ orientation: p.orientation }, b), s.videoKey);
     });
 
-    if (data.tip) add(box, 'p', 'step-tip', data.tip);
+    if (data.tip && (!data.tipNeeds || s[data.tipNeeds])) add(box, 'p', 'step-tip', data.tip); // tipNeeds：その状態のときだけ出す
     if (step === 'record' && p.orientation === 'horizontal') add(box, 'p', 'step-tip', StepGuideData.horizontalTip);
 
     // 下の段：「← 前に戻る」（戻れるときだけ）と「案内を閉じる」

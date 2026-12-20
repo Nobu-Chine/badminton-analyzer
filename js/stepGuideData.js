@@ -64,10 +64,12 @@ const StepGuideData = {
       title: '記録のしかた',
       text: 'シャトルが落ちた所を、どこでタップして記録しますか？',
       buttons: [
-        { label: '動画の上でタップする（最初にコートの四隅を合わせる）', action: 'prepMethod', main: true },
+        // canPrep：記録の準備ができる動画のときだけ（YouTube の動画は絵を読み取れないので、まだできない。試作 12/20）
+        { label: '動画の上でタップする（最初にコートの四隅を合わせる）', action: 'prepMethod', main: true, needs: 'canPrep' },
         { label: 'コート図でタップする', action: 'courtMethod' },
       ],
       tip: '四隅は、いちばん外側（ダブルス）の線の角です。動画ごとに最初の1回だけ',
+      tipNeeds: 'canPrep', // 四隅の話なので、記録の準備ができる動画のときだけ
     },
     {
       id: 'record',
