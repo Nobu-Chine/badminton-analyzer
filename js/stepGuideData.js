@@ -14,7 +14,9 @@ const StepGuideData = {
       tip: '何本かに分けて撮った試合は、まとめて選べます',
       buttons: [
         { label: '動画を選ぶ', action: 'chooseVideo', main: true },
-        // needs：その状態のときだけ出す（hasPast：前に記録した試合がある）
+        // needs：その状態のときだけ出す（hasPast：前に記録した試合がある / youtube：YouTube のリンクから開ける。試作 12/20）
+        //   最初の画面はこの案内でほかが隠れるので、YouTube に動画を置いている人が気づけるようにここにも出す
+        { label: 'YouTube のリンクから開く', action: 'youtube', needs: 'youtube' },
         { label: '前の試合の続きをする', action: 'pastMatches', needs: 'hasPast' },
         { label: 'サンプルで試す', action: 'sample' },
       ],

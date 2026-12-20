@@ -165,11 +165,13 @@ const StepGuide = (() => {
     if (a === 'finish' || a === 'keep') finish(videoKey);
     if (a === 'redo') mark(videoKey, { active: true }, true); // ステップ2から聞き直す
     if (a === 'pastMatches') closedWithoutVideo = true; // 前の試合の一覧を見せるので、いったんしまう
-    if (a === 'chooseVideo') {
-      closedWithoutVideo = true; // 選ぶ画面を開くので、いったんしまう
+    if (a === 'chooseVideo' || a === 'youtube') {
+      closedWithoutVideo = true; // 選ぶ画面（YouTube はリンクの欄）を開くので、いったんしまう
       pickAgain.delete(videoKey); // 選び直さなかったときは、今の動画の続きのステップに戻る
     }
     if (a === 'sample') pickAgain.delete(videoKey); // サンプルは、読み込み中の様子を案内の中に出す（閉じない）
+    // YouTube は、先に案内を閉じてから欄に移る（閉じると、前に押していた所に戻ってしまうため。押したその場で移るとキーボードも開く）
+    if (a === 'youtube') { onAction({ action: 'refresh' }); onAction(button); return; }
     onAction(button);
     if (a !== 'sample') onAction({ action: 'refresh' }); // サンプルは読み込み中の知らせを出したままにする（描き直すと消えるため）
   }

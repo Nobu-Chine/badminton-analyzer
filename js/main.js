@@ -102,6 +102,7 @@ function syncGuide() {
     hidden: PrepView.isOpen(),
     sample: isSample ? { hints: SampleData.hints, mission: SampleData.mission } : null,
     hasPast: Matches.history().some((m) => m.count > 0), // 前に記録した試合があるか（ステップ1に「前の試合の続きをする」を出す）
+    youtube: Settings.youtubeLink, // ステップ1に「YouTube のリンクから開く」を出す（試作）
     sideCount: key ? Matches.sideChanges(key).length : 0,
     recordCount: key ? Matches.records().filter((r) => r.videoKey === key).length : 0,
     calibrated: !!(key && Matches.calibOf(key)),
@@ -606,6 +607,7 @@ RecordList.init({
 StepGuide.init((button) => {
   if (button.action === 'chooseVideo') document.getElementById('fileInput').click();
   if (button.action === 'pastMatches') PastMatches.reveal(); // 前の試合の一覧まで動かす
+  if (button.action === 'youtube') YouTubeOpen.focus(); // YouTube のリンクの欄まで動かして、貼れるようにする（試作）
   if (button.action === 'sample') Sample.load();
   if (button.action === 'orientation') CourtView.setOrientation(button.orientation);
   if (button.action === 'side') {

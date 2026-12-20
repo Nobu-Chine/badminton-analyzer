@@ -28,5 +28,11 @@ const YouTubeOpen = (() => {
     $('ytInput').addEventListener('input', () => showError(''));
   }
 
-  return { init, showError };
+  // 欄まで動かして、貼れるようにする（手順の案内の［YouTube のリンクから開く］）
+  function focus() {
+    $('ytOpen').scrollIntoView({ block: 'center' });
+    $('ytInput').focus();
+  }
+
+  return { init, showError, focus };
 })();
