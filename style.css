@@ -40,9 +40,10 @@ main {
 .card { min-width: 0; }
 .card { background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .card h2 { margin: 0 0 8px; font-size: 15px; }
+/* 隣の［サンプルで試す］・［YouTube の動画を開く］と同じ白い枠のボタンにそろえる（12/20。使ってみた感想から） */
 .file-btn {
-  display: inline-block; padding: 10px 16px; border-radius: 8px;
-  background: #1f6f4a; color: #fff; cursor: pointer; font-size: 15px;
+  display: inline-block; padding: 9px 14px; border: 1px solid #1f6f4a; border-radius: 8px;
+  background: #fff; color: #1f6f4a; cursor: pointer; font-size: 14px;
 }
 .file-btn input { display: none; }
 .sample-btn { margin-left: 6px; padding: 9px 14px; border: 1px solid #1f6f4a; border-radius: 8px; background: #fff;
