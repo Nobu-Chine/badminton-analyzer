@@ -45,6 +45,16 @@ const Settings = {
   //   左右で同じ位置の縦の線が、ほかの所の edgeRatio 倍くっきりしていたら縦長（試したら縦長 34倍〜・横長 6倍以下）
   youtubeShape: { edgeRatio: 15, searchFrom: 60, searchTo: 200, skipRows: 50 },
 
+  // 練習日記の印（レベル。diaryLevel.js）：PDCA を回した数（周）が from 以上になると、その印になる（12/20）
+  //   書いたことを知らせる文に足して、選手同士の励みにする。段階を増やす・変えるときはここだけ直す
+  diaryLevels: [
+    { from: 0, mark: '🌱' },
+    { from: 5, mark: '🥉' },
+    { from: 15, mark: '🥈' },
+    { from: 30, mark: '🥇' },
+    { from: 50, mark: '🏆' },
+  ],
+
   // 練習日記の目標のふり返り（goalStats.js）
   goalStats: {
     recentCount: 6,      // 目標の欄の下に出す「前に立てた目標」のボタンの数
