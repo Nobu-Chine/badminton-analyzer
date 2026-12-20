@@ -22,7 +22,7 @@
 - **つなぐだけ**：`main.js`。部品どうしをつなぐだけにする。すでに大きいので、処理を足すときは新しい部品のファイルを作って、main.js にはつなぐ行だけ足す
 - **表示だけ**：`player.js` `list.js` `statsView.js` `pastMatches.js` `finishView.js` `endNotice.js` `undoBar.js` `trashView.js` `voiceInput.js` `themeView.js` `stepGuide.js` `focusMode.js` など
 - **計算だけ（画面に触らない）**：`stats.js` `weakness.js` `homography.js` `courtPoints.js` `voiceParse.js` `progress.js`（練習テーマを前の試合と比べる）
-- **YouTube のリンクから開く（試作 12/20）**：`youtubeLink.js`（リンクを読む・計算だけ）、`ytMedia.js`（YouTube を `<video>` と同じ形で扱う。`player.js` はファイルなら `<video>`、YouTube ならこれを使う）、`youtubeOpen.js`（リンクを貼る欄）。動画の絵は読み取れないので、記録の準備（四隅）はまだできない
+- **YouTube のリンクから開く（試作 12/20）**：`youtubeLink.js`（リンクを読む・計算だけ）、`ytMedia.js`（YouTube を `<video>` と同じ形で扱う。`player.js` はファイルなら `<video>`、YouTube ならこれを使う）、`youtubeOpen.js`（リンクを貼る欄）、`youtubeShape.js`（小さな画像から縦長かを見分ける・計算だけ）。動画の絵は読み取れないので、記録の準備（四隅）はまだできない
 - **データ**：`matches.js`（試合と記録）、`clips.js`（開いている動画）、`trash.js`（最近削除した項目）、`theme.js`（練習テーマ）、`backupData.js`（バックアップのファイルの中身。日記は日記のページから書き出すときだけ入れる）、`storage.js`（保存の仕組みだけ）
 - **設定（増やす・変えるときはここだけ直す）**
   - 選択肢：`options.js`（声で選ぶときの別の言い方は `voiceWords.js`）

@@ -12,7 +12,8 @@ const YtMedia = (() => {
 
   let api = null;          // IFrame Player API を読み込む約束（1回だけ読む）
   let player = null;       // YT.Player
-  let ready = false;       // 再生の準備ができて、長さが分かったか
+  let ready = false;       // YouTube の再生の部品が使えるようになったか（動画を切り替えても使える）
+  let meta = false;        // 今の動画の長さが分かったか（Shorts などは、再生するまで分からないことがある）
   let state = -1;          // YouTube の再生の状態
   let wantPlay = false;    // 再生を頼んだか（読み込み中も「再生中」と扱うため）
   let holdPause = false;   // 止めたまま移動したとき、YouTube が勝手に再生を始めたら止め直す
@@ -21,6 +22,7 @@ const YtMedia = (() => {
   let ticker = null;       // 再生中に 'timeupdate' を出すタイマー
   let rate = 1;
   let onNeedTap = null;    // 再生を頼んでも始まらないとき（iPhone で最初の再生）
+  let current = null;      // 今開いている動画の ID
 
   function loadApi() {
     if (api) return api;
@@ -35,21 +37,25 @@ const YtMedia = (() => {
   }
 
   // 長さが分かったら、読み込めた合図を出す（動画を切り替えたあとも）
-  function checkReady() {
-    if (ready || !player || !player.getDuration || !(player.getDuration() > 0)) return;
-    ready = true;
+  function checkMeta() {
+    if (meta || !player || !player.getDuration || !(player.getDuration() > 0)) return;
+    meta = true;
     player.setPlaybackRate(rate);
     fire('loadedmetadata');
     fire('timeupdate');
   }
+  function onReady() {
+    ready = true;
+    checkMeta();
+  }
 
   function onState(e) {
     state = e.data;
-    checkReady();
+    checkMeta();
     if (state === S.PLAYING && holdPause) { holdPause = false; player.pauseVideo(); return; }
     if (state === S.PLAYING) {
       wantPlay = true;
-      if (!ticker) ticker = setInterval(() => fire('timeupdate'), 250);
+      if (!ticker) ticker = setInterval(() => { checkMeta(); fire('timeupdate'); }, 250);
       fire('play');
     } else if (state !== S.BUFFERING) {
       clearInterval(ticker);
@@ -62,15 +68,19 @@ const YtMedia = (() => {
 
   async function load(id, handlers = {}) {
     onNeedTap = handlers.onNeedTap || null;
-    ready = false;
+    meta = false;
     wantPlay = false;
     holdPause = false;
     seekTo = null;
     state = -1;
     box.hidden = false;
+    // 縦長の動画は、縦の枠で出す（ファイルの動画と同じくらいの大きさにする。見分けられなければ横長の枠のまま。12/20）
+    box.classList.remove('vertical');
+    current = id;
+    YouTubeShape.detect(id).then((shape) => { if (current === id) box.classList.toggle('vertical', shape === 'vertical'); });
     await loadApi();
     if (box.hidden) return; // 読み込んでいる間に閉じた
-    if (player) { player.cueVideoById(id); return; } // 長さが分かったら onState → checkReady
+    if (player) { player.cueVideoById(id); return; } // 長さが分かったら onState → checkMeta
     const el = document.createElement('div');
     box.replaceChildren(el);
     player = new window.YT.Player(el, {
@@ -79,17 +89,18 @@ const YtMedia = (() => {
       height: '100%',
       // playsinline：iPhone で YouTube の全画面にならず、ページの中で流す / controls・fs・disablekb：アプリの操作ボタンだけにする
       playerVars: { playsinline: 1, controls: 0, fs: 0, disablekb: 1, rel: 0, modestbranding: 1, origin: location.origin },
-      events: { onReady: checkReady, onStateChange: onState },
+      events: { onReady, onStateChange: onState },
     });
   }
 
   function clear() {
     if (box.hidden) return;
     box.hidden = true;
+    current = null;
     if (player && player.stopVideo) player.stopVideo();
     clearInterval(ticker);
     ticker = null;
-    ready = false;
+    meta = false;
     wantPlay = false;
     fire('emptied');
   }
@@ -117,7 +128,7 @@ const YtMedia = (() => {
     get duration() { return player && player.getDuration ? player.getDuration() || 0 : 0; },
     get paused() { return !(wantPlay || state === S.PLAYING); },
     get ended() { return state === S.ENDED; },
-    get readyState() { return ready ? 1 : 0; },
+    get readyState() { return meta ? 1 : 0; },
     get playbackRate() { return rate; },
     set playbackRate(r) { rate = r; if (player && player.setPlaybackRate) player.setPlaybackRate(r); },
     get defaultPlaybackRate() { return rate; },
