@@ -42,6 +42,16 @@ const Settings = {
   //   記録の準備（四隅）・小さな画像の読み取りはまだできない。やめるときは false（記録は残る）
   youtubeLink: true,
 
+  // 練習日記の印（レベル。diaryLevel.js）：PDCA を回した数（周）が from 以上になると、その印になる（12/20）
+  //   書いたことを知らせる文に足して、選手同士の励みにする。段階を増やす・変えるときはここだけ直す
+  diaryLevels: [
+    { from: 0, mark: '🌱' },
+    { from: 5, mark: '🥉' },
+    { from: 15, mark: '🥈' },
+    { from: 30, mark: '🥇' },
+    { from: 50, mark: '🏆' },
+  ],
+
   // 練習日記の目標のふり返り（goalStats.js）
   goalStats: {
     recentCount: 6,      // 目標の欄の下に出す「前に立てた目標」のボタンの数

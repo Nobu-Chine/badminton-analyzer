@@ -119,6 +119,7 @@ Backup.init({
 DiaryFinishView.init({
   getGoal: () => Diary.get(diaryDate).goal,
   getLaps: () => Pdca.laps(Diary.list()),
+  getWeek: () => DiaryLevel.weekCount(Diary.list(), Diary.today()), // 今週書いた回数（知らせる文に足す）
   // しばらくファイルに残していなければ、ポップアップのいちばん下で声をかける
   onOpen: () => DiaryBackupView.prepareNudge(Backup.daysSinceExport(), (Diary.list().slice(-1)[0] || {}).date),
 });

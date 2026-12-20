@@ -129,6 +129,8 @@
     <p class="diary-finish-goal" id="diaryFinishGoal"></p>
     <p class="diary-finish-note" id="diaryFinishNote"></p>
     <p class="diary-finish-laps" id="diaryFinishLaps"></p>
+    <!-- 次の印まであと何周か（diaryLevel.js。いちばん上の印なら出さない） -->
+    <p class="diary-finish-next" id="diaryFinishNext" hidden></p>
     <div class="finished-buttons">
       <button type="button" class="main" id="diaryFinishHomeBtn">入口にもどる</button>
       <!-- 書いたことを知らせる（diaryShare.js）：スマホの共有の画面から、選手が相手を選んで送る。日記の中身は送らない
@@ -196,6 +198,7 @@
 <script src="js/backup.js"></script>
 <script src="js/goalStats.js"></script>
 <script src="js/pdca.js"></script>
+<script src="js/diaryLevel.js"></script>
 <script src="js/diaryStep.js"></script>
 <script src="js/diaryForm.js"></script>
 <script src="js/diaryList.js"></script>

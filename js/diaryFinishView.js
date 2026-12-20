@@ -6,8 +6,9 @@ const DiaryFinishView = (() => {
   const $ = (id) => document.getElementById(id);
 
   return {
-    // getGoal()：今書いている日の次の練習の目標 / getLaps()：PDCA を回した数 / onOpen()：ポップアップを出す前に呼ぶ（なくてもいい）
-    init({ getGoal, getLaps, onOpen }) {
+    // getGoal()：今書いている日の次の練習の目標 / getLaps()：PDCA を回した数 / getWeek()：今週書いた回数
+    // onOpen()：ポップアップを出す前に呼ぶ（なくてもいい）
+    init({ getGoal, getLaps, getWeek, onOpen }) {
       $('diaryFinishBtn').textContent = DiaryMenus.finishLabel;
       $('diaryFinishTitle').textContent = DiaryMenus.finishTitle;
       $('diaryFinishGoalLabel').textContent = DiaryMenus.finishGoalLabel;
@@ -25,10 +26,14 @@ const DiaryFinishView = (() => {
         }
         $('diaryFinishGoal').textContent = goal;
         const laps = getLaps();
+        const level = DiaryLevel.of(laps);
         // まだ0周（初めての日など）なら、何をすると1周になるかを出す
         if (laps === 0) $('diaryFinishLaps').textContent = DiaryMenus.finishFirstLap;
-        else $('diaryFinishLaps').replaceChildren(document.createTextNode('PDCA '), Object.assign(document.createElement('b'), { textContent: String(laps) }), '周');
-        DiaryShare.prepare(laps);
+        else $('diaryFinishLaps').replaceChildren(document.createTextNode('PDCA '), Object.assign(document.createElement('b'), { textContent: String(laps) }), '周 ' + level.mark);
+        // 次の印まであと何周か（いちばん上の印なら出さない）
+        $('diaryFinishNext').hidden = !level.next;
+        if (level.next) $('diaryFinishNext').textContent = DiaryMenus.levelNext(level.left, level.next);
+        DiaryShare.prepare({ laps, mark: level.mark, week: getWeek() });
         if (onOpen) onOpen();
         $('diaryFinish').showModal();
       };
