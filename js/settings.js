@@ -41,6 +41,9 @@ const Settings = {
   // YouTube のリンクを貼って動画を開く（試作 12/20。youtubeLink.js・ytMedia.js・youtubeOpen.js）。限定公開の動画で分析したいという声から
   //   記録の準備（四隅）・小さな画像の読み取りはまだできない。やめるときは false（記録は残る）
   youtubeLink: true,
+  // YouTube の動画が縦長かを、小さな画像（480×360）から見分ける目安（youtubeShape.js）。縦長なら縦の枠で出す
+  //   左右で同じ位置の縦の線が、ほかの所の edgeRatio 倍くっきりしていたら縦長（試したら縦長 34倍〜・横長 6倍以下）
+  youtubeShape: { edgeRatio: 15, searchFrom: 60, searchTo: 200, skipRows: 50 },
 
   // 練習日記の目標のふり返り（goalStats.js）
   goalStats: {

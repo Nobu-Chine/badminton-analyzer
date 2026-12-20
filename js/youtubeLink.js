@@ -29,6 +29,8 @@ const YouTubeLink = (() => {
     idOfKey: (key) => (typeof key === 'string' && key.startsWith(PREFIX) ? key.slice(PREFIX.length) : null),
     // 前の試合の一覧に出す小さな画像（YouTube が用意している画像。動画の絵は読み取れないため）
     thumbOf: (id) => 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg',
+    // 縦長かを見分けるための画像（480×360。youtubeShape.js）
+    imageOf: (id) => 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg',
     // Clips がファイルの代わりに持つもの（player.js は youtube があれば YouTube で再生する）
     source: (id) => ({ youtube: id, name: 'YouTube の動画' }),
   };
