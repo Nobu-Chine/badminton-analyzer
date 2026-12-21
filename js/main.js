@@ -149,22 +149,19 @@ function playRecord(record) {
 function refreshStats() {
   const records = StatsView.scope() === 'all' ? Matches.allRecords() : Matches.records();
   const summary = Stats.summarize(records, { scoreOf: Rules.score, zoneOf: Rules.zone });
-  StatsView.render(summary, Weakness.find(summary), emptyText(), (choice) => Theme.keyOf(choice) === Theme.currentKey());
+  StatsView.render(summary, Weakness.find(summary), emptyText());
 }
 
-// 練習テーマ：試合ごとにテーマに当てはまる失点の割合を出し、前の試合と比べて見せる（計算は progress.js）
+// 前の試合の課題（前の試合でいちばん多かった失点の原因）が、今の試合で減ったか（計算は progress.js、表示は themeView.js）
+//   ホームでは、いちばん新しい試合の結果を出す
 function syncTheme() {
-  const theme = Theme.current();
-  const rows = theme ? Progress.perMatch(Matches.byMatch(), theme.choice, { scoreOf: Rules.score, zoneOf: Rules.zone }) : [];
+  const matches = Matches.byMatch();
+  const fns = { scoreOf: Rules.score, zoneOf: Rules.zone };
   const id = Matches.currentId();
-  const home = theme ? Progress.latest(rows) : null;
   ThemeView.render({
-    theme,
     isHome: !id,
-    home,
-    match: theme && id ? Progress.compare(rows, id) : null,
-    homeBars: home ? Progress.history(rows, home.now.id) : [],
-    matchBars: theme && id ? Progress.history(rows, id) : [],
+    home: id ? null : Progress.latestFocus(matches, fns),
+    match: id ? Progress.focus(matches, id, fns) : null,
   });
 }
 
@@ -189,7 +186,6 @@ saved(Matches.init(Rules.upgrade));
 Diary.init(); // バックアップのファイルに日記が入っていたら、読み込むときに戻すため（日記はこのページには出さない）
 TestMode.seedIfEmpty(Matches, Rules.upgrade); // テスト用の入口（?test）のときだけ、テスト用の試合を入れる
 saved(Trash.init()); // 最近削除した項目（期限が過ぎたものはここで消える）
-Theme.init(); // 練習テーマ
 
 Player.init({
   isBlocked: () => RecordDialog.isOpen(),
@@ -326,13 +322,6 @@ Backup.init({
 });
 StatsView.init({
   onScopeChange: refresh,
-  // いちばん多い失点（weakness.js）の［これを練習する］：テーマを決めて、集計の上のテーマの欄を見せる
-  onPickTheme(line) {
-    saved(Theme.set(line.choice, line.theme));
-    ThemeView.markJustSet();
-    refresh();
-    ThemeView.reveal();
-  },
   // 集計の棒を押したら、その場面だけに絞り込んで、すぐに順に再生する（動画まで移動）
   //   動画がまだ選ばれていないときは、絞り込んだ記録一覧を見せる
   onSelect(choice) {
