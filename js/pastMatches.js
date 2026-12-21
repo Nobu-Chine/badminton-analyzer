@@ -1,7 +1,6 @@
-// 前の試合を開く：動画をまだ選んでいないときに、
-//   ①今の試合の続きを記録するには、どの動画を選べばいいか（小さな画像と長さで見せる。ファイル名は使う人に分からないので出さない）
-//   ②前に記録した試合の一覧（押すとその試合に切り替わり、動画がなくても集計と記録一覧が見られる）
-// を出す。表示だけを持つ。試合の切り替えや、動画を選ぶ画面を開くのは呼び出し側（main.js）。
+// 前に記録した試合の一覧（ホームだけに出す）。押すとその試合に切り替わり、動画がなくても集計と記録一覧が見られる。
+// 表示だけを持つ。試合の切り替えは呼び出し側（main.js）。
+// 続きの記録（どの動画を選べばいいか）は、試合を開いたときに集計の下に出す（resumeView.js。12/21 にここから移した）
 const PastMatches = (() => {
   const box = document.getElementById('pastMatches');
   let handlers = null;
@@ -40,72 +39,26 @@ const PastMatches = (() => {
     return wrap;
   }
 
-  // onOpen(id)：一覧の試合を押したとき / onChoose()：［動画を選ぶ］を押したとき / onStats()：［集計を見る］を押したとき
+  // onOpen(id)：一覧の試合を押したとき
   // onRename(id, name)：［名前を変える］を押したとき / onDelete(id, name)：［削除］を押したとき
-  // onResume()：［続きを記録する］を押したとき（記録をおわって閉じた動画をまた開く）
   function init(h) {
     handlers = h;
   }
 
   // history：Matches.history() / currentId：今の試合 / hasVideo：動画を再生できる状態か
-  // canResume：今の試合の動画を選び直さずに開けるか（記録をおわって閉じただけのとき）
-  function render({ history, currentId, hasVideo, canResume }) {
+  function render({ history, currentId, hasVideo }) {
     box.innerHTML = '';
     const shown = history.filter((m) => m.count > 0 || m.videos.length > 0);
-    box.hidden = hasVideo || shown.length === 0;
+    box.hidden = hasVideo || !!currentId || shown.length === 0; // 試合を開いているときは出さない（集計を上に出すため）
     if (box.hidden) return;
 
-    // ①今の試合の続き：選ぶ動画を見せる
-    const cur = shown.find((m) => m.id === currentId);
-    // 記録をおわって動画を閉じただけなら、選び直さずに［続きを記録する］で開ける
-    if (cur && canResume) {
-      const need = el('div', 'pm-need');
-      need.appendChild(el('div', 'pm-title', '「' + cur.name + '」の記録をおわりました'));
-      need.appendChild(el('p', 'pm-note', 'そのまま記録を足さないよう、動画を閉じました'));
-      const actions = el('div', 'pm-actions');
-      const resume = el('button', 'pm-main', '続きを記録する（動画を開く）');
-      resume.type = 'button';
-      resume.onclick = () => handlers.onResume();
-      actions.appendChild(resume);
-      need.appendChild(actions);
-      box.appendChild(need);
-    } else if (cur && cur.videos.length > 0) {
-      const need = el('div', 'pm-need');
-      need.appendChild(el('div', 'pm-title', '「' + cur.name + '」の続きを記録する'));
-      need.appendChild(el('p', 'pm-note', cur.videos.length > 1
-        ? 'この' + cur.videos.length + '本の動画を選んでください（まとめて選べます）'
-        : 'この動画を選んでください'));
-      const row = el('div', 'pm-videos');
-      cur.videos.forEach((v) => {
-        const item = el('div', 'pm-video');
-        item.appendChild(thumbOf(v));
-        if (v.duration) item.appendChild(el('span', 'pm-dur', '長さ ' + formatDuration(v.duration)));
-        row.appendChild(item);
-      });
-      need.appendChild(row);
-      need.appendChild(el('p', 'pm-hint', '写真アプリで、同じ見た目・同じ長さの動画を探してください'));
-      const actions = el('div', 'pm-actions');
-      const choose = el('button', 'pm-main', '動画を選ぶ');
-      choose.type = 'button';
-      choose.onclick = () => handlers.onChoose();
-      actions.appendChild(choose);
-      if (cur.count > 0) {
-        const stats = el('button', 'pm-sub', '集計を見る（動画なしで見られます）');
-        stats.type = 'button';
-        stats.onclick = () => handlers.onStats();
-        actions.appendChild(stats);
-      }
-      need.appendChild(actions);
-      box.appendChild(need);
-    }
-
-    // ②前に記録した試合。どの試合も開いていないとき（ホーム）は、ここがホームだと分かるようにする
-    if (!currentId) box.appendChild(el('div', 'pm-home', '🏠 ホーム'));
+    // 前に記録した試合。ここがホームだと分かるようにする
+    box.appendChild(el('div', 'pm-home', '🏠 ホーム'));
     box.appendChild(el('div', 'pm-title', '前に記録した試合'));
     const list = el('ul', 'pm-list');
     shown.forEach((m) => {
       const li = el('li', 'pm-item');
-      const btn = el('button', 'pm-match' + (m.id === currentId ? ' current' : ''));
+      const btn = el('button', 'pm-match');
       btn.type = 'button';
       // 自分で選んだ画像 → 画像がある動画 の順に使う
       btn.appendChild(thumbOf(m.cover ? { thumb: m.cover } : m.videos.find((v) => v.thumb) || m.videos[0]));
@@ -113,7 +66,7 @@ const PastMatches = (() => {
       text.appendChild(el('span', 'pm-name', m.name));
       text.appendChild(el('span', 'pm-meta', [formatDate(m.created), '記録' + m.count + '点'].filter(Boolean).join('・')));
       btn.appendChild(text);
-      btn.appendChild(el('span', 'pm-state', m.id === currentId ? '表示中' : '開く ▶'));
+      btn.appendChild(el('span', 'pm-state', '開く ▶'));
       btn.onclick = () => handlers.onOpen(m.id);
       li.appendChild(btn);
       // 名前は動画を開かなくても変えられる。［削除］は押し間違えないよう、［名前を変える］の下に離して置く
@@ -131,13 +84,11 @@ const PastMatches = (() => {
       list.appendChild(li);
     });
     box.appendChild(list);
-    // 画像のない試合があれば、付け方を一言
-    if (shown.some((m) => !m.cover && !m.videos.some((v) => v.thumb))) {
-      box.appendChild(el('p', 'pm-hint', '「画像なし」の試合は、その試合の動画を開いて少し再生すると画像が付きます'));
-    }
+    // 12/21：「『画像なし』の試合は、動画を開いて少し再生すると画像が付きます」は消した（文を減らす。使ってみた感想から）
   }
 
   function reveal() { box.scrollIntoView({ block: 'start' }); }
 
-  return { init, render, reveal };
+  // thumbOf・formatDuration は、続きの記録の欄（resumeView.js）でも使う
+  return { init, render, reveal, thumbOf, formatDuration };
 })();

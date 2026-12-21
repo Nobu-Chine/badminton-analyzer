@@ -17,7 +17,7 @@ const StepGuideData = {
         // needs：その状態のときだけ出す（hasPast：前に記録した試合がある / youtube：YouTube のリンクから開ける。試作 12/20）
         //   最初の画面はこの案内でほかが隠れるので、YouTube に動画を置いている人が気づけるようにここにも出す
         { label: 'YouTube のリンクから開く', action: 'youtube', needs: 'youtube' },
-        { label: '前の試合の続きをする', action: 'pastMatches', needs: 'hasPast' },
+        { label: '前の試合を開く', action: 'pastMatches', needs: 'hasPast' },
         { label: 'サンプルで試す', action: 'sample' },
       ],
     },
