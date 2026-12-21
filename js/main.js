@@ -9,12 +9,11 @@ function saved(ok) {
   if (!ok) showStorageWarning();
 }
 
-// 記録や試合が変わったら、試合の切り替え・コートの点・一覧・集計を描き直す
+// 記録や試合が変わったら、コートの点・一覧・集計を描き直す
 // 集計の棒で絞り込んでいるときは、コートの点と一覧はその記録だけにする
 function refresh() {
   const shown = RecordFilter.apply(Matches.records());
   const playing = Playlist.current();
-  MatchPicker.render(Matches.list(), Matches.currentId());
   refreshVideoList();
   Court.drawDots(shown, Rules.score);
   RecordList.render(shown, playing ? playing.id : null, emptyText());
@@ -371,13 +370,6 @@ Playlist.init({
     refresh();
     StatsView.revealPicked();
   },
-});
-
-MatchPicker.init((id) => {
-  Playlist.stop();
-  saved(Matches.select(id));
-  syncClips();
-  refresh();
 });
 
 // ホームにもどる：動画を閉じて、どの試合も選んでいない状態（起動したときと同じ。前の試合の一覧）にする
