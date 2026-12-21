@@ -1,6 +1,6 @@
 // 自分で回す PDCA のカードの表示だけを持つ（練習日記のページのいちばん上）。数えるのは Pdca（pdca.js）。
 // P→D→C→A の輪を並べ、書いている日の C・A・P が済んだら ✓ を付ける（D は練習なので付けない）。回した数は大きな数字で。
-// 段階の名前と練習中にすることの一行は diaryMenus.js（pdcaSteps・pdcaPractice）。
+// 段階の名前は diaryMenus.js（pdcaSteps）。
 const PdcaView = (() => {
   const box = document.getElementById('pdcaCard');
 
@@ -29,7 +29,7 @@ const PdcaView = (() => {
         ring.appendChild(li);
       });
 
-      box.replaceChildren(top, ring, el('p', 'pdca-practice', '🏸 ' + DiaryMenus.pdcaPractice));
+      box.replaceChildren(top, ring);
     },
   };
 })();
