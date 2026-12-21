@@ -66,7 +66,7 @@
       <span id="undoText"></span>
       <button type="button" id="undoBtn">元に戻す</button>
     </div>
-    <!-- 練習テーマ（themeView.js）：ホームのいちばん上に、いちばん新しい試合で前より良くなったかを出す -->
+    <!-- 前の試合の課題（themeView.js）：ホームに、いちばん新しい試合で前の試合の課題が減ったかを出す。比べられないときは出さない -->
     <div class="theme-card" id="themeHome" hidden></div>
     <div class="past-matches" id="pastMatches" hidden></div>
     <!-- 最近削除した項目（trash.js / trashView.js）：ホームの一番下。消した試合・動画・記録を30日取っておき、いつでも戻せる -->
@@ -194,7 +194,7 @@
         </select>
       </div>
       <p class="tab-note">棒を押すと、その場面だけ見られます</p>
-      <!-- 練習テーマ（themeView.js）：今の試合で、前の試合より良くなったか -->
+      <!-- 前の試合の課題（themeView.js）：今の試合で、前の試合でいちばん多かった失点の原因が減ったか -->
       <div class="theme-card" id="themeStats" hidden></div>
       <div id="stats"></div>
     </div>
@@ -299,7 +299,7 @@
 <dialog class="step-guide" id="finishedDialog">
   <div class="step-head">記録をおわりました</div>
   <p class="step-text" id="finishedText"></p>
-  <!-- 練習テーマの結果（themeView.js）。テーマがあるときだけ -->
+  <!-- 前の試合の課題の結果（themeView.js）。比べられるときだけ -->
   <p class="finished-theme" id="finishedTheme" hidden></p>
   <div class="finished-buttons">
     <button type="button" class="main" id="finishedStatsBtn">集計を見る</button>
@@ -418,7 +418,6 @@
 <script src="js/videoList.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/weakness.js"></script>
-<script src="js/theme.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/statsView.js"></script>
 <script src="js/themeView.js"></script>

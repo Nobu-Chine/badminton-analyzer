@@ -445,7 +445,7 @@ const Matches = (() => {
       return m ? m.records : [];
     },
 
-    // 試合ごとの記録（練習テーマの比べる用）：[{ id, name, created, records }]（古い試合から）
+    // 試合ごとの記録（前の試合の課題を比べる用）：[{ id, name, created, records }]（古い試合から）
     byMatch() {
       return data.matches
         .map((m) => ({ id: m.id, name: m.name, created: createdOf(m), records: m.records }))
