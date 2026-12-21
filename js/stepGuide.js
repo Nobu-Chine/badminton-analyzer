@@ -86,7 +86,8 @@ const StepGuide = (() => {
     const n = numbering(data, p);
     add(box, 'div', 'step-head', data.number ? 'ステップ ' + n.index + '／' + n.total + '　' + data.title : data.title);
     if (data.lead) add(box, 'p', 'step-lead', data.lead);
-    add(box, 'p', 'step-text', data.textBy ? data.textBy[p.method === 'video' && s.calibrated ? 'video' : 'court'] : data.text);
+    const text = data.textBy ? data.textBy[p.method === 'video' && s.calibrated ? 'video' : 'court'] : data.text;
+    if (text) add(box, 'p', 'step-text', text); // 題だけで分かるステップは文を出さない
     // サンプルのとき：そのステップの答えを目立たせて添え（ボタンより先に読めるよう上に）、「記録する」ではお題を出す
     if (s.sample && s.sample.hints[step]) add(box, 'p', 'step-sample', s.sample.hints[step]);
     if (s.sample && step === 'record') add(box, 'p', 'guide-mission', s.sample.mission);

@@ -76,7 +76,7 @@ const Player = (() => {
     video.style.display = 'none';
     bar.hidden = true;
     placeholder.innerHTML = message || defaultMessage;
-    placeholder.style.display = 'block';
+    placeholder.style.display = placeholder.innerHTML ? 'block' : 'none';
     document.getElementById('fileName').textContent = '';
     showTime();
   }
