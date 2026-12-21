@@ -20,7 +20,7 @@
   <!-- 選手が自分で考えて振り返るための日記。保護者・コーチにも見せないので、どこにも送らないことを伝える -->
   <p class="diary-private">🔒 この日記はこのスマホの中だけに保存され、だれにも送られません</p>
 
-  <!-- 自分で回す PDCA（pdcaView.js）：P→D→C→A の輪と、回した数。練習中にすること（書くつもりで練習する）を一行で -->
+  <!-- 自分で回す PDCA（pdcaView.js）：P→D→C→A の輪と、回した数 -->
   <section class="card pdca-card" id="pdcaCard"></section>
   <!-- 初めての日だけ、PDCA の図の代わりに出す（diaryFirstView.js）：何を書くか・書いたあとどうなるかを、下の欄と同じ3つで -->
   <section class="card diary-first-card" id="diaryFirstCard" hidden></section>
@@ -39,8 +39,8 @@
       <div class="group-label">前の練習の目標</div>
       <p class="diary-prev-goal" id="diaryPrevGoal"></p>
       <p class="diary-goal-count" id="diaryGoalCount" hidden></p>
+      <!-- 12/21：上の「覚えていた？」は消した（ボタンの［覚えていた］［忘れていた］で分かるため。使ってみた感想から） -->
       <div class="group">
-        <div class="group-label">覚えていた？</div>
         <div class="choices" id="diaryRemembered"></div>
       </div>
       <div class="group" id="diaryDoneRow" hidden>

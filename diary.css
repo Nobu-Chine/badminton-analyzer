@@ -85,7 +85,6 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 .pdca-step.done { background: #1f6f4a; border-color: #1f6f4a; color: #fff; }
 .pdca-step .pdca-letter { font-size: 15px; }
 .pdca-label { font-size: 12px; line-height: 1.3; white-space: pre-line; }
-.pdca-practice { margin: 10px 0 0; font-size: 13px; color: #555; }
 /* 入力欄の段階の見出し（C ふり返る・A 次を決める）。カードの段階と同じ記号 */
 .pdca-letter { display: inline-flex; align-items: center; justify-content: center; font-weight: bold; }
 /* .card h2（style.css）より強くして、段階の見出しの上に空きを取る（段階の区切りが分かるように） */
