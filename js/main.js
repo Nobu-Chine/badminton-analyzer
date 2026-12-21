@@ -33,8 +33,10 @@ function refresh() {
 
 // 動画を開いていないとき（ホーム・動画なしで集計を見ているとき）は、再生ボタンの列とコート図を出さない
 //   再生・記録は、試合の動画を開いてからにする（押せそうに見えて押すと「先に動画を選んでください」になるのを避ける）
+//   試合を開いて動画を開いていないとき（前の試合を見ているとき）は、上の動画のカードごと隠して集計を上に出す（body.viewing）
 function syncRecordArea() {
   document.body.classList.toggle('no-video', !Player.hasVideo());
+  document.body.classList.toggle('viewing', !!Matches.currentId() && !Player.hasVideo());
 }
 
 // 記録をおわって閉じた動画：{ matchId, key }。［続きを記録する］で選び直さずに開くため（なければ null）
@@ -52,9 +54,15 @@ function resumeRecording() {
   Player.reveal();
 }
 
-// 前の試合を開く：動画をまだ選んでいないときに、続きに選ぶ動画と、前に記録した試合の一覧を出す
+// ホームでは前に記録した試合の一覧を、前の試合を見ているときは集計の下に「記録を足す」の欄を出す
 function syncPast() {
-  PastMatches.render({ history: Matches.history(), currentId: Matches.currentId(), hasVideo: Player.hasVideo(), canResume: canResume() });
+  const history = Matches.history();
+  PastMatches.render({ history, currentId: Matches.currentId(), hasVideo: Player.hasVideo() });
+  ResumeView.render({ match: history.find((x) => x.id === Matches.currentId()) || null, hasVideo: Player.hasVideo() });
+  const name = currentMatchName();
+  const title = document.getElementById('matchTitle');
+  title.hidden = !name;
+  title.textContent = name || '';
   // 試合を開いているときだけ［🏠 ホーム］を出す
   document.getElementById('backToListBtn').hidden = !Matches.currentId();
   document.getElementById('diaryLink').hidden = !!Matches.currentId(); // 練習日記へは、ホームのときだけ移れる
@@ -205,6 +213,7 @@ Clips.init({
     saved(result.ok);
     syncClips(result.added.length > 0 ? result.added[0].key : Clips.currentKey());
     refresh();
+    if (revealAfterAdd) { revealAfterAdd = false; if (Player.hasVideo()) Player.reveal(); }
     if (result.skipped.length > 0) {
       alert('次の動画は別の試合に入っているので、追加しませんでした。\n\n' +
         result.skipped.map((s) => '・' + s.name + '（試合：' + s.matchName + '）').join('\n') +
@@ -624,17 +633,17 @@ ResumeReset.init({
 
 // 前の試合を開く（pastMatches.js）
 PastMatches.init({
-  // 一覧の試合を押したら、その試合に切り替える（動画がなくても集計と記録一覧は見られる）
+  // 一覧の試合を押したら、その試合に切り替えて、集計を上に出す（動画がなくても集計と記録一覧は見られる）
+  //   前の試合を開くのは、ほとんどが結果を見るため（試合の分析は年に数回。12/21）
   onOpen(id) {
     Playlist.stop();
     saved(Matches.select(id));
     syncClips();
+    Tabs.select('stats');
     refresh();
+    window.scrollTo(0, 0);
   },
-  onChoose: () => document.getElementById('fileInput').click(),
   onRename: (id, name) => RenameView.open(id, name),
-  // 記録をおわって閉じた動画を、また開く
-  onResume: resumeRecording,
   // 試合を消す。確認は出さず、元に戻せるようにする（最近削除した項目へ）
   onDelete(id, name) {
     Playlist.stop();
@@ -646,10 +655,15 @@ PastMatches.init({
     refresh();
     trashAndOffer({ kind: 'match', label: '試合「' + name + '」' + (count > 0 ? '（記録' + count + '件）' : ''), payload: removed });
   },
-  onStats() {
-    Tabs.select('stats');
-    document.querySelector('.list-card').scrollIntoView({ block: 'start' });
-  },
+});
+
+// 前の試合を見ているときの［動画を開いて記録を足す］（resumeView.js）
+//   記録をおわって閉じただけなら選び直さずに開く。そうでなければ動画を選んでもらう（この試合の動画でも、新しい続きの動画でもいい）
+let revealAfterAdd = false; // 動画を選んだら、上の動画まで動かす（ボタンは画面の下にあるため）
+ResumeView.init(() => {
+  if (canResume()) { resumeRecording(); return; }
+  revealAfterAdd = true;
+  document.getElementById('addVideoInput').click();
 });
 
 // 試合の名前を変える（前の試合の一覧から。動画を開かなくてもいい）

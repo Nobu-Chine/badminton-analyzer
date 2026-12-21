@@ -174,6 +174,13 @@ video { width: 100%; margin-top: 12px; background: #000; border-radius: 8px; dis
 }
 /* 動画を開いていないとき（body.no-video、main.js）：再生ボタンの列・コート図などのカードごと出さない（12/21 に一行の案内も消した） */
 body.no-video .court-card { display: none !important; }
+/* 前の試合を見ているとき（body.viewing、main.js）：動画を選ぶ・一覧のカードは隠し、試合の名前と集計を上に出す（12/21） */
+body.viewing .video-card { display: none; }
+.card h2.match-title { margin: 0 0 10px; font-size: 18px; }
+.match-title[hidden] { display: none; }
+/* 集計の下の「この試合に記録を足す」（resumeView.js）。主役は集計なので、白いボタンで控えめに */
+.resume-card { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; }
+.resume-card[hidden] { display: none; }
 /* 見ているだけのときは、記録一覧の［直す］［削除］も出さない（直すときは、試合の動画を開いてから） */
 body.no-video .rec-actions { display: none; }
 /* 画面の下に固定するボタンの列がないので、その分の余白もいらない */
@@ -361,11 +368,8 @@ button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
 .trash-purge { padding: 2px 0; border: none; background: none; color: #c0392b; font-size: 11px; text-decoration: underline; cursor: pointer; }
 .trash-purge.armed { padding: 4px; border: 1px solid #c0392b; border-radius: 6px; background: #c0392b; color: #fff; text-decoration: none; }
 .trash-status { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: #e8f4ee; color: #1f6f4a; font-size: 13px; }
-.pm-need { margin-bottom: 14px; padding: 12px; border: 1px solid #9cc9b0; border-radius: 10px; background: #f3faf6; }
 .pm-home { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #1f6f4a; font-size: 16px; font-weight: bold; color: #1f6f4a; }
 .pm-title { margin: 0 0 6px; font-size: 14px; font-weight: bold; color: #333; }
-.pm-note, .pm-hint { margin: 0 0 8px; font-size: 13px; color: #444; }
-.pm-hint { margin-top: 8px; color: #666; font-size: 12px; }
 .pm-videos { display: flex; flex-wrap: wrap; gap: 8px; }
 .pm-video { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pm-thumb { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; flex-shrink: 0;
@@ -373,8 +377,6 @@ button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
 .pm-thumb img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
 .pm-nothumb { font-size: 11px; color: #666; }
 .pm-dur { font-size: 12px; color: #333; font-weight: bold; }
-.pm-actions { display: flex; flex-direction: column; gap: 8px; }
-.pm-main { padding: 12px; border: none; border-radius: 10px; background: #1f6f4a; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
 .pm-sub { padding: 10px; border: 1px solid #1f6f4a; border-radius: 10px; background: #fff; color: #1f6f4a; font-size: 14px; cursor: pointer; }
 .pm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .pm-match { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px 6px 6px; border: 1px solid #ccc;
@@ -402,7 +404,6 @@ button.stats-row { -webkit-tap-highlight-color: rgba(31, 111, 74, .25); }
   color: #1f6f4a; font-size: 14px; cursor: pointer; }
 .finish-cover-note { margin: 4px 0 0; font-size: 12px; color: #666; }
 .pm-thumb img[hidden], .pm-nothumb[hidden] { display: none; }
-.pm-match.current { border-color: #1f6f4a; background: #f3faf6; }
 .pm-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pm-name { font-size: 14px; font-weight: bold; color: #222; line-height: 1.3; overflow-wrap: anywhere; }
 .pm-meta { font-size: 12px; color: #666; }

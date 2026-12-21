@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-  <h1>🏸 バドミントン ミス記録（シングルス用・試作版）</h1>
+  <h1>🏸 試合の分析</h1>
   <!-- ホーム（起動したときと同じ、どの試合も選んでいない状態＝前の試合の一覧）にもどる。試合を開いているときだけ出す。
        どの画面でも同じ場所（いちばん上）に置いて、ホームがどこか分かるようにする -->
   <div class="header-btns">
@@ -22,7 +22,8 @@
 
 <main>
   <!-- 動画エリア -->
-  <section class="card">
+  <!-- 動画を選ぶ・動画・前に記録した試合の一覧。試合を開いて動画を開いていないとき（body.viewing、main.js）はカードごと隠し、集計を上に出す -->
+  <section class="card video-card">
     <!-- 動画は何本でもまとめて選べる。選んだ順番は関係なく、撮影順に並ぶ -->
     <label class="file-btn">
       動画を選ぶ（複数可）
@@ -163,6 +164,8 @@
 
   <!-- 記録一覧と集計（タブで切り替え） -->
   <section class="card list-card">
+    <!-- 今開いている試合の名前（main.js）。試合を開いているときだけ出す -->
+    <h2 class="match-title" id="matchTitle" hidden></h2>
     <!-- 記録をおわったあとの知らせ（finishView.js） -->
     <p class="finish-done" id="finishDone" role="status" hidden></p>
     <div class="tabs">
@@ -190,12 +193,15 @@
           <option value="all">全試合</option>
         </select>
       </div>
-      <p class="tab-note">棒を押すと、その場面だけを順に再生します（記録一覧にも絞り込んで出ます）</p>
+      <p class="tab-note">棒を押すと、その場面だけ見られます</p>
       <!-- 練習テーマ（themeView.js）：今の試合で、前の試合より良くなったか -->
       <div class="theme-card" id="themeStats" hidden></div>
       <div id="stats"></div>
     </div>
   </section>
+
+  <!-- この試合に記録を足す（resumeView.js）：前の試合を見ているときだけ、集計の下に出す -->
+  <section class="card resume-card" id="resumeCard" hidden></section>
 
   <!-- 記録のバックアップ（動画は含まない）。たまにしか使わないので、いちばん下にたたんでおく -->
   <details class="backup">
@@ -431,6 +437,7 @@
 <script src="js/trash.js"></script>
 <script src="js/trashView.js"></script>
 <script src="js/pastMatches.js"></script>
+<script src="js/resumeView.js"></script>
 <script src="js/renameView.js"></script>
 <script src="js/resumeReset.js"></script>
 <script src="js/homography.js"></script>
