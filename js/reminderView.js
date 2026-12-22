@@ -3,6 +3,7 @@
 //   iPhone では予定のファイルを渡す（Safari が「カレンダーに追加」の画面を出す）。ほかは Google カレンダーの予定を作る画面を開く
 //   日記をおえたポップアップの［⏰ 練習の後に知らせる］から、この画面に移る（ページの下までスクロールしなくていいように）。
 //   ［前の画面にもどる］で、日記をおえたポップアップにもどる（その上に重ねて開いているため）
+//   ［通知を予約する］を押したときも、通知の画面を閉じてもどる。カレンダーから帰ってきたとき、おえたポップアップに「予約した」が出ているように（使ってみた感想から）
 // 文は diaryMenus.js（reminder〜）。
 const ReminderView = (() => {
   const $ = (id) => document.getElementById(id);
@@ -14,7 +15,7 @@ const ReminderView = (() => {
 
   let handlers = null;
   let state = null;
-  let justBooked = null; // いま押したアプリ（押した直後だけ「［追加］を押せば完了」を出す）
+  let justBooked = null; // いま押したアプリ（押した直後だけ、おえたポップアップに「［追加］を押せば完了」を出す）
 
   const name = (d) => DiaryMenus.reminderDayNames[d];
   const when = (days, time) => ORDER.filter((d) => days.includes(d)).map(name).join('・') + ' ' + time;
@@ -40,16 +41,22 @@ const ReminderView = (() => {
     // 日記をおえたポップアップのボタン：予約したあとは、何曜の何時に鳴るかを出す（変えたあとは予約し直すまで出さない）
     $('reminderOpenBtn').textContent = Reminder.sameAsBooked(state)
       ? DiaryMenus.reminderOpenBooked(when(state.booked.days, state.booked.time)) : DiaryMenus.reminderOpen;
+    // 押した直後だけ、おえたポップアップのボタンの下に、予約したことと完了のしかた
+    const done = $('reminderDone');
+    done.hidden = !(justBooked && Reminder.sameAsBooked(state));
+    if (!done.hidden) {
+      done.textContent = DiaryMenus.reminderBooked(when(state.booked.days, state.booked.time)) + '\n' +
+        (justBooked === 'ics' ? DiaryMenus.reminderAfterIos : DiaryMenus.reminderAfterGoogle);
+    }
 
-    // 予約の状態：押した直後 → 完了のしかた / 予約したまま → 何曜の何時か / 予約のあと変えた → もう一度予約して、前の予定を消す
+    // 通知の画面の予約の状態：予約したまま → 何曜の何時か / 予約のあと変えた → もう一度予約して、前の予定を消す
     const status = $('reminderStatus');
     const booked = state.booked;
     status.hidden = !booked;
     if (!booked) return;
     if (Reminder.sameAsBooked(state)) {
       status.className = 'reminder-status';
-      status.textContent = DiaryMenus.reminderBooked(when(booked.days, booked.time)) +
-        (justBooked ? '\n' + (justBooked === 'ics' ? DiaryMenus.reminderAfterIos : DiaryMenus.reminderAfterGoogle) : '');
+      status.textContent = DiaryMenus.reminderBooked(when(booked.days, booked.time));
     } else {
       status.className = 'reminder-status changed';
       status.textContent = DiaryMenus.reminderChanged;
@@ -98,9 +105,16 @@ const ReminderView = (() => {
     state = handlers.onBook(app);
     justBooked = app;
     render();
+    $('reminderDialog').close(); // 日記をおえたポップアップにもどる
   }
 
   return {
+    // 日記をおえたポップアップを開き直すとき：前に押した「予約した」の一行は消す
+    reset() {
+      justBooked = null;
+      render();
+    },
+
     // state：Reminder.load() の形 / onChange(changes)・onBook(app)：保存して、新しい state を返す
     init({ state: s, onChange, onBook }) {
       handlers = { onChange, onBook };

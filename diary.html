@@ -142,6 +142,8 @@
       <p class="diary-share-status" id="diaryShareStatus" role="status"></p>
       <!-- 練習の後に知らせる（reminderView.js）：押すと通知の画面に移る。予約したあとは、何曜の何時に鳴るかをボタンの文に出す -->
       <button type="button" id="reminderOpenBtn"></button>
+      <!-- 通知の画面で［通知を予約する］を押してもどったとき：予約したことと、カレンダーの画面で何を押せば完了か -->
+      <p class="reminder-status" id="reminderDone" role="status" hidden></p>
       <button type="button" id="diaryFinishBackBtn">日記にもどる</button>
     </div>
     <!-- しばらく日記をファイルに残していないときだけ出す（diaryBackupView.js。日数は settings.js の backupRemindDays） -->
