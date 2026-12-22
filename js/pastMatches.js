@@ -52,9 +52,8 @@ const PastMatches = (() => {
     box.hidden = hasVideo || !!currentId || shown.length === 0; // 試合を開いているときは出さない（集計を上に出すため）
     if (box.hidden) return;
 
-    // 前に記録した試合。ここがホームだと分かるようにする
-    box.appendChild(el('div', 'pm-home', '🏠 ホーム'));
-    box.appendChild(el('div', 'pm-title', '前に記録した試合'));
+    // 試合の一覧。左上の［← 試合の一覧］と同じ名前にして、ここがどこか分かるようにする（12/22 に「🏠 ホーム」から変えた）
+    box.appendChild(el('div', 'pm-home', '試合の一覧'));
     const list = el('ul', 'pm-list');
     shown.forEach((m) => {
       const li = el('li', 'pm-item');
