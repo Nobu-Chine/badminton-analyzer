@@ -176,3 +176,6 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 .diary-end-next { margin: 16px 0 0; padding: 10px; border-radius: 10px; background: #eef6f1; color: #1f6f4a; font-size: 15px; font-weight: bold; }
 .diary-end-next[hidden] { display: none; }
 .diary-end-close { margin: 16px 0 18px; font-size: 14px; color: #555; }
+/* 書いたことを知らせる：ひとことのボタン（12/22） */
+.diary-share-words .choices { margin-top: 4px; }
+.finished-buttons .diary-share-words button { padding: 8px 12px; font-size: 14px; }

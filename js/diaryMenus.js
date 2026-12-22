@@ -121,8 +121,22 @@ const DiaryMenus = {
   // 書いたことを知らせる（diaryShare.js）。送るのは「書いた」ことと周の数だけ。日記の中身は送らない（12/17 ユーザーが決めた）
   shareLabel: '📣 書いたことを知らせる',
   shareNote: 'この文を送る', // 送る文をそのまま見せる（説明より、実物を見せたほうが分かる。12/17 使ってみた感想から）
-  // 2行で。✓ は付けない（12/17 使ってみた感想から）。12/20 に印と「今週○回」を足した（共有にゲーム性を持たせて続けるため。diaryLevel.js）
-  shareText: (laps, mark, week) => '今日の練習日記を書いた\nPDCA ' + laps + '周 ' + mark + '（今週' + week + '回）',
+  // 送る文（diaryShare.js が並べる）：1行目・PDCA の周の数・選んだひとこと。✓ は付けない（12/17 使ってみた感想から）
+  //   12/20 に印と「今週○回」を足した（共有にゲーム性を持たせて続けるため。diaryLevel.js）
+  //   チームの練習の日（settings.js の teamPracticeDay）は1行目を変える。グループの中で、その日の分がまとまって見えるように（12/22）
+  shareTitle: '今日の練習日記を書いた',
+  shareTitleTeamDay: '月曜練習の日記を書いた',
+  shareStats: (laps, mark, week) => 'PDCA ' + laps + '周 ' + mark + '（今週' + week + '回）',
+  // ひとこと（押して選ぶ。打たなくていいので、恥ずかしがったりためらったりしにくい。12/22 ユーザーの案）
+  //   仲間の「書いた」が、まだ書いていない子への合図になる。誘う言葉・自分のことを言う言葉を混ぜて、選べるようにする
+  //   key：覚える名前（変えると前に選んだものが分からなくなるので変えない）/ text：送る文に入る言葉。1つ目がはじめの選び方
+  shareWordLabel: 'ひとこと',
+  shareWords: [
+    { key: 'together', text: 'みんなも書こう📓' },
+    { key: 'follow', text: 'ついてきて🏃' },
+    { key: 'done', text: '今日もやりきった💪' },
+  ],
+  shareWordNone: 'なし',
   levelNext: (left, mark) => 'あと' + left + '周で ' + mark, // おえたときの画面で、周の数の下に出す（いちばん上の印なら出さない）
   shareDone: '✓ 知らせました',
   shareCopied: '✓ 文をコピーした。LINE などに貼って送る',

@@ -7,14 +7,13 @@ const DiaryFinishView = (() => {
 
   return {
     // getGoal()：今書いている日の次の練習の目標 / getLaps()：PDCA を回した数 / getWeek()：今週書いた回数
-    // onOpen()：ポップアップを出す前に呼ぶ（なくてもいい）
-    init({ getGoal, getLaps, getWeek, onOpen }) {
+    // isTeamDay()：今書いている日がチームの練習の日か（知らせる文の1行目を変える）/ onOpen()：ポップアップを出す前に呼ぶ（なくてもいい）
+    init({ getGoal, getLaps, getWeek, isTeamDay, onOpen }) {
       $('diaryFinishBtn').textContent = DiaryMenus.finishLabel;
       $('diaryFinishTitle').textContent = DiaryMenus.finishTitle;
       $('diaryFinishGoalLabel').textContent = DiaryMenus.finishGoalLabel;
       $('diaryFinishNote').textContent = DiaryMenus.finishNote;
       $('diaryFinishError').textContent = DiaryMenus.finishNeedGoal;
-      DiaryShare.init(); // ポップアップの［書いたことを知らせる］
 
       $('diaryFinishBtn').onclick = () => {
         const goal = getGoal().trim();
@@ -33,7 +32,7 @@ const DiaryFinishView = (() => {
         // 次の印まであと何周か（いちばん上の印なら出さない）
         $('diaryFinishNext').hidden = !level.next;
         if (level.next) $('diaryFinishNext').textContent = DiaryMenus.levelNext(level.left, level.next);
-        DiaryShare.prepare({ laps, mark: level.mark, week: getWeek() });
+        DiaryShare.prepare({ laps, mark: level.mark, week: getWeek(), teamDay: isTeamDay() });
         if (onOpen) onOpen();
         $('diaryFinish').showModal();
       };

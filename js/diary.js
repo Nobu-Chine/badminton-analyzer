@@ -81,6 +81,12 @@ const Diary = (() => {
       return m + '/' + d + '（' + '日月火水木金土'[new Date(y, m - 1, d).getDay()] + '）';
     },
 
+    // '2026-12-21' → 1（曜日。0＝日〜6＝土）
+    weekday(date) {
+      const [y, m, d] = date.split('-').map(Number);
+      return new Date(y, m - 1, d).getDay();
+    },
+
     // その日の日記が保存されているか（［この日の日記を消す］を出すか）
     has: (date) => !!find(date),
 

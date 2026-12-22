@@ -135,6 +135,11 @@
     <div class="finished-buttons">
       <!-- 書いたことを知らせる（diaryShare.js）：スマホの共有の画面から、選手が相手を選んで送る。日記の中身は送らない
            送る文をそのまま見せてから押してもらう（何が送られるか分かるように） -->
+      <!-- ひとこと（diaryShare.js）：押して選ぶと、下の送る文に入る。打たなくていいので、ためらわずに送れるように -->
+      <div class="diary-share-words">
+        <div class="diary-share-preview-label" id="diaryShareWordLabel"></div>
+        <div class="choices" id="diaryShareWords"></div>
+      </div>
       <div class="diary-share-preview">
         <div class="diary-share-preview-label" id="diaryShareNote"></div>
         <p class="diary-share-text" id="diaryShareText"></p>
@@ -246,6 +251,7 @@
 <script src="js/trash.js"></script>
 <script src="js/trashView.js"></script>
 <script src="js/diaryDeleteView.js"></script>
+<script src="js/sharePrefs.js"></script>
 <script src="js/diaryShare.js"></script>
 <script src="js/diaryFinishView.js"></script>
 <script src="js/diaryEndView.js"></script>
