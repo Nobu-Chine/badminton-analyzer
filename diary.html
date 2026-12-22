@@ -130,8 +130,9 @@
     <p class="diary-finish-laps" id="diaryFinishLaps"></p>
     <!-- 次の印まであと何周か（diaryLevel.js。いちばん上の印なら出さない） -->
     <p class="diary-finish-next" id="diaryFinishNext" hidden></p>
+    <!-- 日記をおえたあとの順：知らせる（してもしなくてもいい）→ 通知 → ［🏁 今日はおわる］（主ボタン。押すとおわりの画面）
+         前は［入口にもどる］が主ボタンで、いつ終わったのか分かりにくかった（12/22 使ってみた感想から） -->
     <div class="finished-buttons">
-      <button type="button" class="main" id="diaryFinishHomeBtn">入口にもどる</button>
       <!-- 書いたことを知らせる（diaryShare.js）：スマホの共有の画面から、選手が相手を選んで送る。日記の中身は送らない
            送る文をそのまま見せてから押してもらう（何が送られるか分かるように） -->
       <div class="diary-share-preview">
@@ -140,12 +141,49 @@
       </div>
       <button type="button" id="diaryShareBtn"></button>
       <p class="diary-share-status" id="diaryShareStatus" role="status"></p>
-      <button type="button" id="diaryFinishBackBtn">日記にもどる</button>
+      <!-- 練習の後に知らせる（reminderView.js）：押すと通知の画面に移る。予約したあとは、何曜の何時に鳴るかをボタンの文に出す -->
+      <button type="button" id="reminderOpenBtn"></button>
+      <!-- 通知の画面で［通知を予約する］を押してもどったとき：予約したことと、カレンダーの画面で何を押せば完了か -->
+      <p class="reminder-status" id="reminderDone" role="status" hidden></p>
+      <!-- 今日はおわる（diaryEndView.js）：いちばん下の主ボタン -->
+      <button type="button" class="main diary-end-btn" id="diaryEndBtn"></button>
     </div>
+    <button type="button" class="link-btn diary-finish-back" id="diaryFinishBackBtn"></button>
     <!-- しばらく日記をファイルに残していないときだけ出す（diaryBackupView.js。日数は settings.js の backupRemindDays） -->
     <div class="finished-backup" id="diaryBackupNudge" hidden>
       <p class="finished-backup-text" id="diaryBackupNudgeText" role="status"></p>
       <button type="button" class="link-btn" id="diaryBackupNudgeBtn"></button>
+    </div>
+  </dialog>
+
+  <!-- 今日はおわり（diaryEndView.js）：［🏁 今日はおわる］のあと。することはもうない、とはっきり見せる -->
+  <dialog class="step-guide diary-end" id="diaryEnd" aria-labelledby="diaryEndTitle">
+    <div class="diary-end-title" id="diaryEndTitle"></div>
+    <p class="diary-end-thanks" id="diaryEndThanks"></p>
+    <p class="diary-end-next" id="diaryEndNext" hidden></p>
+    <p class="diary-end-close" id="diaryEndClose"></p>
+    <div class="finished-buttons">
+      <button type="button" id="diaryEndHomeBtn"></button>
+    </div>
+    <button type="button" class="link-btn diary-finish-back" id="diaryEndBackBtn"></button>
+  </dialog>
+
+  <!-- 練習の後に知らせる（reminderView.js）：練習の曜日と時刻を自分で選び、スマホのカレンダーに毎週の予定を入れて鳴らしてもらう（12/22）
+       アプリだけでは閉じているあいだに鳴らせないため。カレンダーは開かなくていい
+       日記をおえたポップアップの［⏰ 練習の後に知らせる］から、この画面に移る（ページの下までスクロールしなくていいように。使ってみた感想から） -->
+  <dialog class="step-guide reminder" id="reminderDialog" aria-labelledby="reminderTitle">
+    <div class="step-head" id="reminderTitle"></div>
+    <p class="reminder-note" id="reminderNote"></p>
+    <div class="group-label" id="reminderDaysLabel"></div>
+    <div class="choices reminder-days" id="reminderDays"></div>
+    <label class="reminder-time"><span id="reminderTimeLabel"></span><input type="time" id="reminderTime"></label>
+    <p class="reminder-error" id="reminderError" role="alert" hidden></p>
+    <button type="button" class="reminder-btn" id="reminderBtn"></button>
+    <p class="reminder-hint" id="reminderHint"></p>
+    <p class="reminder-status" id="reminderStatus" role="status" hidden></p>
+    <button type="button" class="link-btn reminder-other" id="reminderOtherBtn"></button>
+    <div class="finished-buttons reminder-foot">
+      <button type="button" id="reminderBackBtn"></button>
     </div>
   </dialog>
 
@@ -210,7 +248,11 @@
 <script src="js/diaryDeleteView.js"></script>
 <script src="js/diaryShare.js"></script>
 <script src="js/diaryFinishView.js"></script>
+<script src="js/diaryEndView.js"></script>
 <script src="js/diaryBackupView.js"></script>
+<script src="js/reminder.js"></script>
+<script src="js/reminderCal.js"></script>
+<script src="js/reminderView.js"></script>
 <script src="js/doneTyping.js"></script>
 <script src="js/diaryMain.js"></script>
 <script src="js/pageLinks.js"></script>
