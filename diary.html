@@ -149,6 +149,21 @@
     </div>
   </dialog>
 
+  <!-- 練習の後に知らせる（reminderView.js）：練習の曜日と時刻を自分で選び、スマホのカレンダーに毎週の予定を入れて鳴らしてもらう（12/22）
+       アプリだけでは閉じているあいだに鳴らせないため。カレンダーは開かなくていい。主ボタンは［今日の日記をおえる］なので、ここは白い枠のボタン -->
+  <section class="card reminder">
+    <h2 id="reminderTitle"></h2>
+    <p class="reminder-note" id="reminderNote"></p>
+    <div class="group-label" id="reminderDaysLabel"></div>
+    <div class="choices reminder-days" id="reminderDays"></div>
+    <label class="reminder-time"><span id="reminderTimeLabel"></span><input type="time" id="reminderTime"></label>
+    <p class="reminder-error" id="reminderError" role="alert" hidden></p>
+    <button type="button" class="reminder-btn" id="reminderBtn"></button>
+    <p class="reminder-hint" id="reminderHint"></p>
+    <p class="reminder-status" id="reminderStatus" role="status" hidden></p>
+    <button type="button" class="link-btn reminder-other" id="reminderOtherBtn"></button>
+  </section>
+
   <!-- 目標のふり返り（goalStatsView.js）：同じ目標を何回立てたか・覚えていたか・できたか。自分だけで見る -->
   <section class="card goal-stats" id="goalStats" hidden>
     <h2>目標のふり返り</h2>
@@ -211,6 +226,9 @@
 <script src="js/diaryShare.js"></script>
 <script src="js/diaryFinishView.js"></script>
 <script src="js/diaryBackupView.js"></script>
+<script src="js/reminder.js"></script>
+<script src="js/reminderCal.js"></script>
+<script src="js/reminderView.js"></script>
 <script src="js/doneTyping.js"></script>
 <script src="js/diaryMain.js"></script>
 <script src="js/pageLinks.js"></script>

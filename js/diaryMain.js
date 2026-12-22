@@ -4,6 +4,7 @@
 // 自分で回す PDCA：Pdca（pdca.js。数える）・PdcaView（pdcaView.js。出す）/ 今日の日記をおえる：DiaryFinishView（diaryFinishView.js）
 // 書くのをやめる：DiaryDeleteView（diaryDeleteView.js）・最近削除した日記：Trash（trash.js）・TrashView
 // 日記をファイルに残す・戻す：Backup（backup.js。ファイルのやり取り）・BackupData（backupData.js。中身）・DiaryBackupView（diaryBackupView.js。表示）
+// 練習の後に知らせる：Reminder（reminder.js。覚える）・ReminderCal（reminderCal.js。予定を作る）・ReminderView（reminderView.js。表示）
 Diary.init();
 TestMode.seedDiaryIfEmpty(Diary); // テスト用の入口（?test・PR のプレビュー）のときだけ、テスト用の日記を入れる
 Matches.init(Rules.upgrade); // バックアップに試合の記録もいっしょに入れるため（試合はこのページには出さない）
@@ -112,6 +113,19 @@ Backup.init({
       showDiary();
     }
     DiaryBackupView.restored(result);
+  },
+});
+
+// 練習の後に知らせる：選んだ曜日・時刻を覚え、カレンダーに入れる予定を作る（Reminder・ReminderCal・ReminderView）
+ReminderView.init({
+  state: Reminder.load(),
+  onChange(changes) {
+    DiaryForm.saved(Reminder.update(changes));
+    return Reminder.load();
+  },
+  onBook(app) {
+    DiaryForm.saved(Reminder.book(app));
+    return Reminder.load();
   },
 });
 

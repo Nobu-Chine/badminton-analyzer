@@ -132,6 +132,26 @@ const DiaryMenus = {
   restoreDone: (days, records) => '✓ 戻した（増えた日記：' + days + '日分・試合の記録：' + records + '件）',
   restoreFailed: '⚠ このファイルからは戻せない。「badminton-日記-日付.json」のような、残したファイルを選ぶ',
 
+  // 練習の後の通知（reminderView.js）。練習の後に日記を書くのを忘れないよう、選手が決めた曜日・時刻にスマホのカレンダーで鳴らす（12/22）
+  //   カレンダーはふだん見ていない人が多いので、「カレンダーを開かなくていい」と伝える。一発で日記が開くことにはこだわらない（鳴って気づけばいい）
+  reminderTitle: '⏰ 練習の後に知らせる',
+  reminderNote: '練習が終わるころ、スマホが鳴って「日記の時間」と知らせる',
+  reminderDaysLabel: '練習の日',
+  reminderTimeLabel: '鳴らす時刻',
+  reminderDayNames: ['日', '月', '火', '水', '木', '金', '土'], // 0＝日（並びは月から：reminderView.js）
+  reminderBook: '⏰ 通知を予約する',
+  reminderBookIos: 'iPhone のカレンダーに毎週の予定が入って、その時刻に鳴る',
+  reminderBookGoogle: 'Google カレンダーに毎週の予定が入って、その時刻に鳴る',
+  reminderOtherIos: 'iPhone のカレンダーで予約する', // iPhone 以外の画面で、もう一方を選ぶ一行
+  reminderOtherGoogle: 'Google カレンダーで予約する',
+  reminderNeedDay: '練習の日を1つ以上選ぶ',
+  reminderEvent: '📓 日記の時間',              // カレンダーの予定の名前（鳴ったときに出る）
+  reminderEventNote: '練習おつかれ！今日の日記を書こう',
+  reminderBooked: (when) => '✓ ' + when + ' に鳴るように予約した',
+  reminderAfterIos: '出てきた画面で［追加］を押せば完了。カレンダーは開かなくていい',
+  reminderAfterGoogle: '開いた画面で［保存］を押せば完了。カレンダーは開かなくていい',
+  reminderChanged: '曜日・時刻を変えたら、もう一度［通知を予約する］。前の予定はカレンダーで消す',
+
   // 次の練習の目標の入れ方（100m を1秒縮めるのは難しいが、前傾姿勢を意識するのはすぐできる）
   //   練習中はスマホを見ないので、頭の中で思い出せる短さにする
   goalExample: '例：前傾姿勢を意識する',

@@ -78,6 +78,10 @@ const Settings = {
   // 記録をおわったとき、最後に書き出してからこの日数たっていたら、書き出しをすすめる（finishView.js）
   backupRemindDays: 14,
 
+  // 練習の後の通知（reminderCal.js・reminderView.js）：カレンダーに入れる毎週の予定（12/22）
+  //   defaultTime：初めて開いたときの時刻 / minutes：予定の長さ（鳴るのは始まりのとき）
+  reminder: { defaultTime: '19:00', minutes: 10 },
+
   // 「◀ ○秒」「○秒 ▶」で動く秒数（player.js）
   skipSeconds: 3,
 
