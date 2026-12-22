@@ -66,6 +66,7 @@ function syncPast() {
   // 左上の戻るボタン：試合を開いているときは［← 試合の一覧］、一覧のときは［← トップ］（入口へ）
   document.getElementById('backToListBtn').hidden = !Matches.currentId();
   document.getElementById('topLink').hidden = !!Matches.currentId();
+  BackSwipe.sync(); // 試合を開いたら、ブラウザの「戻る」で一覧に戻れるようにしておく
 }
 
 // 記録を足した・直した・消した試合の id（［記録をおわる］で保存するまで。なければ null）
@@ -372,8 +373,9 @@ Playlist.init({
 
 // ホームにもどる：動画を閉じて、どの試合も選んでいない状態（起動したときと同じ。前の試合の一覧）にする
 //   スマホでは、ほかのアプリから戻ってもページが読み込み直されず、前の試合が開いたままのことがあるため
+//   戻らなかったとき（入力途中で「やめない」を選んだ）は false（iPhone でなぞって戻ったときに、試合のままにするため。backSwipe.js）
 function goHome() {
-  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、試合の一覧にもどりますか？')) return;
+  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、試合の一覧にもどりますか？')) return false;
   RecordDialog.discard();
   Playlist.stop();
   if (FocusMode.isOn()) FocusMode.exit();
@@ -383,8 +385,16 @@ function goHome() {
   FinishView.hideDone();
   refresh();
   window.scrollTo(0, 0);
+  return true;
 }
 document.getElementById('backToListBtn').onclick = goHome;
+
+// iPhone で画面の左端からなぞって戻ったとき（ブラウザの「戻る」）も、試合を開いていれば［← 試合の一覧］と同じにする（backSwipe.js）
+//   記録の準備の画面を開いているときは戻らない（準備の途中を消さないように。準備は［準備をやめる］で閉じる）
+BackSwipe.init({
+  isOpen: () => !!Matches.currentId(),
+  back: () => !PrepView.isOpen() && goHome(),
+});
 
 // コート図の向き（縦／横、自分をどちら側に置くか）
 const courtView = CourtView.init({
