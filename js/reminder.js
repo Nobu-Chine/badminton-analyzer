@@ -26,6 +26,11 @@ const Reminder = (() => {
     update(changes) {
       return Store.save(KEY, { ...load(), ...changes });
     },
+    // 次に通知が鳴る日時（予約していなければ null）。おわりの画面に出す
+    next(now) {
+      const b = load().booked;
+      return b ? ReminderCal.firstAt(b.days, b.time, now) : null;
+    },
     // ［通知を予約する］を押した
     book(app) {
       const s = load();

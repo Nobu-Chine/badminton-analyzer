@@ -95,10 +95,20 @@ const DiaryMenus = {
 
   // 今日の日記をおえる（diaryFinishView.js）。おえたら、次の練習の目標を大きく出して頭に入れてもらう
   finishLabel: '今日の日記をおえる',
-  finishTitle: '✓ 今日の日記をおえました',
+  finishTitle: '✓ 日記を書いた', // 最後のおわりは［🏁 今日はおわる］のあと（diaryEndView.js）なので、ここは「書いた」まで
   finishGoalLabel: '次の練習の目標',
   finishNote: '頭に入れて、練習へ',
   finishNeedGoal: '次の練習の目標を書くと、おえられる',
+  finishBack: '日記にもどる',
+
+  // 今日はおわる（diaryEndView.js）。日記をおえたあと「知らせる → 通知 → 今日はおわる」の最後に押す。いつ終わったかをはっきりさせる（12/22 使ってみた感想から）
+  endLabel: '🏁 今日はおわる',
+  endTitle: '🏁 今日はおわり',
+  endThanks: 'おつかれさま！',
+  endNext: (when) => '⏰ 次の通知：' + when, // 通知を予約していれば
+  endClose: 'もうスマホを閉じていい',
+  endHome: '入口にもどる',
+  endBack: '日記を直す',
 
   // 書くのをやめる（diaryDeleteView.js）。書きかけてやめたいとき、書いたものを消して書かなかったことにする
   deleteLabel: '書くのをやめる',

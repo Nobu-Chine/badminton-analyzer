@@ -167,3 +167,12 @@ header.diary-head { position: sticky; top: 0; z-index: 30; }
 .reminder-status[hidden] { display: none; }
 .reminder-other { display: block; margin: 10px auto 0; font-size: 13px; }
 .reminder-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid #eee; }
+/* 今日はおわる（diaryEndView.js。12/22）：日記をおえたポップアップの主ボタンと、おわりの画面 */
+.diary-end-btn { margin-top: 6px; font-size: 17px; }
+.diary-finish-back { display: block; margin: 4px auto 0; font-size: 13px; }
+.diary-end { text-align: center; }
+.diary-end-title { margin-top: 8px; font-size: 28px; font-weight: bold; color: #1f6f4a; }
+.diary-end-thanks { margin: 6px 0 0; font-size: 18px; font-weight: bold; color: #222; }
+.diary-end-next { margin: 16px 0 0; padding: 10px; border-radius: 10px; background: #eef6f1; color: #1f6f4a; font-size: 15px; font-weight: bold; }
+.diary-end-next[hidden] { display: none; }
+.diary-end-close { margin: 16px 0 18px; font-size: 14px; color: #555; }

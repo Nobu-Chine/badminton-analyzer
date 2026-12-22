@@ -39,7 +39,8 @@ const DiaryFinishView = (() => {
       };
       // 目標を打ちはじめたら、直し方の一行は消す
       $('diaryGoal').addEventListener('input', () => { if ($('diaryGoal').value.trim()) $('diaryFinishError').hidden = true; });
-      $('diaryFinishHomeBtn').onclick = () => { location.href = 'index.html' + location.search; };
+      // ［入口にもどる］は、おわりの画面（diaryEndView.js）に移した。ここの主ボタンは［🏁 今日はおわる］
+      $('diaryFinishBackBtn').textContent = DiaryMenus.finishBack;
       $('diaryFinishBackBtn').onclick = () => $('diaryFinish').close();
     },
 
