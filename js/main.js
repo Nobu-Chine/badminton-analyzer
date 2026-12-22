@@ -63,9 +63,9 @@ function syncPast() {
   const title = document.getElementById('matchTitle');
   title.hidden = !name;
   title.textContent = name || '';
-  // 試合を開いているときだけ［🏠 ホーム］を出す
+  // 左上の戻るボタン：試合を開いているときは［← 試合の一覧］、一覧のときは［← トップ］（入口へ）
   document.getElementById('backToListBtn').hidden = !Matches.currentId();
-  document.getElementById('diaryLink').hidden = !!Matches.currentId(); // 練習日記へは、ホームのときだけ移れる
+  document.getElementById('topLink').hidden = !!Matches.currentId();
 }
 
 // 記録を足した・直した・消した試合の id（［記録をおわる］で保存するまで。なければ null）
@@ -168,7 +168,7 @@ function syncTheme() {
 // 記録一覧・集計が空のときの文。起動直後（試合を選んでいない）なら、前の試合の一覧から選べることを書く
 function emptyText() {
   return !Matches.currentId() && Matches.list().length > 0
-    ? '上の「前に記録した試合」から試合を選ぶと、ここに記録が出ます'
+    ? '上の「試合の一覧」から試合を選ぶと、ここに記録が出ます'
     : 'まだ記録はありません';
 }
 
@@ -373,7 +373,7 @@ Playlist.init({
 // ホームにもどる：動画を閉じて、どの試合も選んでいない状態（起動したときと同じ。前の試合の一覧）にする
 //   スマホでは、ほかのアプリから戻ってもページが読み込み直されず、前の試合が開いたままのことがあるため
 function goHome() {
-  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、ホームにもどりますか？')) return;
+  if (RecordDialog.hasDraft() && !confirm('入力途中の記録をやめて、試合の一覧にもどりますか？')) return;
   RecordDialog.discard();
   Playlist.stop();
   if (FocusMode.isOn()) FocusMode.exit();

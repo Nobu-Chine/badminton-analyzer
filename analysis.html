@@ -7,15 +7,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- 左上の戻るボタンは、どのページでも同じ場所・同じ形。押すと1つ上の画面に戻る（12/22）
+     試合の一覧のとき：［← トップ］で入口（index.html）へ。?test などは引き継ぐ（pageLinks.js）
+     試合を開いているとき（サンプルも）：［← 試合の一覧］（main.js の goHome） -->
 <header>
+  <a class="back-btn" id="topLink" href="index.html" data-keep-query>← トップ</a>
+  <button type="button" class="back-btn" id="backToListBtn" hidden>← 試合の一覧</button>
   <h1>🏸 試合の分析</h1>
-  <!-- ホーム（起動したときと同じ、どの試合も選んでいない状態＝前の試合の一覧）にもどる。試合を開いているときだけ出す。
-       どの画面でも同じ場所（いちばん上）に置いて、ホームがどこか分かるようにする -->
-  <div class="header-btns">
-    <!-- 練習日記（diary.html）へ。ホームのときだけ出す（試合を開いているときに移ると、開いた動画を選び直すことになるため）。?test などは引き継ぐ（pageLinks.js） -->
-    <a class="home-btn" id="diaryLink" href="diary.html" data-keep-query>📓 練習日記</a>
-    <button type="button" class="home-btn" id="backToListBtn" hidden>🏠 ホーム</button>
-  </div>
 </header>
 <div id="storageWarn">この開き方では記録が保存されません（閉じると消えます）。<br>
   <a href="https://badminton-analyzer-delta.vercel.app">公開版のページ</a>で開いてください。</div>
@@ -304,7 +302,7 @@
   <div class="finished-buttons">
     <button type="button" class="main" id="finishedStatsBtn">集計を見る</button>
     <button type="button" id="finishedResumeBtn">続きを記録する（動画を開く）</button>
-    <button type="button" id="finishedHomeBtn">🏠 ホームにもどる（試合の一覧）</button>
+    <button type="button" id="finishedHomeBtn">試合の一覧にもどる</button>
   </div>
   <!-- しばらく書き出していないときだけ出す（日数は settings.js の backupRemindDays） -->
   <div class="finished-backup" id="finishedBackup" hidden>
