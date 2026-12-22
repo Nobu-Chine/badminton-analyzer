@@ -135,6 +135,9 @@ const DiaryMenus = {
   // 練習の後の通知（reminderView.js）。練習の後に日記を書くのを忘れないよう、選手が決めた曜日・時刻にスマホのカレンダーで鳴らす（12/22）
   //   カレンダーはふだん見ていない人が多いので、「カレンダーを開かなくていい」と伝える。一発で日記が開くことにはこだわらない（鳴って気づけばいい）
   reminderTitle: '⏰ 練習の後に知らせる',
+  reminderOpen: '⏰ 練習の後に知らせる', // 日記をおえたポップアップのボタン（押すと通知の画面に移る）
+  reminderOpenBooked: (when) => '⏰ 通知：' + when + '（変える）', // 予約したあとは、何曜の何時に鳴るかを出す
+  reminderBack: '前の画面にもどる',
   reminderNote: '練習が終わるころ、スマホが鳴って「日記の時間」と知らせる',
   reminderDaysLabel: '練習の日',
   reminderTimeLabel: '鳴らす時刻',

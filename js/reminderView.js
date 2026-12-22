@@ -1,7 +1,8 @@
-// 練習の後の通知の欄の表示だけ（日記のページ。12/22）。予定の中身は ReminderCal（reminderCal.js）、覚えるのは Reminder（reminder.js）。
+// 練習の後の通知の画面の表示だけ（日記のページ。12/22）。予定の中身は ReminderCal（reminderCal.js）、覚えるのは Reminder（reminder.js）。
 // 選手が練習の曜日と鳴らす時刻を自分で選び、［通知を予約する］でスマホのカレンダーに毎週の予定を入れる。鳴らすのはカレンダー。
 //   iPhone では予定のファイルを渡す（Safari が「カレンダーに追加」の画面を出す）。ほかは Google カレンダーの予定を作る画面を開く
-//   主ボタンは［今日の日記をおえる］なので、ここのボタンは白い枠にする
+//   日記をおえたポップアップの［⏰ 練習の後に知らせる］から、この画面に移る（ページの下までスクロールしなくていいように）。
+//   ［前の画面にもどる］で、日記をおえたポップアップにもどる（その上に重ねて開いているため）
 // 文は diaryMenus.js（reminder〜）。
 const ReminderView = (() => {
   const $ = (id) => document.getElementById(id);
@@ -36,6 +37,9 @@ const ReminderView = (() => {
       row.appendChild(b);
     });
     $('reminderTime').value = state.time;
+    // 日記をおえたポップアップのボタン：予約したあとは、何曜の何時に鳴るかを出す（変えたあとは予約し直すまで出さない）
+    $('reminderOpenBtn').textContent = Reminder.sameAsBooked(state)
+      ? DiaryMenus.reminderOpenBooked(when(state.booked.days, state.booked.time)) : DiaryMenus.reminderOpen;
 
     // 予約の状態：押した直後 → 完了のしかた / 予約したまま → 何曜の何時か / 予約のあと変えた → もう一度予約して、前の予定を消す
     const status = $('reminderStatus');
@@ -108,6 +112,14 @@ const ReminderView = (() => {
       $('reminderBtn').textContent = DiaryMenus.reminderBook;
       $('reminderHint').textContent = ios ? DiaryMenus.reminderBookIos : DiaryMenus.reminderBookGoogle;
       $('reminderOtherBtn').textContent = ios ? DiaryMenus.reminderOtherGoogle : DiaryMenus.reminderOtherIos;
+      $('reminderBackBtn').textContent = DiaryMenus.reminderBack;
+      $('reminderOpenBtn').onclick = () => {
+        justBooked = null;
+        $('reminderError').hidden = true;
+        render();
+        $('reminderDialog').showModal();
+      };
+      $('reminderBackBtn').onclick = () => $('reminderDialog').close();
       $('reminderBtn').onclick = () => book(mainApp);
       $('reminderOtherBtn').onclick = () => book(otherApp);
       $('reminderTime').addEventListener('change', () => {

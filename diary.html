@@ -140,6 +140,8 @@
       </div>
       <button type="button" id="diaryShareBtn"></button>
       <p class="diary-share-status" id="diaryShareStatus" role="status"></p>
+      <!-- 練習の後に知らせる（reminderView.js）：押すと通知の画面に移る。予約したあとは、何曜の何時に鳴るかをボタンの文に出す -->
+      <button type="button" id="reminderOpenBtn"></button>
       <button type="button" id="diaryFinishBackBtn">日記にもどる</button>
     </div>
     <!-- しばらく日記をファイルに残していないときだけ出す（diaryBackupView.js。日数は settings.js の backupRemindDays） -->
@@ -150,9 +152,10 @@
   </dialog>
 
   <!-- 練習の後に知らせる（reminderView.js）：練習の曜日と時刻を自分で選び、スマホのカレンダーに毎週の予定を入れて鳴らしてもらう（12/22）
-       アプリだけでは閉じているあいだに鳴らせないため。カレンダーは開かなくていい。主ボタンは［今日の日記をおえる］なので、ここは白い枠のボタン -->
-  <section class="card reminder">
-    <h2 id="reminderTitle"></h2>
+       アプリだけでは閉じているあいだに鳴らせないため。カレンダーは開かなくていい
+       日記をおえたポップアップの［⏰ 練習の後に知らせる］から、この画面に移る（ページの下までスクロールしなくていいように。使ってみた感想から） -->
+  <dialog class="step-guide reminder" id="reminderDialog" aria-labelledby="reminderTitle">
+    <div class="step-head" id="reminderTitle"></div>
     <p class="reminder-note" id="reminderNote"></p>
     <div class="group-label" id="reminderDaysLabel"></div>
     <div class="choices reminder-days" id="reminderDays"></div>
@@ -162,7 +165,10 @@
     <p class="reminder-hint" id="reminderHint"></p>
     <p class="reminder-status" id="reminderStatus" role="status" hidden></p>
     <button type="button" class="link-btn reminder-other" id="reminderOtherBtn"></button>
-  </section>
+    <div class="finished-buttons reminder-foot">
+      <button type="button" id="reminderBackBtn"></button>
+    </div>
+  </dialog>
 
   <!-- 目標のふり返り（goalStatsView.js）：同じ目標を何回立てたか・覚えていたか・できたか。自分だけで見る -->
   <section class="card goal-stats" id="goalStats" hidden>
