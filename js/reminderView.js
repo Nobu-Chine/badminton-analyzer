@@ -119,6 +119,8 @@ const ReminderView = (() => {
     init({ state: s, onChange, onBook }) {
       handlers = { onChange, onBook };
       state = s;
+      // settings.js の reminder.show が false のあいだは、日記をおえたポップアップに入り口を出さない（12/22 に隠した）
+      $('reminderOpenBtn').hidden = !Settings.reminder.show;
       $('reminderTitle').textContent = DiaryMenus.reminderTitle;
       $('reminderNote').textContent = DiaryMenus.reminderNote;
       $('reminderDaysLabel').textContent = DiaryMenus.reminderDaysLabel;

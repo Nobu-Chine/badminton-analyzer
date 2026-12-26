@@ -80,7 +80,12 @@ const Settings = {
 
   // 練習の後の通知（reminderCal.js・reminderView.js）：カレンダーに入れる毎週の予定（12/22）
   //   defaultTime：初めて開いたときの時刻 / minutes：予定の長さ（鳴るのは始まりのとき）
-  reminder: { defaultTime: '19:00', minutes: 10 },
+  //   show：出すか。12/22 に隠した（カレンダーに入れる流れが中学生には分かりにくい。使ってみた感想から）。仲間の「書いた」を合図にする形へ
+  reminder: { show: false, defaultTime: '19:00', minutes: 10 },
+
+  // チームの練習の日（0＝日〜6＝土）。この曜日に書いた日記は、知らせる文の1行目を変える（diaryMenus.js の shareTitleTeamDay。12/22）
+  //   毎週月曜の練習の参加者は、かならず日記を書く運営にする予定。曜日を変えたら shareTitleTeamDay の言葉も変える
+  teamPracticeDay: 1,
 
   // 「◀ ○秒」「○秒 ▶」で動く秒数（player.js）
   skipSeconds: 3,
